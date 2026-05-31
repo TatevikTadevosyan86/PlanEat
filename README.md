@@ -1,126 +1,162 @@
 # PlanEat
 
-PlanEat is a full-stack web application concept for planning meals, organizing food choices, and building a smoother day-to-day eating routine.
+PlanEat is a full-stack meal planning application built to help users organize ingredients, generate meal plans, and create shopping lists based on what they already have at home. The project focuses on reducing food waste, simplifying weekly food decisions, and making meal planning more structured.
 
-The idea behind the project is simple: help users decide what to eat, plan ahead, and eventually manage meals in a more structured way instead of making last-minute choices every day.
+## Repository Links
 
-## Project overview
+- GitHub repository: [PlanEat](https://github.com/TatevikTadevosyan86/PlanEat)
 
-This repository contains a separate frontend and backend:
+## Project Overview
+
+This repository contains two separate applications:
 
 - `frontend` is a React application built with Vite
-- `backend` is a Node.js and Express API
+- `backend` is a Node.js and Express API connected to MongoDB
 
-The long-term goal of PlanEat is to become a meal-planning platform where users can:
-
-- create and manage meal plans
-- browse or save meal ideas
-- organize meals for different days
-- connect food planning with user accounts and stored data
-
-## Why this project exists
-
-Meal planning is a common problem for students, families, and busy professionals. People often know they want to eat better or save time, but they do not always have a simple system for deciding what to cook or eat.
-
-PlanEat is intended to solve that by combining a clean frontend experience with a backend that can manage user data, future meal entries, and application logic.
-
-## Current state
-
-The project is currently in the setup and foundation stage.
-
-What is already in place:
-
-- a Vite + React frontend structure
-- a Node.js + Express backend structure
-- environment variable support with `dotenv`
-- MongoDB connection support with `mongoose`
-- basic backend middleware setup for JSON handling and CORS
-- health-check style API routes
-
-What is not finished yet:
-
-- real application pages in the frontend
-- authentication flow
-- database models
-- controllers and business logic
-- production-ready API routes
-
-## Planned features
-
-The following features represent the intended direction of the project:
+PlanEat currently supports:
 
 - user registration and login
-- personalized meal planning
-- daily and weekly meal schedules
-- saved meals or favorite dishes
-- backend data persistence with MongoDB
-- frontend integration with API endpoints
-- responsive design for desktop and mobile use
+- JWT-based authentication
+- protected frontend and backend routes
+- personal ingredient inventory
+- generation of 7-day meal plans
+- smart and fresh planning modes
+- shopping list creation based on missing ingredients
+- recipe detail pages with instructions
+- user-specific saved meal plans and ingredients
 
-## Tech stack
+## Why This Project Exists
+
+Meal planning is a common problem for students, families, and busy professionals. Many people want to cook more efficiently and reduce food waste, but they do not always have a simple system for deciding what to make from the ingredients they already have.
+
+PlanEat is designed to solve that problem by combining:
+
+- a frontend for managing food planning
+- a backend for authentication and data persistence
+- logic that connects inventory, recipes, meal planning, and shopping lists
+
+## Current Status
+
+PlanEat is no longer only in the setup phase. It has grown into a working full-stack application with the main user flow implemented.
+
+### Implemented
+
+- React + Vite frontend
+- Express + MongoDB backend
+- authentication with hashed passwords and JWT tokens
+- register, login, logout, and session restore
+- protected routes in frontend and backend
+- ingredient inventory with add and delete functionality
+- recipe API and recipe detail view
+- 7-day meal plan generation
+- shopping list grouped from missing ingredients
+- user-specific data for ingredients and meal plans
+- frontend and backend unit/integration tests
+
+### Still Improving
+
+- ingredient matching logic for more complex cases
+- more accurate shopping list quantities
+- more robust Fresh Mode variety logic
+- expanded recipe database
+- additional automated tests
+- UI polish and accessibility improvements
+
+## Main Features
+
+### Authentication
+
+- register new users
+- log in with email and password
+- restore the logged-in session from saved JWT
+- protect private pages and API routes
+
+### Inventory
+
+- add ingredients to a personal inventory
+- support fresh ingredients and leftovers
+- optionally store leftover state such as baked, boiled, or chopped
+- delete ingredients from inventory
+
+### Meal Planning
+
+- generate a weekly meal plan based on available ingredients
+- use `smart` mode for batch-cooking and leftovers
+- use `fresh` mode for more variety
+- save generated meal plans to the backend
+
+### Shopping List
+
+- build a shopping list from missing ingredients
+- group shopping items by category or by day
+- load the latest saved meal plan from the backend
+
+### Recipes
+
+- fetch recipes from the backend
+- open recipe detail pages
+- compare recipe ingredients with current inventory
+
+## Tech Stack
 
 ### Frontend
 
 - React
 - Vite
-- React Router DOM
+- React Router
 - Axios
+- Tailwind CSS
+- Vitest
 
 ### Backend
 
 - Node.js
 - Express
+- MongoDB
 - Mongoose
 - dotenv
 - CORS
 - bcryptjs
 - jsonwebtoken
+- Vitest
+- Supertest
 
-### Database
-
-- MongoDB
-
-## Project structure
+## Project Structure
 
 ```text
 planeat/
 |-- backend/
+|   |-- middleware/
+|   |-- models/
+|   |-- routes/
+|   |-- scripts/
+|   |-- tests/
 |   |-- server.js
-|   |-- package.json
-|   |-- package-lock.json
-|   `-- .env.example
+|   `-- package.json
 |-- frontend/
 |   |-- public/
 |   |-- src/
-|   |-- package.json
-|   `-- package-lock.json
+|   |   |-- components/
+|   |   |-- pages/
+|   |   |-- services/
+|   |   `-- utils/
+|   |-- vite.config.js
+|   |-- vitest.config.cjs
+|   `-- package.json
 `-- README.md
 ```
 
-## How the app is organized
-
-The frontend is responsible for the user interface and user interactions.
-
-The backend is responsible for:
-
-- exposing API endpoints
-- handling future business logic
-- connecting to MongoDB
-- managing secure server-side behavior
-
-This separation makes it easier to scale the project and develop the client and server independently.
-
 ## Requirements
 
-Before running the project, make sure you have:
+Before running the project locally, make sure you have:
 
 - Node.js 18 or newer
 - npm
-- MongoDB installed locally, or a remote MongoDB connection string
+- a MongoDB connection string
 
 ## Installation
 
-Dependencies are installed separately for the frontend and backend.
+Install dependencies separately for backend and frontend.
 
 ### Backend
 
@@ -136,87 +172,149 @@ cd frontend
 npm install
 ```
 
-## Environment variables
+## Environment Variables
 
-Inside `backend`, create a `.env` file based on `.env.example`.
+Create a `.env` file in `backend` based on `.env.example`.
 
 Example:
 
 ```env
 PORT=5000
 CLIENT_URL=http://localhost:5173
-MONGO_URI=mongodb://127.0.0.1:27017/planeat
+DB_CONNECTION_STRING=mongodb://127.0.0.1:27017/planeat
+JWT_SECRET=your_jwt_secret_here
 ```
 
-Variable descriptions:
+### Variable Descriptions
 
 - `PORT` sets the backend server port
-- `CLIENT_URL` allows the frontend to access the backend through CORS
-- `MONGO_URI` is the MongoDB connection string
+- `CLIENT_URL` is the frontend URL allowed by the backend
+- `DB_CONNECTION_STRING` is the MongoDB connection string
+- `JWT_SECRET` is used to sign authentication tokens
 
-## Running the project
+## Running the Project
 
 Use two terminals so the frontend and backend can run at the same time.
 
-### Start the backend
+### Start the Backend
 
 ```bash
 cd backend
 npm run dev
 ```
 
-By default, the backend runs at `http://localhost:5000`.
+The backend runs by default at:
 
-Available base endpoints:
+- `http://localhost:5000`
+
+Useful routes:
 
 - `GET /`
 - `GET /api/health`
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/auth/me`
 
-### Start the frontend
+### Seed Recipes
+
+If you want to load the default recipe dataset:
+
+```bash
+cd backend
+npm run seed
+```
+
+### Start the Frontend
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-By default, the frontend runs at `http://localhost:5173`.
+The frontend runs by default at:
 
-## Available scripts
+- `http://localhost:5173`
 
-### Backend scripts
+The Vite dev server proxies `/api` requests to the backend.
+
+## Available Scripts
+
+### Backend
 
 ```bash
 npm run dev
 npm start
+npm run seed
 npm test
+npm run test:run
+npm run test:unit
+npm run test:integration
 ```
 
-### Frontend scripts
+### Frontend
 
 ```bash
 npm run dev
 npm run build
 npm run lint
 npm run preview
+npm run test
 ```
 
-## Backend notes
+## Testing
 
-- The backend entry point is `backend/server.js`
-- The backend can start even if `MONGO_URI` is missing
-- When MongoDB is not configured, the health route reports that the database is not connected
-- CORS is configured through `CLIENT_URL`
+The project includes both frontend and backend tests.
 
-## Development roadmap
+### Frontend
 
-- build actual PlanEat pages in the frontend
-- add authentication routes and JWT handling
-- create MongoDB models for users and meals
-- add controllers and route modules
-- connect frontend forms to backend APIs
-- improve styling and user experience
-- add validation, error handling, and tests
+- helper and utility tests with Vitest
+- example command:
+
+```bash
+cd frontend
+npm run test
+```
+
+### Backend
+
+- unit and integration tests with Vitest and Supertest
+- example command:
+
+```bash
+cd backend
+npm test
+```
+
+## Future Development
+
+Possible future improvements include:
+
+- ingredient expiry dates in inventory
+- prioritizing ingredients that are close to expiring
+- exact missing quantity calculation in the shopping list
+- QR code or barcode scanning for products
+- more detailed recipe instructions
+- user-created recipes
+- like and dislike preferences for recipes
+- allergy and disliked ingredient filtering
+- vegan and vegetarian options
+- shopping list sharing with other users
+- more advanced ingredient matching
 
 ## Summary
 
-PlanEat is a promising full-stack starter for a meal-planning application. The technical foundation is now separated into frontend and backend apps, and the next phase is turning that setup into a real product with user-facing features and persistent data.
+PlanEat is a working full-stack meal planning application with authentication, inventory management, meal plan generation, and shopping list support. The project already covers the core user flow and provides a strong foundation for further development beyond the course.
+
+## Screenshots
+
+| Login | Register |
+|-------|----------|
+| ![Login](screenshots/login.png) | ![Register](screenshots/register.png) |
+
+| Inventory | Meal Plan |
+|-----------|-----------|
+| ![Inventory](screenshots/inventory.png) | ![Meal Plan](screenshots/mealplan.png) |
+
+| Recipe Details | Shopping List |
+|----------------|---------------|
+| ![Recipe Details](screenshots/recipe-details.png) | ![Shopping List](screenshots/shoppinglist.png) |
