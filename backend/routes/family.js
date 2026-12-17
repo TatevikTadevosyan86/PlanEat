@@ -42,12 +42,26 @@ module.exports = (valid) => {
       },
     })
   })
-  router.post('/', express.json({ limit: '2kb' }), async (req, res) => {
+  router.post('/', express.json({ limit: '2mb' }), async (req, res) => {
     const me = req.user.userId
     const { action, code, member, familyId } = req.body || {}
     try {
       if (action === 'create') {
-        const family = await Family.create({ owner: me, members: [me] })
+        // Create the workspace and its first revision together, before invitations.
+        const seed = req.body.state
+        if (seed !== undefined && (!valid(seed) || !safe(seed)))
+          return res.sendStatus(400)
+        const family = await Family.create({
+          owner: me,
+          members: [me],
+          ...(seed
+            ? {
+                revision: 1,
+                payload: JSON.stringify(seed),
+                updatedAt: new Date(),
+              }
+            : {}),
+        })
         return res.status(201).json({ id: family._id })
       }
       if (action === 'join') {

@@ -2075,3 +2075,37 @@ article.A .top .profileIcon {
   width: 100%;
   margin: 8px 0;
 }
+
+.familyBox label.copyChoice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #164c3b19;
+}
+.familyBox .copyChoice input[type='checkbox'] {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  margin: 1px 0;
+  accent-color: var(--pine);
+}
+.familyBox .copyChoice small {
+  display: block;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.familyBox .copyChoice span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.familyBox .cta:disabled {
+  opacity: 0.5;
+}
+.familyBox fieldset {
+  margin: 14px 0;
+  border: 1px solid #164c3b30;
+  border-radius: 14px;
+}

@@ -14,7 +14,7 @@ function familyAccess(user, send) {
     forget(active)
     setSpace(null)
   }
-  async function open(sync) {
+  async function open(sync, getSource) {
     if (document.querySelector('dialog[open]')) return
     const box = document.createElement('dialog')
     box.className = 'familyBox'
@@ -30,11 +30,13 @@ function familyAccess(user, send) {
       '">' +
       label +
       '</button>'
-    let family,
+    let selection,
+      family,
       busy = false
     const warning =
       '<p class="sub">Familjens veckomeny, skafferi, inköpslista, recept och matval är gemensamma. Alla medlemmar kan ändra dem. Din privata profil förblir separat.</p>'
     function render(code) {
+      box.onchange = null
       const owner = family?.owner === user.id
       box.innerHTML =
         '<div class="row"><h1>Familjedelning</h1>' +
@@ -80,8 +82,8 @@ function familyAccess(user, send) {
                   ? button('delete', 'Radera familjen', 'dangerMember')
                   : '')
               : button('leave', 'Lämna familjen', 'dangerMember'))
-          : '<p>Skapa en tom familjeprofil. Inget kopieras från din privata profil.</p>' +
-            button('create', 'Skapa familj', 'cta') +
+          : '<p>Välj vad du vill kopiera från din privata profil eller börja med ett tomt hushåll.</p>' +
+            button('choose', 'Skapa familj', 'cta') +
             '<hr><h2>Har du en inbjudan?</h2><label>Inbjudningskod<input name="inviteCode" autocapitalize="none" autocomplete="off" maxlength="64" placeholder="Klistra in kod"></label>' +
             button('join', 'Gå med i familj')) +
         '<p role="status" aria-live="polite"></p>'
@@ -99,6 +101,7 @@ function familyAccess(user, send) {
     }
     box.onclick = async (e) => {
       const action = e.target.closest('button')?.dataset.family
+      if (action === 'empty') return
       if (!action) return
       if (action === 'close' && !busy) return box.close()
       if (busy) return
@@ -127,7 +130,20 @@ function familyAccess(user, send) {
             'Vänta tills dina ändringar har synkats. Kontrollera Min profil.'
           )
         if (action === 'switch') return setSpace(active ? null : family.id)
+        if (action === 'choose') {
+          selection = chooseFamilyData(box, getSource(), button)
+          return
+        }
+        if (action === 'back') {
+          render()
+          return
+        }
         const body = { action, familyId: family?.id }
+        if (action === 'create') {
+          body.state = selection()
+          if (body.state === null) return
+          message('Skapar familj…')
+        }
         if (action === 'join') {
           body.code = box
             .querySelector('[name=inviteCode]')
@@ -167,6 +183,8 @@ function familyAccess(user, send) {
         if (err.name !== 'AbortError')
           message(
             {
+              400: 'Kontrollera valda uppgifter. Tecknen < och > kan inte delas.',
+              413: 'Välj färre uppgifter. Familjeprofilen är för stor.',
               403: 'Åtgärden är inte tillåten. Kontrollera medlemslistan.',
               409: 'Du tillhör redan en familj.',
               410: 'Koden är ogiltig, använd eller har gått ut.',
@@ -183,4 +201,219 @@ function familyAccess(user, send) {
     }
   }
   return { active, open, denied }
+}
+
+// Construct a new workspace from an allowlist. Never send the private profile.
+function chooseFamilyData(box, source, button) {
+  const { personal, stock, extras, week, list, cooked, specialMeals } = source
+  const current = monday(),
+    start = today()
+  const menus = Object.entries(source.weeks).filter(([date]) => date >= current)
+  const planned = (date, w) =>
+    w.plan.map((id, j) => {
+      const day = shift(date, j)
+      return day >= start && !cooked[day] ? id : null
+    })
+  const dinners = menus
+    .flatMap(([date, w]) => planned(date, w))
+    .filter(Number.isInteger)
+  const required = new Set(dinners.filter((id) => id >= base.length))
+  const purchases = stock.filter((x) => x.purchaseWeek === week)
+  const line = (name, title, copy, checked) =>
+    '<label class="copyChoice"><input type="checkbox" name="' +
+    name +
+    '" ' +
+    (checked ? 'checked' : '') +
+    '><span><b>' +
+    escapeText(title) +
+    '</b><small>' +
+    escapeText(copy) +
+    '</small></span></label>'
+  const recipeRows = personal
+    .map((recipe, j) =>
+      recipe
+        ? line(
+            'recipe' + j,
+            recipe.title,
+            required.has(base.length + j)
+              ? 'Ingår i veckomenyn'
+              : 'Personligt recept',
+            false
+          )
+        : ''
+    )
+    .join('')
+  box.innerHTML =
+    '<div class="row"><h1>Skapa familj</h1>' +
+    button('close', 'Stäng') +
+    '</div>' +
+    '<h2>Vad vill du dela?</h2><p class="sub">Vi kopierar dina val en gång. Din privata profil finns kvar. Familjen kan se och ändra kopian.</p>' +
+    line(
+      'copyMenu',
+      'Veckomeny',
+      dinners.length + ' kommande middagar med portioner',
+      !!dinners.length
+    ) +
+    line(
+      'copyStock',
+      'Skafferi',
+      stock.length + ' poster med mängder, rester och datum',
+      !!stock.length
+    ) +
+    line(
+      'copyList',
+      'Inköpslista',
+      'Egna varor och inköp · ' + weekTitle(week),
+      !!(list.length + extras.length + purchases.length)
+    ) +
+    '<p class="sub" data-list-note></p>' +
+    (recipeRows
+      ? '<fieldset><legend>Mina recept</legend><p class="sub">Markera bara recept du vill dela, inklusive instruktioner och eventuella videolänkar.</p>' +
+        recipeRows +
+        '</fieldset>'
+      : '') +
+    '<p class="sub">Privata allergier och matval följer inte med. Ställ in familjens val i Min profil.</p>' +
+    '<p role="status" aria-live="polite"></p>' +
+    button('create', 'Skapa familj', 'cta') +
+    button('empty', 'Börja tomt') +
+    button('back', 'Tillbaka')
+  box.scrollTop = 0
+  const yes = (name) => box.querySelector('[name="' + name + '"]')?.checked
+  function update() {
+    const missing =
+      yes('copyMenu') &&
+      [...required].some((id) => !yes('recipe' + (id - base.length)))
+    box.querySelector('[data-family=create]').disabled = !!missing
+    box.querySelector('[role=status]').textContent = missing
+      ? 'Godkänn varje recept som ingår i menyn eller avmarkera Veckomeny.'
+      : ''
+    box.querySelector('[data-list-note]').textContent = yes('copyMenu')
+      ? 'Menyn skapar alltid en ny lista utifrån familjens skafferi.' +
+        (yes('copyList')
+          ? yes('copyStock')
+            ? ' Egna varor och inköp följer med.'
+            : ' Inköp visas som avbockade. Utan skafferi räknas hela behovet som saknat.'
+          : ' Egna varor och inköpshistorik kopieras inte.')
+      : yes('copyList')
+        ? 'Veckans saknade varor kopieras som en fristående lista.'
+        : ''
+    return !missing
+  }
+  box.onchange = update
+  box.querySelector('[data-family=empty]').onclick = () => {
+    for (const c of box.querySelectorAll('input[type=checkbox]'))
+      c.checked = false
+    update()
+    box.querySelector('[role=status]').textContent =
+      'Alla val är avmarkerade. Tryck på Skapa familj för att börja tomt.'
+  }
+  update()
+  return () => {
+    if (!update()) return null
+    const menu = yes('copyMenu'),
+      pantry = yes('copyStock'),
+      shoppingList = yes('copyList')
+    const ids = new Map()
+    const recipes = []
+    personal.forEach((r, j) => {
+      if (!r || !yes('recipe' + j)) return
+      ids.set(base.length + j, base.length + recipes.length)
+      recipes.push({
+        title: r.title,
+        items: r.items,
+        servings: r.servings,
+        minutes: r.minutes,
+        steps: r.steps,
+        video: r.video,
+        privacy: 1,
+      })
+    })
+    if (!menu && !pantry && !shoppingList && !recipes.length) return undefined
+    const state = {
+      cleanStart: true,
+      mode: 'smart',
+      people: 4,
+      plan: [],
+      sources: [true, true, true],
+      allergy: [],
+      avoid: [],
+      personal: recipes,
+      stock: [],
+      extras: [],
+      weeks: {},
+      specialMeals: {},
+      bought: [],
+    }
+    if (pantry)
+      state.stock = stock.map(
+        ({ name, q, unit, left, id, expiry, purchaseWeek, from }) => ({
+          name,
+          q,
+          unit,
+          left,
+          id,
+          expiry,
+          from,
+          ...(shoppingList && purchaseWeek >= current ? { purchaseWeek } : {}),
+        })
+      )
+    if (shoppingList) {
+      state.extras = extras.map(({ name, amount, done }) => ({
+        name,
+        amount,
+        done,
+      }))
+      if (!menu)
+        for (const item of list)
+          state.extras.push({
+            name: item.name,
+            amount: fmt(item.q, item.unit),
+            done: false,
+          })
+      if (!pantry)
+        for (const item of purchases)
+          state.extras.push({
+            name: item.name,
+            amount: fmt(item.q, item.unit),
+            done: true,
+          })
+    }
+    if (menu)
+      for (const [date, w] of menus) {
+        const plan = planned(date, w).map((id) =>
+          id != null && id >= base.length ? ids.get(id) : id
+        )
+        if (!plan.some(Number.isInteger)) continue
+        const {
+          mode,
+          people,
+          lateStart,
+          active,
+          selected,
+          scheduled,
+          prepDay,
+        } = w
+        state.weeks[date] = {
+          plan,
+          mode,
+          people,
+          lateStart,
+          active,
+          selected,
+          scheduled,
+          prepDay,
+          sources: state.sources,
+          scope: '',
+          bought: [],
+          confirmed: pantry ? w.confirmed || [] : [],
+        }
+        plan.forEach((id, j) => {
+          const day = shift(date, j)
+          if (id != null && specialMeals[day])
+            state.specialMeals[day] = specialMeals[day]
+        })
+        if (date === current) state.plan = plan
+      }
+    return state
+  }
 }

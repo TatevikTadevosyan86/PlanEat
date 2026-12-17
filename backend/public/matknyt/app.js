@@ -3458,7 +3458,27 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
-    if (a === 'familyAccess' && user) return user.family.open(sync)
+    if (a === 'familyAccess' && user)
+      return user.family.open(sync, () => ({
+        weeks,
+        personal,
+        stock,
+        extras,
+        specialMeals,
+        cooked,
+        week,
+        list: shopping(
+          plan,
+          weekCounts(),
+          stockForWeek(),
+          [],
+          recipes,
+          needs,
+          week,
+          [],
+          cooked
+        ),
+      }))
     if (a === 'syncNow') return sync.refresh()
     if (a === 'account') return accounts.open()
     if (a === 'logout') return accounts.logout()
