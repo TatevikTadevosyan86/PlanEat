@@ -344,7 +344,7 @@ function weekTitle(key) {
     thursday.getUTCFullYear()
   )
 }
-function mountApp(user, sync) {
+function mountApp(user, sync, resume) {
   main.replaceChildren()
   const el = document.createElement('section')
   el.classList.toggle('chosen', true)
@@ -1016,7 +1016,7 @@ function mountApp(user, sync) {
     weeks[current] = snapshot()
   }
   const cooked = prefs?.cooked || {}
-  loadWeek(current)
+  loadWeek(resume?.week ?? current)
   if (prefs && !prefs.weeks) save()
   function prep(batches) {
     return (
@@ -4328,6 +4328,48 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     }
     if (['home', 'week', 'shop', 'stock', 'plan'].includes(page)) draw()
   }
+  if (resume) {
+    ;({ page, profileFrom, explore, facet, term, category, collection } =
+      resume)
+    if (!collections[collection]) collection = -1
+  }
+  sync?.setView(() => {
+    if (
+      ![
+        'home',
+        'week',
+        'shop',
+        'stock',
+        'book',
+        'profile',
+        'menuRatings',
+      ].includes(page) ||
+      drag ||
+      document.querySelector('dialog[open]') ||
+      el.querySelector('details[open] .extraForm') ||
+      (el.contains(document.activeElement) &&
+        document.activeElement.matches(
+          'input:not([type=checkbox]), textarea, select'
+        ))
+    )
+      return
+    const position = window.scrollY
+    const screen = {
+      page,
+      week,
+      profileFrom,
+      explore,
+      facet,
+      term,
+      category,
+      collection,
+    }
+    return () => {
+      el.stopCooking()
+      mountApp(user, sync, screen)
+      window.scrollTo(0, position)
+    }
+  })
   draw()
 }
 function checkCalendar() {

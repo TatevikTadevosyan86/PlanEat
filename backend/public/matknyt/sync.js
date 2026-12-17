@@ -26,6 +26,29 @@ async function createSync(user, request) {
   main.before(bar)
   const synced = 'Synkad'
   let status = ''
+  let view, pending, retry
+  // Don't rebuild an active editor, cooking session or a partially typed list item.
+  function applyPending() {
+    clearTimeout(retry)
+    if (!pending || !checkTab()) return
+    const snapshot = pending
+    if (dirty) {
+      pending = null
+      remote = snapshot
+      conflict()
+      return
+    }
+    const redraw = view?.()
+    if (!redraw) {
+      display('Uppdaterar när du är klar…')
+      retry = setTimeout(applyPending, 750)
+      return
+    }
+    adopt(snapshot)
+    pending = null
+    redraw()
+    display(synced)
+  }
   function display(text, warning = false) {
     status = text
     bar.hidden = !warning
@@ -99,14 +122,13 @@ async function createSync(user, request) {
   }
   function conflict() {
     display(
-      dirty
-        ? 'Båda enheterna har ändringar. Välj vilken version du vill behålla.'
-        : 'En annan enhet har sparat ändringar.',
+      'Båda enheterna har ändringar. Välj vilken version du vill behålla.',
       true
     )
   }
   async function run(initial = false) {
     if (busy || remote || !checkTab()) return
+    if (pending) return applyPending()
     busy = true
     display('Synkar…')
     try {
@@ -120,6 +142,10 @@ async function createSync(user, request) {
           if (!result.state) throw Error()
           if (JSON.stringify(result.state) === state || (initial && !dirty)) {
             adopt(result)
+          } else if (!dirty) {
+            pending = result
+            applyPending()
+            return
           } else {
             remote = result
             conflict()
@@ -177,6 +203,9 @@ async function createSync(user, request) {
   }, 30000)
   return {
     paint,
+    setView(getView) {
+      view = getView
+    },
     refresh: () => run(),
     save(json) {
       if (json === state && !dirty) return
