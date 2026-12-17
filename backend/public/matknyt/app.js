@@ -355,7 +355,8 @@ function mountApp(user, sync, resume) {
     people = 4,
     page = 'home'
 
-  const key = 'matknyt.local.v1' + (user ? '.' + user.id : '')
+  const key = user?.storageKey || 'matknyt.local.v1'
+  const shared = !!user?.family.active
   let prefs = null,
     mode = 'smart',
     temporary = false
@@ -1130,7 +1131,6 @@ function mountApp(user, sync, resume) {
   }
   let draft,
     editingRecipe = -1
-  const privacy = ['Bara jag', 'Mitt hushåll', 'Personer med länken', 'Alla']
   const posts = [
     {
       app: 'Instagram',
@@ -1829,8 +1829,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           <h2>Ingredienser</h2><p class="sub">Kontrollera namn, mängder och enheter. Utan angiven enhet föreslår vi st.</p>
           <div class="items">${draft.items.map(ingredientRow).join('') || ingredientRow()}</div>${btn('more', '＋ Lägg till ingrediens')}
           ${draft.video ? '<h2>Gör så här</h2>' + videoLink(draft.video) + cookingNotes(draft.steps) : '<label>Gör så här<textarea rows="5" name="steps">' + escapeText(draft.steps || '') + '</textarea></label>'}
-          <label>Önskad synlighet<select name="privacy">${privacy.map((x, j) => option(j, draft.privacy, x)).join('')}</select></label>
-          <p class="sub">${user ? 'Receptet synkas med ditt konto.' : 'Receptet sparas bara på den här enheten.'}</p>
+          <input type="hidden" name="privacy" value="${shared ? 1 : 0}">
+          <p class="sub">${shared ? 'Alla i familjen kan se och ändra receptet.' : user ? 'Bara du ser receptet i din privata profil.' : 'Receptet sparas bara på den här enheten.'}</p>
           <p role="alert"></p>${btn('commit', 'Spara recept', 'cta')}</div>`
     )
   }
@@ -2438,6 +2438,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         'Prioriterade och uteslutna recept',
         '<path d="M4 6h16M4 12h16M4 18h16"/>'
       ) +
+      (user
+        ? profileRow(
+            'familyAccess',
+            'Familjedelning',
+            shared
+              ? 'Familj · byt till privat eller hantera medlemmar'
+              : 'Privat · skapa eller gå med i en familj',
+            '<circle cx="9" cy="8" r="3"/><path d="M2 20a7 7 0 0 1 14 0M16 5a3 3 0 0 1 0 6m1 3q5 1 5 6"/>'
+          )
+        : '') +
       '<h2>Konto</h2>' +
       (user
         ? '<p>' + escapeText(user.email) + '</p>' + btn('logout', 'Logga ut')
@@ -2927,7 +2937,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         '<small>' +
         (prefs
           ? 'Min profil'
-          : 'Välkommen · ' + (allergy ? '1' : '2') + ' av 2') +
+          : (shared ? 'Familjens gemensamma val · ' : 'Välkommen · ') +
+            (allergy ? '1' : '2') +
+            ' av 2') +
         '</small><h1>' +
         (allergy ? 'Allergier' : 'Matpreferenser') +
         '</h1>' +
@@ -3262,8 +3274,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (page.startsWith('recipe') && custom(i)) {
       html +=
         attribution(custom(i).post) +
-        '<p class="sub">Sparat lokalt · Önskad synlighet: ' +
-        privacy[custom(i).privacy] +
+        '<p class="sub">' +
+        (shared ? 'Delas med familjen' : 'Privat recept') +
         '</p>' +
         btn('modify', 'Ändra recept', 'cta') +
         btn('deleteRecipe', 'Ta bort recept')
@@ -3299,6 +3311,12 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             ? 'book'
             : page
     el.innerHTML = `<article class="A" data-screen="${page}"><div class="top">${btn('home', 'Matknyt', 'brand')}${profileMenu()}</div><div class="content">${temporary ? 'Sparas bara under besöket.' : ''}${html}</div><nav ${page === 'prefs' ? 'style=display:none' : ''}>${['Hem', 'Vecka', 'Recept', 'Skafferi', 'Inköp'].map((l, k) => btn(tabs[k], `<svg viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>${l}`, tabs[k] === navPage ? 'active' : '')).join('')}</nav></article>`
+    if (shared) {
+      el.querySelector('.top').insertAdjacentHTML(
+        'beforeend',
+        btn('familyAccess', 'Familj', 'spaceTag')
+      )
+    }
     sync?.paint()
     if (recipeKey) {
       const toggle = el.querySelector('[data-awake]')
@@ -3440,6 +3458,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if (a === 'familyAccess' && user) return user.family.open(sync)
     if (a === 'syncNow') return sync.refresh()
     if (a === 'account') return accounts.open()
     if (a === 'logout') return accounts.logout()

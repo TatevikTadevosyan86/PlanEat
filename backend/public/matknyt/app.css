@@ -2025,3 +2025,53 @@ button {
   font-weight: 650;
   text-decoration: underline;
 }
+
+article.A .spaceTag {
+  order: 1;
+  margin-left: auto;
+  background: var(--sage);
+  border-radius: 24px;
+  padding: 8px 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+article.A .top .profileIcon {
+  order: 2;
+}
+.familyBox .row span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.familyBox .row button {
+  flex-shrink: 0;
+}
+.familyBox hr {
+  border: 0;
+  border-top: 1px solid #164c3b25;
+  margin: 18px 0;
+}
+.familyBox label,
+.familyBox input {
+  display: block;
+  width: 100%;
+}
+.familyBox input {
+  margin: 8px 0;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #164c3b55;
+}
+.familyBox .link,
+.familyBox .dangerMember {
+  min-height: 44px;
+  padding: 8px;
+}
+.familyBox [role='status'],
+.familyMode {
+  font-weight: 600;
+  color: var(--pine);
+}
+.familyBox .cta {
+  width: 100%;
+  margin: 8px 0;
+}

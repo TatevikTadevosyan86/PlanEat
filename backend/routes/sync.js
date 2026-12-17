@@ -23,6 +23,7 @@ router.use(auth, async (req, res, next) => {
   if (!(await User.exists({ _id: req.user.userId }))) return res.sendStatus(401)
   next()
 })
+router.use('/family', require('./family')(valid))
 router.get('/', async (req, res) => {
   const state = await State.findById(req.user.userId).lean()
   if (!state) return res.json({ revision: 0, state: null })

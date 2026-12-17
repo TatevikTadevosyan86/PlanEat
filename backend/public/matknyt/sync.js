@@ -1,7 +1,7 @@
 // One account snapshot per revision. Local edits and their base revision are
 // persisted atomically so closing a tab mid-request never drops a queued edit.
 async function createSync(user, request) {
-  const key = 'matknyt.local.v1.' + user.id
+  const key = user.storageKey
   let raw, local
   try {
     raw = localStorage.getItem(key)
@@ -179,9 +179,18 @@ async function createSync(user, request) {
       }
       display(synced)
     } catch (error) {
+      if (
+        user.family.active &&
+        (error.status === 403 || error.status === 404)
+      ) {
+        stale = true
+        user.family.denied()
+        return
+      }
       if (!stale)
         display(
           {
+            400: 'Kunde inte synka. Kontrollera innehållet och undvik tecknen < och >.',
             401: 'Sessionen har gått ut. Logga ut och logga in igen.',
             413: 'För mycket data för synkning. Ändringarna finns på enheten.',
             404: 'Synkning är inte tillgänglig på servern ännu.',
@@ -194,6 +203,7 @@ async function createSync(user, request) {
     }
   }
   await run(true)
+  if (stale) return null
   window.addEventListener('online', () => run())
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) run()
@@ -203,6 +213,7 @@ async function createSync(user, request) {
   }, 30000)
   return {
     paint,
+    pendingChanges: () => dirty || !!remote,
     setView(getView) {
       view = getView
     },

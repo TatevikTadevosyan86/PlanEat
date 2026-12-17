@@ -76,8 +76,19 @@ const accounts = (() => {
       }
       return
     }
+    user.family = familyAccess(user, (suffix, method, data) =>
+      request('/api/sync/family' + suffix, method, data, token)
+    )
+    const scope = user.family.active
+    user.storageKey =
+      'matknyt.local.v1.' + user.id + (scope ? '.family.' + scope : '')
     const sync = await createSync(user, (method, data, query = '') =>
-      request('/api/sync' + query, method, data, token)
+      request(
+        '/api/sync' + (scope ? '/family/' + scope : '') + query,
+        method,
+        data,
+        token
+      )
     )
     if (sync) mount(user, sync)
   }
