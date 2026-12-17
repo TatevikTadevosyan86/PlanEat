@@ -58,6 +58,7 @@ const allergens = [
   'Fisk',
   'Skaldjur',
   'Sesam',
+  'Senap',
 ]
 const tags = [
   ['Vete'],
@@ -76,7 +77,10 @@ const baseFoods = [
   'Nötkött',
   'Fläskkött',
   'Köttbullar',
-  ...new Set(base.flatMap((r) => r[4].split(', '))),
+  ...new Set([
+    ...base.flatMap((r) => r[4].split(', ')),
+    ...Object.values(dinnerCatalog).flatMap((d) => d.items.map((x) => x.name)),
+  ]),
 ].sort()
 
 // Sample amounts per serving. Rice and pasta are measured dry.
@@ -386,13 +390,33 @@ function mountApp(user, sync, resume) {
     collections.some((g) => g.ids.includes(k))
   const videos = prefs?.videos || []
   const personal = prefs?.personal || [],
-    recipes = cleanStart
-      ? base.map((r) => [r[0], r[1], r[2], 2, r[4]])
-      : base.slice(),
+    recipes = {
+      ...(cleanStart ? base.map((r) => [r[0], r[1], r[2], 2, r[4]]) : base),
+    },
     foods = baseFoods.slice()
+  // Keep the original 0–10 and personal 11+ IDs stable across saved family menus.
+  const catalogIds = Object.keys(dinnerCatalog).map(Number)
+  for (const id of catalogIds) {
+    const d = dinnerCatalog[id]
+    recipes[id] = [
+      d.title,
+      '',
+      d.minutes,
+      2,
+      d.items.map((x) => x.name).join(', '),
+    ]
+  }
+  const recipeIds = () => Object.keys(recipes).map(Number)
   const custom = (k) => personal[k - base.length]
   const needs = (k) =>
-    custom(k) ? cookbook.perServing(custom(k)) : baseNeeds(k)
+    dinnerCatalog[k]
+      ? dinnerCatalog[k].items.map((x) => ({
+          ...x,
+          q: x.q / dinnerCatalog[k].servings,
+        }))
+      : custom(k)
+        ? cookbook.perServing(custom(k))
+        : baseNeeds(k)
   function refreshRecipes() {
     personal.forEach((r, j) => {
       recipes[j + base.length] = r
@@ -472,10 +496,15 @@ function mountApp(user, sync, resume) {
   const blocked = (k) =>
     k != null &&
     (prefs?.avoid.includes(groups[mainOf(k)]) ||
+      prefs?.avoid.includes(dinnerCatalog[k]?.group) ||
+      (dinnerCatalog[k]?.group === 'Kyckling' &&
+        prefs?.avoid.includes('Kyckling')) ||
       (k === 1 && prefs?.avoid.includes('Köttbullar')) ||
       (custom(k)
         ? prefs.allergy.length > 0
-        : tags[k].some((x) => prefs?.allergy.includes(x))) ||
+        : (dinnerCatalog[k]?.allergens || tags[k]).some((x) =>
+            prefs?.allergy.includes(x)
+          )) ||
       recipes[k][4].split(', ').some((x) => prefs?.avoid.includes(x)))
   const chips = (arr, name) =>
     arr
@@ -504,13 +533,23 @@ function mountApp(user, sync, resume) {
     )
   }
   const img = (i) =>
-    posts[custom(i)?.post]
-      ? img(posts[custom(i).post].photo)
-      : custom(i)
-        ? '<div class="cover">' + escapeText(custom(i).title[0]) + '</div>'
-        : i === 6
-          ? '<img alt="Hamburgare" src="images/ingredients/burger.svg" class="burgerImage">'
-          : `<img src="images/recipes/${recipes[i][1]}.png" alt="${recipes[i][0]}">`
+    dinnerCatalog[i]
+      ? '<div aria-hidden="true" class="cover recipeArt tone' +
+        (i % 4) +
+        '">' +
+        dinnerCatalog[i].icons
+          .map(
+            (icon) => '<img alt="" src="images/ingredients/' + icon + '.svg">'
+          )
+          .join('') +
+        '</div>'
+      : posts[custom(i)?.post]
+        ? img(posts[custom(i).post].photo)
+        : custom(i)
+          ? '<div class="cover">' + escapeText(custom(i).title[0]) + '</div>'
+          : i === 6
+            ? '<img alt="Hamburgare" src="images/ingredients/burger.svg" class="burgerImage">'
+            : `<img src="images/recipes/${recipes[i][1]}.png" alt="${recipes[i][0]}">`
   const line = (i, d, action = 'recipe' + i) =>
     btn(
       action,
@@ -527,7 +566,7 @@ function mountApp(user, sync, resume) {
   ]
   const groups = ['Kyckling', 'Nötkött', 'Nötkött', 'Nötkött', 'Fläskkött']
   const mainOf = (k) =>
-    custom(k) ? -1 : [0, 1, 0, -1, -1, 0, 2, 3, 4, -1, 0][k]
+    custom(k) || dinnerCatalog[k] ? -1 : [0, 1, 0, -1, -1, 0, 2, 3, 4, -1, 0][k]
   const steps = [
     'Skär kycklingen i jämna bitar. Krydda milt och genomstek i omgångar.',
     'Blanda nötfärsen med lite salt och peppar. Rulla små jämnstora bollar. Bryn runt om och genomstek.',
@@ -537,6 +576,8 @@ function mountApp(user, sync, resume) {
   ]
 
   function cookingSteps(k) {
+    if (dinnerCatalog[k])
+      return dinnerCatalog[k].steps.map((text) => ({ text }))
     if (custom(k))
       return (custom(k).steps || '')
         .split(/\r?\n+|(?<=[.!?])\s+(?=[A-ZÅÄÖ])/)
@@ -772,7 +813,9 @@ function mountApp(user, sync, resume) {
     sources: checked.slice(),
   }
   const specialMeals = prefs?.specialMeals || {},
-    ratings = recipes.map((r, j) => prefs?.ratings?.[j] ?? 0)
+    ratings = Object.fromEntries(
+      recipeIds().map((j) => [j, prefs?.ratings?.[j] ?? 0])
+    )
   let household = prefs?.household ?? defaults.people,
     sizeDraft = household,
     familyIndex = -1,
@@ -1088,14 +1131,15 @@ function mountApp(user, sync, resume) {
       : '') +
     '</div>'
   const inScope = (k, filter) =>
-    filter === 'fav'
-      ? favorites.includes(k)
-      : filter === 'mine'
-        ? mine(k)
-        : collections[Number(filter)]?.ids.includes(k)
+    filter === 'newDinners'
+      ? !!dinnerCatalog[k]
+      : filter === 'fav'
+        ? favorites.includes(k)
+        : filter === 'mine'
+          ? mine(k)
+          : collections[Number(filter)]?.ids.includes(k)
   const eligible = (src, filter = src === checked ? scope : activeScope) =>
-    recipes
-      .map((_, k) => k)
+    recipeIds()
       .filter(
         (k) =>
           recipes[k] &&
@@ -1394,8 +1438,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     category = 0
   const categories = [
     'Alla',
+    'Nya recept',
     'Kyckling',
     'Kött',
+    'Fisk',
     'Vegetariskt',
     'Pasta',
     'Soppor',
@@ -1403,10 +1449,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   const matchesCategory = (k) =>
     [
       true,
-      /kyckling/i.test(recipes[k][4]),
-      /nötfärs|fläsk/i.test(recipes[k][4]),
-      [3, 4, 9].includes(k),
-      /pasta/i.test(recipes[k][4]),
+      !!dinnerCatalog[k],
+      dinnerCatalog[k]?.group === 'Kyckling' || /kyckling/i.test(recipes[k][4]),
+      dinnerCatalog[k]?.group === 'Nötkött' ||
+        /nötfärs|fläsk/i.test(recipes[k][4]),
+      dinnerCatalog[k]?.group === 'Fisk',
+      dinnerCatalog[k]?.group === 'Vegetariskt' || [3, 4, 9].includes(k),
+      /pasta|lasagne/i.test(recipes[k][4]),
       /soppa/i.test(recipes[k][0]),
     ][category]
   let toastTimer
@@ -1537,12 +1586,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         ? '<div class="cards">' + ids.map((k) => card(k)).join('') + '</div>'
         : '<p class="sub">Inga recept hittades. Prova ett annat urval.</p>'
     if (explore) {
-      const ids = base
-        .map((_, k) => k)
-        .filter(
-          (k) =>
-            !blocked(k) && ratings[k] >= 0 && match(k) && matchesCategory(k)
-        )
+      const ids = [...base.keys(), ...catalogIds].filter(
+        (k) => !blocked(k) && ratings[k] >= 0 && match(k) && matchesCategory(k)
+      )
       if (category || term || !ids.length) return grid(ids)
       const counts = new Map(
         ids.map((k) => [
@@ -1572,6 +1618,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             '</div>'
           : ''
       return (
+        rail('Nya recept', ids.filter((k) => dinnerCatalog[k]).reverse()) +
         rail(
           'Utifrån ditt skafferi',
           ids.slice().sort((a, b) => counts.get(a) - counts.get(b)),
@@ -1587,8 +1634,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         )
       )
     }
-    const ids = recipes
-      .map((_, k) => k)
+    const ids = recipeIds()
       .reverse()
       .filter(
         (k) =>
@@ -1735,7 +1781,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   }
   function recipeHeader(k) {
     const r = recipes[k]
-    const timing = r[2] === '–' ? '' : r[2] + ' min · '
+    const timing =
+      r[2] === '–' ? '' : (dinnerCatalog[k] ? 'Ca ' : '') + r[2] + ' min · '
     const dayLabel = detailDate
       ? (detailDate === today()
           ? 'Idag'
@@ -1765,11 +1812,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       '<h1>Menyval</h1><p class="sub">Tryck på Ångra för att återställa ett recept.</p>' +
       [1, -1]
         .map((value) => {
-          const matches = recipes
-            .map((r, j) =>
-              r && ratings[j] === value
+          const matches = recipeIds()
+            .map((j) =>
+              recipes[j] && ratings[j] === value
                 ? '<div class="row ratingItem"><b>' +
-                  escapeText(r[0]) +
+                  escapeText(recipes[j][0]) +
                   '</b>' +
                   btn('clearRating' + j, 'Ångra', 'mini') +
                   '</div>'
@@ -1852,7 +1899,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       !title ||
       title.length > 60 ||
       /[<>|]/.test(title) ||
-      recipes.some(
+      Object.values(recipes).some(
         (r, j) =>
           r && j !== editingRecipe && r[0].toLowerCase() === title.toLowerCase()
       )
@@ -1877,7 +1924,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       )
     )
       return 'Ange namn och mängd för varje råvara eller ta bort tomma rader.'
-    const id = editingRecipe < 0 ? recipes.length : editingRecipe
+    const id = editingRecipe < 0 ? base.length + personal.length : editingRecipe
     personal[id - base.length] = {
       title,
       servings,
@@ -2126,7 +2173,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         [/färs/, 'mince'],
         [/kyckling|kalkon/, 'chicken'],
         [/bacon/, 'bacon'],
-        [/kött|biff|fläsk/, 'steak'],
+        [/kött|biff|fläsk|högrev|grytbitar/, 'steak'],
 
         [/korv/, 'sausage'],
         [/lax/, 'salmon'],
@@ -2137,7 +2184,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     [
       'Mejeri & ägg',
       [
-        [/grädde|fraiche/, 'cream'],
+        [/grädde|fraiche|fraîche/, 'cream'],
         [/mjölk|yoghurt|fil$/, 'milk'],
         [/ost|parmesan|mozzarella/, 'cheese'],
         [/smör/, 'butter'],
@@ -2156,10 +2203,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       'Skafferi',
       [
         [/(?:^|\s|jasmin|basmati|fullkorn|mat|gröt)ris\b/, 'rice'],
-        [/pasta|spaghetti|makaron/, 'pasta'],
+        [/pasta|spaghetti|makaron|lasagne/, 'pasta'],
         [/mjöl/, 'flour'],
         [/havre/, 'oats'],
-        [/bön|lins/, 'beans'],
+        [/bön|lins|kikärt/, 'beans'],
         [/olja/, 'oil'],
         [/salt|krydd|peppar/, 'spice'],
         [/kaffe|^te$/, 'coffee'],
@@ -2169,7 +2216,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   ]
   function productInfo(name) {
     const n = name.trim().toLowerCase()
-    if (/krydd|salt|peppar/.test(n)) return [4, 'spice']
+    if (
+      /krydd|salt|peppar|curry|spiskummin|paprikapulver|kanel|timjan|lagerblad|oregano|malen koriander/.test(
+        n
+      )
+    )
+      return [4, 'spice']
+    if (/buljong|senap|vinäger/.test(n)) return [4, 'sauce']
     if (/olja/.test(n)) return [4, 'oil']
     if (/sås|salsa|tomatpuré|krossade tomater|konserv|ketchup/.test(n))
       return [4, 'sauce']
@@ -2214,7 +2267,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       leftovers +
       items
         .filter((x) => x.total > 0)
-        .map(({ name, total, unit, have }) => {
+        .map(({ name, total, unit, have, measure }) => {
           const missing = missingAmount(total, have, unit)
           const status = missing
             ? (have ? fmt(have, unit) + ' hemma · ' : '') +
@@ -2230,7 +2283,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             '</b><span class="availability">' +
             status +
             '</span></div><b>' +
-            fmt(total, unit) +
+            (measure
+              ? fmt(total / (measure === 'msk' ? 15 : 5), measure)
+              : fmt(total, unit)) +
             '</b></div>'
           )
         })
@@ -3051,7 +3106,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         <div class="votes"><button data-action="smart" aria-pressed="${mode === 'smart'}">Smart</button><button data-action="fresh" aria-pressed="${mode === 'fresh'}">Fresh</button></div>
         ${mode === 'smart' ? `${meatOptions()}${week > current ? `<label>Förbered på<select data-prep>${['Lördag', 'Söndag'].map((x) => '<option ' + (prepDay === x ? 'selected' : '') + '>' + x + '</option>').join('')}</select></label>` : ''}</fieldset>` : '<p>Variera huvudingredienser mellan dagar.</p>'}
         <p class="sub">Vi planerar bara de markerade dagarna.</p>
-        <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><label>Portioner<select>${Array.from({ length: 8 }, (_, k) => `<option ${people === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label><p class="sub">Rätter kan upprepas om urvalet är litet.</p><p role="alert"></p>` +
+        <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['newDinners', 'Nya recept'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><label>Portioner<select>${Array.from({ length: 8 }, (_, k) => `<option ${people === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label><p class="sub">Rätter kan upprepas om urvalet är litet.</p><p role="alert"></p>` +
         btn(
           'generate',
           plan.length ? 'Ersätt veckomenyn' : 'Skapa veckomeny',
@@ -3189,7 +3244,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         (editing < 0 ? 'Lägg till ' : 'Ändra ') +
         (addingLeft ? 'rester' : 'ingrediens') +
         '</h1>' +
-        `<div class="stockform"><label>Namn<input list="foods" maxlength="60" name="food" placeholder="${addingLeft ? 'T.ex. Kycklingtacos' : 'T.ex. Ris'}" value="${escapeText(x.name)}"></label><datalist id="foods">${[...(addingLeft ? recipes.filter(Boolean).map((r) => escapeText(r[0])) : []), ...foods].map((f) => '<option value="' + f + '"></option>').join('')}</datalist>
+        `<div class="stockform"><label>Namn<input list="foods" maxlength="60" name="food" placeholder="${addingLeft ? 'T.ex. Kycklingtacos' : 'T.ex. Ris'}" value="${escapeText(x.name)}"></label><datalist id="foods">${[
+          ...(addingLeft
+            ? Object.values(recipes)
+                .filter(Boolean)
+                .map((r) => escapeText(r[0]))
+            : []),
+          ...foods,
+        ]
+          .map((f) => '<option value="' + f + '"></option>')
+          .join('')}</datalist>
           <div class="row"><label>Mängd<input inputmode="decimal" name="amount" placeholder="0" value="${x.q}"></label><label>Enhet<select name="unit">${Object.keys(
             factors
           )
@@ -3262,6 +3326,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         recipeHeader(i) +
         votes(i) +
         recipeStock(i) +
+        (dinnerCatalog[i]
+          ? '<p class="sub">' +
+            escapeText(dinnerCatalog[i].notes) +
+            '</p><p class="sub">Ungefärlig tid. Mängder i stegen gäller grundreceptet för ' +
+            dinnerCatalog[i].servings +
+            ' portioner. Ugnstemperaturer gäller över- och undervärme.</p>'
+          : '') +
         instructions(i)
     }
     if (
@@ -4136,7 +4207,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       if (!ids.length) {
         if (
           prefs.allergy.length &&
-          recipes.some(
+          Object.values(recipes).some(
             (r, k) =>
               r && custom(k) && (scope ? inScope(k, scope) : checked[r[3]])
           )
@@ -4230,8 +4301,32 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       activeSources = checked.slice()
       undo = null
 
-      const chicken = (k) => recipes[k][4].startsWith('Kyckling')
-      if (active.length)
+      const chicken = (k) =>
+        dinnerCatalog[k]?.group === 'Kyckling' ||
+        recipes[k][4].startsWith('Kyckling')
+      // Rotate the catalogue by week. Keep prep-specific dishes at the front
+      // when the user has explicitly selected a preparation.
+      if (!selected.length || mode === 'fresh') {
+        const order = [
+          24, 6, 12, 19, 1, 7, 22, 14, 9, 16, 20, 2, 23, 10, 15, 4, 8, 21, 17,
+          5, 11, 3, 13, 18,
+        ]
+        const offset =
+          (Math.floor(Date.parse(week) / 604800000) * 7) % order.length
+        const rotation = order
+          .slice(offset)
+          .concat(order.slice(0, offset))
+          .map((n) => 100000 + n)
+        const recent = new Set(weeks[shift(week, -7)]?.plan || [])
+        const originals = ids.filter((k) => !dinnerCatalog[k])
+        const mixed = rotation
+          .flatMap((id, j) => [id, originals[j]])
+          .concat(originals.slice(rotation.length))
+        ids = mixed
+          .filter((id) => ids.includes(id))
+          .sort((a, b) => Number(recent.has(a)) - Number(recent.has(b)))
+      }
+      if (active.length && selected.length)
         ids = [
           ...active.flatMap((m) =>
             ids.filter((k) => mainOf(k) === m).slice(0, 1)

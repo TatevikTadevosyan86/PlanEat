@@ -217,7 +217,9 @@ function chooseFamilyData(box, source, button) {
   const dinners = menus
     .flatMap(([date, w]) => planned(date, w))
     .filter(Number.isInteger)
-  const required = new Set(dinners.filter((id) => id >= base.length))
+  const required = new Set(
+    dinners.filter((id) => id >= base.length && !dinnerCatalog[id])
+  )
   const purchases = stock.filter((x) => x.purchaseWeek === week)
   const line = (name, title, copy, checked) =>
     '<label class="copyChoice"><input type="checkbox" name="' +
@@ -381,7 +383,7 @@ function chooseFamilyData(box, source, button) {
     if (menu)
       for (const [date, w] of menus) {
         const plan = planned(date, w).map((id) =>
-          id != null && id >= base.length ? ids.get(id) : id
+          required.has(id) ? ids.get(id) : id
         )
         if (!plan.some(Number.isInteger)) continue
         const {
