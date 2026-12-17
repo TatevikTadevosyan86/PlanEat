@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Bacon">
+<g transform="rotate(36 24 24)">
+<g transform="translate(0 0)">
+<path fill="#A73432" d="M8 5H21C27 17 15 26 22 42H9C3 26 15 17 8 5"/>
+<path fill="none" stroke="#FFD0AA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M12 5C17 17 7 26 13 42M18 5C23 17 11 26 18 42"/>
+</g>
+<g transform="translate(16 0)">
+<path fill="#A73432" d="M8 5H21C27 17 15 26 22 42H9C3 26 15 17 8 5"/>
+<path fill="none" stroke="#FFD0AA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M12 5C17 17 7 26 13 42M18 5C23 17 11 26 18 42"/>
+</g>
+</g>
+</svg>

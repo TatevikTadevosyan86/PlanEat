@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Bönor">
+<g transform="translate(0 0)">
+<path fill="#DA5742" d="M12 5C2 4 0 21 10 22C15 23 14 16 20 17C31 18 24 2 12 5"/>
+<path fill="none" stroke="#FFD0AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 10Q11 7 16 8"/>
+</g>
+<g transform="translate(18 4)">
+<path fill="#673F32" d="M12 5C2 4 0 21 10 22C15 23 14 16 20 17C31 18 24 2 12 5"/>
+<path fill="none" stroke="#FFD0AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 10Q11 7 16 8"/>
+</g>
+<g transform="translate(5 20)">
+<path fill="#A3623F" d="M12 5C2 4 0 21 10 22C15 23 14 16 20 17C31 18 24 2 12 5"/>
+<path fill="none" stroke="#FFD0AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 10Q11 7 16 8"/>
+</g>
+</svg>

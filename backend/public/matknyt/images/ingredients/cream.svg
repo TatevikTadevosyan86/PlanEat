@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Grädde">
+<g transform="translate(0 9) scale(1 .8)">
+<rect fill="#C65B30" x="13" y="3" width="22" height="6" rx="2"/>
+<path fill="#DBE9DC" d="M8 16 13 8H35L40 16V43H8Z"/>
+<path fill="#C65B30" d="M29 16H40V43H29Z"/>
+<path fill="#EF9A86" d="M8 16 13 8H35L29 16Z"/>
+<rect fill="#FFFAEC" x="8" y="16" width="21" height="27" rx="1"/>
+<rect fill="#EF9A86" x="8" y="35" width="21" height="8" rx="1"/>
+<path fill="#C65B30" d="M18 19Q8 32 18 33Q29 32 18 19"/>
+</g>
+</svg>

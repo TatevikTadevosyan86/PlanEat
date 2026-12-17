@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Hamburgare">
+<rect fill="#A3623F" x="4" y="28" width="40" height="13" rx="6"/>
+<rect fill="#F2BE58" x="4" y="27" width="40" height="10" rx="5"/>
+<path fill="#D98D40" d="M3 23C3 0 45 0 45 23Q44 29 3 25Z"/>
+<path fill="#F2BE58" d="M4 20C8 2 38 1 43 20Z"/>
+<path fill="none" stroke="#FFFAEC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 13l2 1m5-5 2 1m5 5 2-1m-9 4 2-1"/>
+<rect fill="#673F32" x="4" y="25" width="40" height="8" rx="4"/>
+<path fill="#FFDD84" d="M4 24H44L30 32Z"/>
+<path fill="none" stroke="#337458" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M4 23q4 4 8 0t8 0t8 0t8 0t8 0"/>
+</svg>

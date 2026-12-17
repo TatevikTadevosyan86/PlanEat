@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-label="Matknyt">
+<rect width="128" height="128" rx="38" fill="#124b39"/>
+<path fill="#fcb170" d="M62 36C61 18 76 12 94 14C91 31 79 38 62 36Z"/>
+<path d="M24 78L32 51Q35 40 43 50L64 76L85 50Q93 40 96 51L104 78M32 91Q64 114 96 91" stroke="#fff9ed" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

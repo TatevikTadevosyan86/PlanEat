@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Svamp">
+<path fill="#FFF0CA" d="M18 21H30L34 40Q24 46 14 40Z"/>
+<path fill="#FFD0AA" d="M25 21H30L34 40 25 43Z"/>
+<ellipse fill="#673F32" cx="24" cy="25" rx="20" ry="5"/>
+<path fill="#A3623F" d="M4 25C2 1 45-4 44 25Q24 20 4 25"/>
+<path fill="none" stroke="#FFD0AA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M11 17Q14 11 21 10"/>
+</svg>

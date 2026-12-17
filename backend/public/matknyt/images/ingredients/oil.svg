@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Olivolja">
+<rect fill="#A3623F" x="18" y="3" width="12" height="6" rx="2"/>
+<path fill="#164C3B" d="M19 9H29V16Q37 20 37 26V43H11V26Q11 20 19 16Z"/>
+<path fill="#8FAC62" d="M19 9H25V18Q31 20 31 26V43H11V26Q11 20 19 16Z"/>
+<rect fill="#FFF0CA" x="12" y="24" width="24" height="13" rx="2"/>
+<ellipse fill="#337458" cx="23" cy="30" rx="4" ry="5"/>
+<path fill="none" stroke="#FFFAEC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M16 23 20 19"/>
+</svg>

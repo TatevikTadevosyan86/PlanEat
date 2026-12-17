@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Morot">
+<g transform="rotate(39 24 24)">
+<path fill="#337458" d="M23 14Q8 6 15 4Q18 2 23 10Q19-2 25 0Q29 1 26 11Q30 2 35 5Q38 11 25 15Z"/>
+<path fill="#C65B30" d="M15 17C15 10 33 10 33 17Q32 30 25 47Q24 49 23 47Q16 32 15 17"/>
+<path fill="#EC8D42" d="M15 17Q16 10 29 14Q30 25 23 45Q16 28 15 17"/>
+<path fill="none" stroke="#FFDD84" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M16 20h6m-4 9h4"/>
+<path fill="none" stroke="#C65B30" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M27 24h4m-7 11h3"/>
+</g>
+</svg>

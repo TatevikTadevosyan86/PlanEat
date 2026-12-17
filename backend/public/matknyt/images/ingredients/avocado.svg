@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Avokado">
+<g transform="rotate(22 24 24)">
+<path fill="#164C3B" d="M24 3C37 2 35 15 41 27C48 51 3 52 7 28C12 15 11 3 24 3"/>
+<path fill="#CADB8E" d="M24 6C35 6 31 16 37 26C45 46 3 47 11 26C17 16 14 6 24 6"/>
+<ellipse fill="#673F32" cx="24" cy="29" rx="9" ry="9"/>
+<ellipse fill="#A3623F" cx="23" cy="27" rx="7" ry="7"/>
+<ellipse fill="#FFD0AA" cx="20" cy="25" rx="2" ry="2"/>
+</g>
+</svg>

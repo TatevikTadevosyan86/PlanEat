@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Kaffe">
+<path fill="none" stroke="#498580" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M34 17Q48 14 43 27L34 32"/>
+<path fill="#9FC9C0" d="M4 16H37V29Q36 41 21 41Q6 41 4 29Z"/>
+<ellipse fill="#DBE9DC" cx="20.5" cy="16" rx="16.5" ry="6"/>
+<ellipse fill="#673F32" cx="20.5" cy="16" rx="14" ry="4"/>
+<path fill="none" stroke="#498580" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M16 9q-4-3 0-6m9 6q4-3 0-6"/>
+</svg>

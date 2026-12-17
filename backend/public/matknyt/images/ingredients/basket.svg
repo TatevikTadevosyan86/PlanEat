@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Övrigt">
+<path fill="#498580" d="M3 19H45L39 41H9Z"/>
+<path fill="#9FC9C0" d="M4 19H38L32 41H9Z"/>
+<rect fill="#337458" x="2" y="16" width="44" height="6" rx="2"/>
+<path fill="none" stroke="#164C3B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M11 18 20 6M37 18 28 6"/>
+<path fill="none" stroke="#FFFAEC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 27l1 8m8-8v8m9-8-1 8"/>
+</svg>

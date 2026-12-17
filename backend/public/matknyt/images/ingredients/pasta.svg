@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Pasta">
+<g transform="translate(10 5) rotate(24)">
+<path fill="#F2BE58" d="M1 4 10 0V27L1 30Z"/>
+<path fill="none" stroke="#FFDD84" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M4 6V25M7 5V24"/>
+<path fill="#A3623F" d="M1 4Q5-3 10 0Q7 5 1 4"/>
+</g>
+<g transform="translate(29 3) rotate(30)">
+<path fill="#F2BE58" d="M1 4 10 0V27L1 30Z"/>
+<path fill="none" stroke="#FFDD84" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M4 6V25M7 5V24"/>
+<path fill="#A3623F" d="M1 4Q5-3 10 0Q7 5 1 4"/>
+</g>
+<g transform="translate(42 18) rotate(37)">
+<path fill="#F2BE58" d="M1 4 10 0V27L1 30Z"/>
+<path fill="none" stroke="#FFDD84" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M4 6V25M7 5V24"/>
+<path fill="#A3623F" d="M1 4Q5-3 10 0Q7 5 1 4"/>
+</g>
+</svg>

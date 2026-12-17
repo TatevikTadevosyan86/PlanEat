@@ -20,6 +20,14 @@ app.use(
     credentials: true,
   })
 );
+app.use('/api/sync', require('./routes/sync'));
+app.use('/matknyt', express.static(require('node:path').join(__dirname, 'public/matknyt'), {
+  setHeaders(res) {
+    res.set('Cache-Control', 'no-cache');
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Content-Security-Policy', "frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+  },
+}));
 app.use(express.json());
 
 app.get('/', (_req, res) => {

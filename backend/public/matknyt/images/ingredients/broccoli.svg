@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Broccoli">
+<path fill="#8FAC62" d="M17 43L20 27 9 19 14 16 23 23 23 11 28 14 27 25 38 17 40 23 29 31 30 43Z"/>
+<ellipse fill="#164C3B" cx="14" cy="21" rx="10" ry="10"/>
+<ellipse fill="#337458" cx="23" cy="13" rx="11" ry="11"/>
+<ellipse fill="#164C3B" cx="35" cy="19" rx="10" ry="10"/>
+<ellipse fill="#337458" cx="28" cy="23" rx="9" ry="9"/>
+<ellipse fill="#8FAC62" cx="19" cy="10" rx="2" ry="2"/>
+<ellipse fill="#8FAC62" cx="24" cy="7" rx="2" ry="2"/>
+<ellipse fill="#8FAC62" cx="32" cy="20" rx="2" ry="2"/>
+<ellipse fill="#8FAC62" cx="9" cy="20" rx="2" ry="2"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Bröd">
+<path fill="#A3623F" d="M7 39V24C-2 12 13 3 26 6Q46 4 44 19L41 24V37L31 42Z"/>
+<path fill="#EC8D42" d="M7 40V24C-3 13 6 6 18 7C31 7 39 15 32 24V42Z"/>
+<path fill="#FFF0CA" d="M10 37V22C4 16 8 10 18 10S36 16 29 23V38Z"/>
+<ellipse fill="#FFDD84" cx="14" cy="18" rx="1.6" ry="1.6"/>
+<ellipse fill="#FFDD84" cx="23" cy="29" rx="1.6" ry="1.6"/>
+<ellipse fill="#FFDD84" cx="25" cy="15" rx="1.6" ry="1.6"/>
+<ellipse fill="#FFDD84" cx="16" cy="33" rx="1.6" ry="1.6"/>
+</svg>

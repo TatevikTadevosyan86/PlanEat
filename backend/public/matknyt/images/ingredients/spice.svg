@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Kryddor">
+<rect fill="#9FC9C0" x="11" y="11" width="26" height="32" rx="6"/>
+<rect fill="#DBE9DC" x="11" y="11" width="22" height="30" rx="6"/>
+<rect fill="#164C3B" x="10" y="5" width="28" height="10" rx="4"/>
+<rect fill="#C65B30" x="13" y="22" width="22" height="18" rx="4"/>
+<rect fill="#FFF0CA" x="13" y="24" width="22" height="11" rx="1"/>
+<path fill="none" stroke="#A3623F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M19 29h10"/>
+</svg>

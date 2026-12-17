@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Sallad">
+<ellipse fill="#337458" cx="15" cy="22" rx="10" ry="14"/>
+<ellipse fill="#164C3B" cx="34" cy="22" rx="10" ry="13"/>
+<ellipse fill="#8FAC62" cx="25" cy="16" rx="11" ry="12"/>
+<path fill="#CADB8E" d="M24 43C15 41 2 32 7 24Q10 19 16 24Q23 11 30 23Q44 19 40 31Q35 41 24 43"/>
+<path fill="#8FAC62" d="M24 43Q24 29 40 26Q43 37 24 43"/>
+<path fill="none" stroke="#FFFAEC" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M24 41 22 25M23 34 14 29M24 37 33 30"/>
+</svg>

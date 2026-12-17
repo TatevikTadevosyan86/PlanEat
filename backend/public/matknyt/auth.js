@@ -1,0 +1,167 @@
+const accounts = (() => {
+  const key = 'matknyt.session.v1'
+  const native = window.capacitorExports?.Capacitor.isNativePlatform()
+  const dialog = document.createElement('dialog')
+  dialog.setAttribute('aria-labelledby', 'accountTitle')
+  document.body.append(dialog)
+  dialog.onclose = () => dialog.replaceChildren()
+  function api(action, data, token) {
+    return request('/api/auth/' + action, data ? 'POST' : 'GET', data, token)
+  }
+  async function request(path, method, data, token) {
+    const headers = {}
+    if (data) headers['Content-Type'] = 'application/json'
+    if (token) headers.Authorization = 'Bearer ' + token
+    let status, result
+    if (native) {
+      const res = await capacitorExports.CapacitorHttp.request({
+        url: 'https://planeat-1.onrender.com' + path,
+        method,
+        headers,
+        ...(data ? { data } : {}),
+        connectTimeout: 12000,
+        readTimeout: 45000,
+        disableRedirects: true,
+      })
+      status = res.status
+      result = res.data
+    } else {
+      const res = await fetch(path, {
+        method,
+        headers,
+        body: data ? JSON.stringify(data) : undefined,
+        signal: AbortSignal.timeout(45000),
+        cache: 'no-store',
+        redirect: 'error',
+      })
+      status = res.status
+      if (res.ok && status !== 204) result = await res.json()
+    }
+    if (status < 200 || status >= 300)
+      throw Object.assign(new Error(), { status })
+    if (path.startsWith('/api/sync')) return status === 204 ? null : result
+    if (
+      !result?.user?.id ||
+      typeof result.user.name !== 'string' ||
+      typeof result.user.email !== 'string' ||
+      (path === '/api/auth/login' && !result.token)
+    )
+      throw Error()
+    return result
+  }
+  function logout() {
+    sessionStorage.removeItem(key)
+    location.reload()
+  }
+  async function start(mount) {
+    let token
+    try {
+      token = sessionStorage.getItem(key)
+    } catch {}
+    if (!token) return mount()
+    main.innerHTML = '<p role="status">Hämtar din profil…</p>'
+    let user
+    try {
+      user = (await api('me', null, token)).user
+    } catch (error) {
+      if ([401, 403, 404].includes(error.status)) {
+        sessionStorage.removeItem(key)
+        mount()
+        open(false, 'Din session har gått ut. Logga in igen.')
+      } else {
+        main.innerHTML =
+          '<div class="stockform"><p>Det går inte att nå ditt konto just nu.</p><button class="cta">Försök igen</button><button>Logga ut och fortsätt som gäst</button></div>'
+        main.querySelector('button').onclick = () => start(mount)
+        main.querySelector('button:last-child').onclick = logout
+      }
+      return
+    }
+    const sync = await createSync(user, (method, data, query = '') =>
+      request('/api/sync' + query, method, data, token)
+    )
+    if (sync) mount(user, sync)
+  }
+  function open(register = false, message = '') {
+    const title = register ? 'Skapa konto' : 'Logga in'
+    dialog.innerHTML =
+      '<div class="row"><h1 id="accountTitle">' +
+      title +
+      '</h1><button class="link" data-close>Stäng</button></div>'
+    dialog.querySelector('[data-close]').onclick = () => dialog.close()
+    if (location.protocol === 'file:') {
+      dialog.insertAdjacentHTML(
+        'beforeend',
+        '<p>Öppna webbversionen för att logga in. Dina lokala gästdata ligger kvar här.</p><a href="http://127.0.0.1:5052/">Öppna Matknyt</a>'
+      )
+      dialog.showModal()
+      return
+    }
+    dialog.insertAdjacentHTML(
+      'beforeend',
+      '<form class="stockform">' +
+        (register
+          ? '<label>Namn<input name="name" autocomplete="name" required maxlength="80" /></label>'
+          : '') +
+        '<label>E-post<input type="email" name="email" autocomplete="username" autocapitalize="none" required /></label>' +
+        '<label>Lösenord<input type="password" name="password" autocomplete="' +
+        (register ? 'new-password' : 'current-password') +
+        '" required ' +
+        (register ? 'minlength="6" placeholder="Minst 6 tecken"' : '') +
+        ' /></label>' +
+        '<p class="sub">Vi synkar recept, matval, veckomenyer, skafferi och inköpslistor med ditt konto. Gästprofilen finns bara på enheten.</p><p role="alert"></p><button class="cta" type="submit">' +
+        title +
+        '</button><button type="button" class="link" data-switch>' +
+        (register ? 'Jag har redan ett konto' : 'Skapa konto') +
+        '</button></form>'
+    )
+    const form = dialog.querySelector('form'),
+      alert = form.querySelector('[role=alert]')
+    alert.textContent = message
+    form.querySelector('[data-switch]').onclick = () => {
+      const email = form.elements.email.value
+      open(!register)
+      dialog.querySelector('[name=email]').value = email
+    }
+    form.onsubmit = async (e) => {
+      e.preventDefault()
+      const { name, email, password } = Object.fromEntries(new FormData(form))
+      if (register && !name.trim()) {
+        alert.textContent = 'Ange ditt namn.'
+        return
+      }
+      if (form.querySelector('button').disabled) return
+      form.querySelectorAll('button').forEach((b) => (b.disabled = true))
+      alert.textContent = register ? 'Skapar konto…' : 'Loggar in…'
+      let created = false
+      try {
+        if (register) {
+          await api('register', { name: name.trim(), email, password })
+          created = true
+          if (!dialog.open || !form.isConnected) return
+        }
+        const result = await api('login', { email, password })
+        if (!dialog.open || !form.isConnected) return
+        sessionStorage.setItem(key, result.token)
+        location.reload()
+      } catch (err) {
+        if (!form.isConnected || !dialog.open) return
+        if (created) {
+          open(false, 'Kontot skapades. Logga in för att fortsätta.')
+          return
+        }
+        alert.textContent =
+          {
+            400: 'Kontrollera dina uppgifter.',
+            401: 'Fel e-post eller lösenord.',
+            409: 'E-postadressen används redan. Logga in i stället.',
+            429: 'För många försök. Vänta en stund.',
+          }[err.status] ||
+          'Kunde inte logga in. Kontrollera anslutningen och försök igen.'
+        form.querySelectorAll('button').forEach((b) => (b.disabled = false))
+      }
+    }
+    if (!dialog.open) dialog.showModal()
+    form.querySelector('input').focus()
+  }
+  return { start, open, logout }
+})()

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Tomat">
+<ellipse fill="#A73432" cx="24" cy="26" rx="19" ry="17"/>
+<ellipse fill="#DA5742" cx="22.5" cy="24" rx="17.5" ry="15"/>
+<path fill="#337458" d="M23 13Q14 8 11 14L20 16 15 21 24 17 30 22 28 16 37 15Q32 10 26 13Z"/>
+<path fill="none" stroke="#164C3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M24 15Q23 8 28 5"/>
+<path fill="none" stroke="#FFD0AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M10 26Q10 22 13 20"/>
+</svg>

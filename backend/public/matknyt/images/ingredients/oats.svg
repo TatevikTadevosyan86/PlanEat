@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Havre">
+<g transform="rotate(28 24 24)">
+<path fill="none" stroke="#A3623F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M24 9V47"/>
+<g transform="translate(24 14)">
+<path fill="#F2BE58" d="M-1 6Q-12 5-11-6Q-2-4-1 6"/>
+<path fill="#D38B37" d="M1 6Q12 5 11-6Q2-4 1 6"/>
+</g>
+<g transform="translate(24 22)">
+<path fill="#F2BE58" d="M-1 6Q-12 5-11-6Q-2-4-1 6"/>
+<path fill="#D38B37" d="M1 6Q12 5 11-6Q2-4 1 6"/>
+</g>
+<g transform="translate(24 30)">
+<path fill="#F2BE58" d="M-1 6Q-12 5-11-6Q-2-4-1 6"/>
+<path fill="#D38B37" d="M1 6Q12 5 11-6Q2-4 1 6"/>
+</g>
+<path fill="#F2BE58" d="M24 16Q15 9 24 0Q33 9 24 16"/>
+</g>
+</svg>

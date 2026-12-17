@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Paprika">
+<path fill="none" stroke="#164C3B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M25 14Q25 5 18 5"/>
+<rect fill="#A73432" x="7" y="12" width="34" height="29" rx="11"/>
+<rect fill="#DA5742" x="6" y="11" width="20" height="29" rx="10"/>
+<rect fill="#E86C42" x="16" y="12" width="16" height="31" rx="8"/>
+<path fill="none" stroke="#FFD0AA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 24q-1-6 3-8"/>
+<path fill="#337458" d="M15 12Q24 7 34 13L26 14 23 17Z"/>
+</svg>
