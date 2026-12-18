@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest'
 import request from 'supertest'
 import mongoose from 'mongoose'
 import { app } from '../../server.js'
@@ -20,12 +20,75 @@ describe('Integration: Authentication API', () => {
     await closeDatabase()
   })
 
+  const credentials = { email: 'security@example.test', password: 'a long test phrase', name: 'Test' }
+  const post = (path, body) => request(app).post('/api/auth/' + path).send(body)
+
+  it('rejects invalid signup fields and passwords beyond bcrypt capacity', async () => {
+    for (const fields of [
+      {email: 'bad@host'}, {email: {value:'test'}}, {password: []}, {name: 42},
+      {name: 'a'.repeat(81)}, {name: '  '}, {password: 'x'.repeat(14)},
+      {password: 'å'.repeat(37)}, {password: ' '.repeat(16)}
+    ]) expect((await post('register', {...credentials, ...fields})).status).toBe(400)
+    expect((await post('register', {...credentials, password: 'å'.repeat(36)})).status).toBe(201)
+    expect((await post('login', {email: [], password: 3})).status).toBe(400)
+  })
+
+  it('limits concurrent requests, isolates emails, expires and resets on success', async () => {
+    const login = body => post('login', body)
+    const blocked = {...credentials, email: ' UNKnown@example.test '}
+    const responses = await Promise.all(Array.from({length: 12}, () => login(blocked)))
+    expect(responses.filter(r => r.status === 401)).toHaveLength(10)
+    expect(responses.filter(r => r.status === 429)).toHaveLength(2)
+    const result = await login({...blocked, email: 'unknown@example.test'})
+    expect(result.status).toBe(429)
+    expect(Number(result.headers['retry-after'])).toBeGreaterThan(0)
+    await post('register', credentials)
+    expect((await login({...credentials, password:'wrong'})).status).toBe(401)
+    expect((await login(credentials)).status).toBe(200)
+    const attempts = mongoose.model('LoginAttempt')
+    expect(await attempts.countDocuments()).toBe(1)
+    await attempts.updateMany({}, {expiresAt: new Date(0)})
+    expect((await login(blocked)).status).toBe(401)
+  })
+
+  it('blocks even the correct password until the failure window expires', async () => {
+    await post('register', credentials).expect(201)
+    for (let i=0; i<10; i++) {
+      await post('login', {...credentials, password:'wrong'}).expect(401)
+    }
+    await post('login', credentials).expect(429)
+    await mongoose.model('LoginAttempt').updateMany({}, {expiresAt:new Date(0)})
+    await post('login', credentials).expect(200)
+  }, 15000)
+
+  it('allows existing short passwords', async () => {
+    const old = {...credentials, password:'old123'}
+    await mongoose.model('User').create(old)
+    expect((await post('login',old)).status).toBe(200)
+  })
+
+  it('keeps secrets out of error logs and responses', async () => {
+    const log = vi.spyOn(console,'error').mockImplementation(() => {})
+    const lookup = vi.spyOn(mongoose.model('User'),'findOne').mockRejectedValueOnce(new Error('private-marker'))
+    try {
+      const failed = await post('login', credentials)
+      expect(failed.status).toBe(500)
+      expect(failed.text).not.toContain('private-marker')
+      await request(app).post('/api/auth/login').type('json').send('{"private-marker":').expect(400)
+      await post('register', {...credentials, name:'a'.repeat(9000)}).expect(413)
+      expect(log.mock.calls.flat().map(String).join()).not.toContain('private-marker')
+    } finally {
+      lookup.mockRestore()
+      log.mockRestore()
+    }
+  })
+
   it('POST /api/auth/register - creates new user', async () => {
     const res = await request(app)
       .post('/api/auth/register')
       .send({
         email: 'newuser@example.com',
-        password: '123456',
+        password: 'Example test phrase 2026',
         name: 'New User'
       })
     
@@ -40,7 +103,7 @@ describe('Integration: Authentication API', () => {
       .post('/api/auth/register')
       .send({
         email: 'duplicate@example.com',
-        password: '123456',
+        password: 'Example test phrase 2026',
         name: 'Duplicate User'
       })
     
@@ -49,7 +112,7 @@ describe('Integration: Authentication API', () => {
       .post('/api/auth/register')
       .send({
         email: 'duplicate@example.com',
-        password: '123456',
+        password: 'Example test phrase 2026',
         name: 'Duplicate User'
       })
     
@@ -64,7 +127,7 @@ describe('Integration: Authentication API', () => {
       .post('/api/auth/register')
       .send({
         email: 'login@example.com',
-        password: '123456',
+        password: 'Example test phrase 2026',
         name: 'Login User'
       })
     
@@ -72,7 +135,7 @@ describe('Integration: Authentication API', () => {
       .post('/api/auth/login')
       .send({
         email: 'login@example.com',
-        password: '123456'
+        password: 'Example test phrase 2026'
       })
     
     expect(res.status).toBe(200)
@@ -85,7 +148,7 @@ describe('Integration: Authentication API', () => {
       .post('/api/auth/register')
       .send({
         email: 'wrongpass@example.com',
-        password: '123456',
+        password: 'Example test phrase 2026',
         name: 'Wrong Pass User'
       })
     
@@ -106,7 +169,7 @@ describe('Integration: Authentication API', () => {
       .post('/api/auth/login')
       .send({
         email: 'nonexistent@example.com',
-        password: '123456'
+        password: 'Example test phrase 2026'
       })
     
     expect(res.status).toBe(401)

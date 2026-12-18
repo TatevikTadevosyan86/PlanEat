@@ -32,6 +32,7 @@ app.use('/matknyt', express.static(require('node:path').join(__dirname, 'public/
     res.set('Content-Security-Policy', "frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
   },
 }));
+app.use('/api/auth', express.json({ limit: '8kb' }));
 app.use(express.json());
 
 app.get('/', (_req, res) => {
@@ -76,7 +77,11 @@ app.use((req, res) => {
 });
 
 app.use((err, _req, res, _next) => {
-  console.error(err);
+  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') {
+    return res.status(err.type === 'entity.too.large' ? 413 : 400)
+      .json({ message: 'Invalid request body.' });
+  }
+  console.error('Unhandled API request error.');
   res.status(500).json({
     message: 'Internal server error.',
   });
@@ -121,7 +126,7 @@ async function startServer() {
       console.log(`Server listening on http://localhost:${port}`);
     });
   } catch (error) {
-    console.error('Failed to start backend:', error.message);
+    console.error('Failed to start backend. Check database and service configuration.');
     process.exit(1);
   }
 }

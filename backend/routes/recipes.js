@@ -10,7 +10,7 @@ router.get('/', async (_req, res) => {
     const recipes = await Recipe.find().sort({ name: 1 });
     res.json(recipes);
   } catch (error) {
-    console.error(error);
+    console.error('Recipe list request failed.');
     res.status(500).json({ message: 'Server error while fetching recipes' });
   }
 });
@@ -25,7 +25,7 @@ router.get('/:id', async (req, res) => {
 
     res.json(recipe);
   } catch (error) {
-    console.error(error);
+    console.error('Recipe lookup failed.');
     res.status(500).json({ message: 'Server error while fetching recipe' });
   }
 });

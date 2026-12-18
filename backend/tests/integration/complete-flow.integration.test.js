@@ -304,7 +304,7 @@ expect(recipeCount).toBeGreaterThan(0)
 
   const testUser = {
     email: `flow-${Date.now()}@example.com`,
-    password: '123456',
+    password: 'Example test phrase 2026',
     name: 'Flow User',
   }
 
@@ -324,7 +324,6 @@ expect(recipeCount).toBeGreaterThan(0)
     })
 
   console.log('Flow login status:', loginRes.status)
-  console.log('Flow login body:', loginRes.body)
 
   expect(loginRes.status).toBe(200)
 

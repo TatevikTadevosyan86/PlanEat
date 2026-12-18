@@ -23,6 +23,10 @@ function Register() {
     setError('')
     setSuccessMessage('')
 
+    if ([...password].length < 15 || !password.trim() || new TextEncoder().encode(password).length > 72) {
+      setError('Use at least 15 characters and at most 72 UTF-8 bytes.')
+      return
+    }
     if (password !== confirmPassword) {
       setError('Passwords do not match.')
       return
@@ -76,7 +80,8 @@ function Register() {
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="Password"
+          minLength={15}
+          placeholder="Password (at least 15 characters)"
           className="w-full rounded-2xl border border-[#d9e7dd] px-5 py-4 text-lg text-[#1f5c4d] outline-none"
         />
 

@@ -141,11 +141,11 @@ const accounts = (() => {
         (register
           ? '<label>Namn<input name="name" autocomplete="name" required maxlength="80" /></label>'
           : '') +
-        '<label>E-post<input type="email" name="email" autocomplete="username" autocapitalize="none" required /></label>' +
+        '<label>E-post<input type="email" name="email" maxlength="254" autocomplete="username" autocapitalize="none" required /></label>' +
         '<label>Lösenord<input type="password" name="password" autocomplete="' +
         (register ? 'new-password' : 'current-password') +
         '" required ' +
-        (register ? 'minlength="6" placeholder="Minst 6 tecken"' : '') +
+        (register ? 'minlength="15" placeholder="Minst 15 tecken"' : '') +
         ' /></label>' +
         (window.matknytWeb
           ? '<label><input type="checkbox" name="remember">Kom ihåg mig offline i upp till 7 dagar. Endast på min egen enhet.</label>'
@@ -173,6 +173,10 @@ const accounts = (() => {
     form.onsubmit = async (e) => {
       e.preventDefault()
       const { name, email, password } = Object.fromEntries(new FormData(form))
+      if (register && ([...password].length < 15 || !password.trim() || new TextEncoder().encode(password).length > 72)) {
+        alert.textContent = 'Välj minst 15 tecken och högst 72 byte. Å, ä, ö och emoji tar mer plats.'
+        return
+      }
       if (register && !name.trim()) {
         alert.textContent = 'Ange ditt namn.'
         return
@@ -241,7 +245,7 @@ const accounts = (() => {
             400: 'Kontrollera dina uppgifter.',
             401: 'Fel e-post eller lösenord.',
             409: 'E-postadressen används redan. Logga in i stället.',
-            429: 'För många försök. Vänta en stund.',
+            429: 'För många försök. Försök igen om 15 minuter.',
           }[err.status] ||
           'Kunde inte logga in. Kontrollera anslutningen och försök igen.'
         form.querySelectorAll('button').forEach((b) => (b.disabled = false))

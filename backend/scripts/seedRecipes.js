@@ -277,7 +277,7 @@ async function seedRecipes() {
 
     process.exit(0);
   } catch (error) {
-    console.error('❌ Error seeding recipes:', error.message);
+    console.error('Error seeding recipes.');
     process.exit(1);
   }
 }

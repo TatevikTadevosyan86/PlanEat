@@ -23,7 +23,7 @@ describe('Integration: Ingredients API', () => {
     // Shared test user used for BOTH register and login
     testUser = {
       email: `ingredients-${Date.now()}@example.com`,
-      password: '123456',
+      password: 'Example test phrase 2026',
       name: 'Ingredients User',
     }
 
@@ -33,7 +33,6 @@ describe('Integration: Ingredients API', () => {
       .send(testUser)
 
     console.log('Register status:', registerRes.status)
-    console.log('Register body:', registerRes.body)
 
     expect(registerRes.status).toBe(201)
 
@@ -46,7 +45,6 @@ describe('Integration: Ingredients API', () => {
       })
 
     console.log('Login status:', loginRes.status)
-    console.log('Login body:', loginRes.body)
 
     // Verify login was successful
     expect(loginRes.status).toBe(200)
