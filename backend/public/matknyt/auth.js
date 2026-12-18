@@ -118,7 +118,10 @@ const accounts = (() => {
     if (sync) mount(user, sync)
   }
   function open(register = false, message = '') {
-    const title = register ? 'Skapa konto' : 'Logga in'
+    const guestKey = 'matknyt.local.v1',
+      pending = 'matknyt.pendingSignup'
+    const guest = localStorage.getItem(guestKey)
+    const title = register ? 'Skapa gratis konto' : 'Logga in'
     dialog.innerHTML =
       '<div class="row"><h1 id="accountTitle">' +
       title +
@@ -147,7 +150,13 @@ const accounts = (() => {
         (window.matknytWeb
           ? '<label><input type="checkbox" name="remember">Kom ihåg mig offline i upp till 7 dagar. Endast på min egen enhet.</label>'
           : '') +
-        '<p class="sub">Vi synkar recept, matval, veckomenyer, skafferi och inköpslistor med ditt konto. Gästprofilen finns bara på enheten.</p><p role="alert"></p><button class="cta" type="submit">' +
+        '<p class="sub">' +
+        (guest
+          ? register
+            ? 'Dina matval och allt du har sparat som gäst på den här enheten följer med till ditt nya konto. Inget betalkort behövs.'
+            : 'Befintliga konton behåller sina egna menyer. Skapa ett gratis konto för att spara dina gästval.'
+          : 'Dina menyer och matval synkas mellan dina enheter.') +
+        '</p><p role="alert"></p><button class="cta" type="submit">' +
         title +
         '</button><button type="button" class="link" data-switch>' +
         (register ? 'Jag har redan ett konto' : 'Skapa konto') +
@@ -174,8 +183,13 @@ const accounts = (() => {
       let created = false
       try {
         if (register) {
-          await api('register', { name: name.trim(), email, password })
+          const signup = await api('register', {
+            name: name.trim(),
+            email,
+            password,
+          })
           created = true
+          if (guest) localStorage.setItem(pending, signup.user.id)
           if (!dialog.open || !form.isConnected) return
         }
         const result = await api('login', { email, password })
@@ -191,6 +205,28 @@ const accounts = (() => {
           sessionStorage.setItem(deviceKey, cached)
           if (form.elements.remember.checked)
             localStorage.setItem(deviceKey, cached)
+        }
+        // Stage only a newly registered account. Normal sync retries from revision zero.
+        if (
+          guest &&
+          localStorage.getItem(pending) === result.user.id &&
+          guest === localStorage.getItem(guestKey)
+        ) {
+          const target = guestKey + '.' + result.user.id
+          if (!localStorage.getItem(target)) {
+            const state = JSON.parse(guest)
+            const date = Object.keys(state.weeks || {})
+              .sort()
+              .at(-1)
+            if (date)
+              sessionStorage.setItem('matknyt.transfer.' + result.user.id, date)
+            localStorage.setItem(
+              target,
+              JSON.stringify({ ...state, _sync: { dirty: true, revision: 0 } })
+            )
+            localStorage.removeItem(guestKey)
+          }
+          localStorage.removeItem(pending)
         }
         sessionStorage.setItem(key, result.token)
         location.reload()

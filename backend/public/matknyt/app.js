@@ -1095,6 +1095,8 @@ function mountApp(user, sync, resume) {
     resetDays()
   }
   function weekNav() {
+    if (previewWeek)
+      return '<div class="row calendar"><b>' + weekTitle(week) + '</b></div>'
     return (
       '<div class="row calendar">' +
       '<button class="edit" data-action="earlier" aria-label="Föregående vecka">‹</button>' +
@@ -1577,7 +1579,72 @@ function mountApp(user, sync, resume) {
     weeks[current] = snapshot()
   }
   const cooked = prefs?.cooked || {}
-  loadWeek(resume?.week ?? current)
+  const trialKey = 'matknyt.trial.v1'
+  let previewWeek =
+    !user &&
+    Object.keys(weeks)
+      .filter((d) => weeks[d]?.plan?.some((k) => k != null))
+      .sort()
+      .at(-1)
+  function trialUsed() {
+    if (user) return false
+    if (previewWeek) return true
+    try {
+      return !!localStorage.getItem(trialKey)
+    } catch {
+      return false
+    }
+  }
+  function invite() {
+    const box = document.createElement('dialog')
+    box.className = 'groupSheet'
+    box.setAttribute('aria-labelledby', 'trialTitle')
+    box.innerHTML =
+      '<h2 id="trialTitle">' +
+      (previewWeek
+        ? 'Vill du spara din veckomeny?'
+        : 'Planera mer med ett gratis konto') +
+      '</h2><p>' +
+      (previewWeek
+        ? 'Din meny, inköpslista och dina matval följer med till ditt nya konto. '
+        : '') +
+      'Planera fler veckor, bocka av varor och dela med familjen.</p>' +
+      btn('signup', 'Skapa gratis konto', 'cta') +
+      '<p class="sub">Inget betalkort behövs.</p>' +
+      btn('account', 'Logga in') +
+      btn('dismiss', 'Kanske senare')
+    box.onclick = (e) => {
+      const action = e.target.closest('button')?.dataset.action
+      if (!action) return
+      box.close()
+      if (action !== 'dismiss') accounts.open(action === 'signup')
+    }
+    box.onclose = () => box.remove()
+    document.body.append(box)
+    box.showModal()
+  }
+  function previewBanner() {
+    return (
+      '<div class="trialCard"><b>Förhandsvisning</b><p>Spara menyn och dina matval med ett gratis konto.</p>' +
+      btn('signup', 'Spara min veckomeny gratis', 'cta') +
+      btn(
+        page === 'week' ? 'shop' : 'week',
+        page === 'week' ? 'Visa inköpslistan →' : '← Visa veckomenyn'
+      ) +
+      '</div>'
+    )
+  }
+  let transferred
+  if (user && !shared && !resume) {
+    const target = 'matknyt.transfer.' + user.id
+    transferred = sessionStorage.getItem(target)
+    sessionStorage.removeItem(target)
+  }
+  loadWeek(
+    resume?.week ??
+      (previewWeek || (weeks[transferred] ? transferred : current))
+  )
+  if (previewWeek || weeks[transferred]) page = 'week'
   if (prefs && !prefs.weeks) save()
   function prep(batches) {
     return (
@@ -2867,7 +2934,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     for (const { name, q, unit, have, total } of list)
       add(
         name,
-        `<div class="grocery"><label><input type="checkbox" data-product="${escapeText(name)}" data-qty="${q}" data-unit="${unit}" value="${escapeText(name)}-${unit}-${q}" ${bought.has(name + '-' + unit + '-' + q) ? 'checked' : ''}><span class="done">${escapeText(name)}${have ? '<br><span class="sub">' + fmt(have, unit) + ' av ' + fmt(total, unit) + ' hemma</span>' : ''}</span></label><button class="quantity" data-action="quantity" aria-label="Ändra inköpt mängd ${escapeText(name)}, ${fmt(q, unit)}">${fmt(q, unit)} ✎</button></div>`
+        previewWeek
+          ? `<div class="grocery"><label><span class="done">${escapeText(name)}</span></label><b>${fmt(q, unit)}</b></div>`
+          : `<div class="grocery"><label><input type="checkbox" data-product="${escapeText(name)}" data-qty="${q}" data-unit="${unit}" value="${escapeText(name)}-${unit}-${q}" ${bought.has(name + '-' + unit + '-' + q) ? 'checked' : ''}><span class="done">${escapeText(name)}${have ? '<br><span class="sub">' + fmt(have, unit) + ' av ' + fmt(total, unit) + ' hemma</span>' : ''}</span></label><button class="quantity" data-action="quantity" aria-label="Ändra inköpt mängd ${escapeText(name)}, ${fmt(q, unit)}">${fmt(q, unit)} ✎</button></div>`
       )
     extras.forEach((x, j) =>
       add(
@@ -2993,9 +3062,12 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     firstAllergies = []
   function profileMenu() {
     if (!prefs || page === 'prefs') return ''
-    const label = user ? user.name.trim().split(/\s+/)[0] : 'Gäst'
+    const label = user ? user.name.trim().split(/\s+/)[0] : 'Logga in'
     return (
-      '<button class="profileIcon" data-action="profile" aria-label="Min profil · ' +
+      '<button class="profileIcon" data-action="' +
+      (user ? 'profile' : 'account') +
+      '" aria-label="' +
+      (user ? 'Min profil · ' : '') +
       escapeText(label) +
       '"><svg viewBox="0 0 24 24" aria-hidden="true">' +
       userIcon +
@@ -3491,7 +3563,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         'cta'
       ) +
       btn('account', 'Logga in eller skapa konto') +
-      '<p class="sub">Gratis att använda · Inget betalkort behövs</p></div></article>'
+      '<p class="sub">Prova en veckomeny utan konto · Spara gratis med konto</p></div></article>'
     )
   }
   el.addEventListener(
@@ -3716,7 +3788,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     else if (page === 'week')
       html =
         weekNav() +
-        (week === current ? nextAction() : '') +
+        (previewWeek ? previewBanner() : week === current ? nextAction() : '') +
         '<div class="row weekHead"><h2>Middagar</h2>' +
         btn('plan', 'Ändra plan') +
         '</div>' +
@@ -3861,6 +3933,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           'cta'
         ) +
         (editing >= 0 ? btn('remove', 'Ta bort') : '')
+    } else if (page === 'shop' && previewWeek) {
+      html =
+        '<h1>Inköpslista</h1>' +
+        weekNav() +
+        previewBanner() +
+        (list.length ? groceryRows(list) : '<p>Du har allt för veckomenyn!</p>')
+    } else if (page === 'shop' && !user) {
+      html =
+        '<h1>Inköpslista</h1><p>Skapa en veckomeny för att se vad du behöver handla.</p>' +
+        btn('plan', 'Planera veckan', 'cta')
     } else if (page === 'shop') {
       html =
         weekNav() +
@@ -4014,6 +4096,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       return
     }
     if (page === 'shop') {
+      if (!user) return
       if (a.type !== 'checkbox') return
       if (a.dataset.extra !== undefined)
         extras[+a.dataset.extra].done = a.checked
@@ -4070,6 +4153,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   let drag = null,
     expanded = false
   el.onpointerdown = (e) => {
+    if (previewWeek) return
     const grip = e.target.closest('[data-day] img,[data-day] .cover')
     if (!grip || e.button !== 0 || drag) return
     const row = grip.closest('[data-day]')
@@ -4134,6 +4218,60 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if (!user) {
+      if (a === 'signup') return accounts.open(true)
+      if (previewWeek && ['week', 'shop'].includes(a)) loadWeek(previewWeek)
+
+      if (
+        trialUsed() &&
+        (dinnerIdeas.has(a) ||
+          [
+            'generate',
+            'fresh',
+            'smart',
+            'plan',
+            'nextWeek',
+            'earlier',
+            'later',
+            'currentWeek',
+            'startSunday',
+            'cancelSunday',
+            'chooseDinner',
+            'mealSize',
+            'allergy',
+            'avoid',
+            'household',
+            'undo',
+            'restoreDinner',
+          ].includes(a) ||
+          /^(edit|set|openSunday|todayRecipe)/.test(a))
+      )
+        return invite()
+      if (
+        [
+          'stock',
+          'left',
+          'new',
+          'finish',
+          'like',
+          'dislike',
+          'shareList',
+          'quantity',
+          'create',
+          'manual',
+          'paste',
+          'videos',
+          'newGroup',
+          'toggleAlerts',
+          'exportSunday',
+          'saveReminder',
+        ].includes(a) ||
+        /^(heart|saveDish|pickGroup|bookmark|organize|doneRoast|removeExtra)/.test(
+          a
+        )
+      )
+        return invite()
+    }
     if (/^doneRoast[012]$/.test(a)) return finishRoast(+a.slice(-1))
     if (a === 'testWebPush') return alerts?.test?.()
     if (a === 'previewReminders') return alerts?.test?.(true)
@@ -5074,7 +5212,12 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         generated.push(meal)
         return meal
       })
-
+      if (!user && plan.some((k) => k != null)) {
+        previewWeek = week
+        try {
+          localStorage.setItem(trialKey, 'used')
+        } catch {}
+      }
       a = 'week'
     }
     if (
@@ -5100,6 +5243,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       bought = new Set(currentKeys.filter((key) => bought.has(key)))
       save()
     }
+    if (previewWeek && a === 'back' && ['week', 'shop'].includes(prev))
+      loadWeek(previewWeek)
     if (a === 'back' && prev === 'home' && week !== current) loadWeek(current)
     if (/^dinnerDay[0-6]$/.test(a)) {
       const j = +a.slice(-1)
@@ -5139,7 +5284,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         ['home', 'week', 'shop'].includes(page) ||
         (page === 'plan' && week < current)
       )
-        loadWeek(current)
+        loadWeek(previewWeek && page !== 'home' ? previewWeek : current)
     }
     if (['home', 'week', 'shop', 'stock', 'plan'].includes(page)) draw()
   }

@@ -2237,3 +2237,5 @@ article.A .profileList {
     padding-inline: 8px;
   }
 }
+
+.trialCard{padding:16px;background:var(--pale);border-radius:18px;margin:12px 0;text-align:center}.trialCard p{margin:6px 0 12px}.trialCard button:last-child{display:block;margin:10px auto 0;font-weight:600}
