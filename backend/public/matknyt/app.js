@@ -4121,6 +4121,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (!a) return
     if (/^doneRoast[012]$/.test(a)) return finishRoast(+a.slice(-1))
     if (a === 'testWebPush') return alerts?.test?.()
+    if (a === 'previewReminders') return alerts?.test?.(true)
     if (a === 'toggleAlerts') return alerts?.toggle()
     if (a === 'exportSunday') return exportSunday()
     if (a === 'openSunday0' || a === 'openSunday1') {

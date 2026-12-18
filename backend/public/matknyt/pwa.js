@@ -152,7 +152,9 @@
             (enabled
               ? '<button class="link" data-action="testWebPush" ' +
                 (busy ? 'disabled' : '') +
-                '>Skicka testnotis</button>'
+                '>Skicka testnotis</button><button class="link" data-action="previewReminders" ' +
+                (busy ? 'disabled' : '') +
+                '>Testa söndag och upptining</button><p class="sub">Två testnotiser om cirka 1 och 3 minuter. Din veckomeny ändras inte.</p>'
               : '') +
             '<p class="sub" role="status">' +
             (message ||
@@ -181,11 +183,13 @@
         } catch (err) {
           signature = ''
           message =
-            err.message === '429'
-              ? 'Vänta en minut och försök igen.'
-              : Notification.permission === 'denied'
-                ? 'Tillåt notiser i Inställningar på telefonen och försök igen.'
-                : 'Kunde inte uppdatera notiserna. Kontrollera anslutningen och försök igen.'
+            err.message === '409'
+              ? 'Ett test pågår redan. Vänta på båda notiserna.'
+              : err.message === '429'
+                ? 'Vänta en minut och försök igen.'
+                : Notification.permission === 'denied'
+                  ? 'Tillåt notiser i Inställningar på telefonen och försök igen.'
+                  : 'Kunde inte uppdatera notiserna. Kontrollera anslutningen och försök igen.'
         } finally {
           busy = false
           paint()
@@ -254,14 +258,16 @@
         await save(sub, data)
       })
     }
-    function test() {
+    function test(preview = false) {
       if (!enabled || busy) return
       busy = true
       paint()
       return run(async () => {
         const sub = await registration.pushManager.getSubscription()
-        await post('test', sub, stored().secret)
-        message = 'Testnotisen har skickats. Kontrollera notiscentret.'
+        await post(preview ? 'preview' : 'test', sub, stored().secret)
+        message = preview
+          ? 'Testet är startat. Lås telefonen och håll den uppkopplad. Förberedelser om 1–2 minuter, upptining om 3–4 minuter.'
+          : 'Testnotisen har skickats. Kontrollera notiscentret.'
       })
     }
     current = refresh

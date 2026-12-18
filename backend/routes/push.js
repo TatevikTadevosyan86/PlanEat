@@ -15,6 +15,8 @@ const Device = mongoose.model(
     subscription: Object,
     events: [Date],
     lastTest: Date,
+    previewPrep: Date,
+    previewThaw: Date,
     lease: Date,
     expires: { type: Date, expires: 0 },
   })
@@ -91,17 +93,19 @@ function kind(date) {
       ? 'thaw'
       : null
 }
-async function send(device, tag) {
+async function send(device, tag, preview = false) {
   const payload = JSON.stringify({
-    tag,
-    body: {
-      prep: 'Dags att förbereda köttet. Öppna söndagsplanen för mängder och infrysning.',
-      thaw: 'Flytta morgondagens portion från frysen till kylen. Se middagen på Hem.',
-      test: 'Notiser fungerar! Du får en påminnelse när det är dags att förbereda eller tina.',
-    }[tag],
+    tag: preview ? 'preview-' + tag : tag,
+    body:
+      (preview ? 'TEST · ' : '') +
+      {
+        prep: 'Dags att förbereda köttet. Öppna söndagsplanen för mängder och infrysning.',
+        thaw: 'Flytta morgondagens portion från frysen till kylen. Se middagen på Hem.',
+        test: 'Notiser fungerar! Du får en påminnelse när det är dags att förbereda eller tina.',
+      }[tag],
   })
   await webpush.sendNotification(device.subscription, payload, {
-    TTL: tag === 'test' ? 120 : 3600,
+    TTL: preview || tag === 'test' ? 120 : 3600,
     timeout: 10000,
     urgency: 'normal',
     vapidDetails: {
@@ -120,11 +124,16 @@ async function dispatch() {
   try {
     const now = new Date(Date.now()),
       earliest = new Date(+now - 120 * minute)
+    const previewWindow = { $gt: new Date(+now - 5 * minute), $lte: now }
     for (let i = 0; i < 100; i++) {
       const d = await Device.findOneAndUpdate(
         {
           lease: { $lte: now },
-          events: { $elemMatch: { $gt: earliest, $lte: now } },
+          $or: [
+            { events: { $elemMatch: { $gt: earliest, $lte: now } } },
+            { previewPrep: previewWindow },
+            { previewThaw: previewWindow },
+          ],
         },
         { $set: { lease: new Date(Date.now() + 90000) } },
         { returnDocument: 'after' }
@@ -132,11 +141,22 @@ async function dispatch() {
       if (!d) break
       const due = d.events.find((e) => e > earliest && e <= now)
       try {
-        await send(d, kind(due))
-        await Device.updateOne(
-          { _id: d._id },
-          { $pull: { events: { $lte: now } }, $set: { lease: new Date(0) } }
+        const preview = ['previewPrep', 'previewThaw'].find(
+          (field) => d[field] > previewWindow.$gt && d[field] <= now
         )
+        if (due) {
+          await send(d, kind(due))
+          await Device.updateOne(
+            { _id: d._id },
+            { $pull: { events: due }, $set: { lease: new Date(0) } }
+          )
+        } else if (preview) {
+          await send(d, preview === 'previewPrep' ? 'prep' : 'thaw', true)
+          await Device.updateOne(
+            { _id: d._id, [preview]: d[preview] },
+            { $unset: { [preview]: 1 }, $set: { lease: new Date(0) } }
+          )
+        }
       } catch (err) {
         if ([404, 410].includes(err.statusCode))
           await Device.deleteOne({ _id: d._id })
@@ -219,6 +239,26 @@ router.post('/save', async (req, res) => {
 })
 router.post('/remove', async (req, res) => {
   await Device.deleteOne(req.device)
+  res.sendStatus(204)
+})
+router.post('/preview', async (req, res) => {
+  const now = Date.now()
+  const d = await Device.findOneAndUpdate(
+    {
+      ...req.device,
+      $or: [
+        { previewThaw: { $exists: false } },
+        { previewThaw: { $lt: new Date(now - 5 * minute) } },
+      ],
+    },
+    {
+      $set: {
+        previewPrep: new Date(now + minute),
+        previewThaw: new Date(now + 3 * minute),
+      },
+    }
+  )
+  if (!d) return res.sendStatus(409)
   res.sendStatus(204)
 })
 router.post('/test', async (req, res) => {
