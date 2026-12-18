@@ -1,0 +1,16 @@
+name: Matknyt reminders
+on:
+  schedule:
+    - cron: '2,32 15 * * 0'
+      timezone: Europe/Stockholm
+    - cron: '2,32 18 * * 1-6'
+      timezone: Europe/Stockholm
+  workflow_dispatch:
+permissions: {}
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Deliver pending reminders
+        run: curl --fail --silent --show-error --retry 2 --max-time 90 --request POST https://planeat-1.onrender.com/api/push/due
