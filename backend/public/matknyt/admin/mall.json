@@ -1,0 +1,31 @@
+[
+  {
+    "title": "Tomatsoppa med basilika",
+    "servings": 4,
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "items": [
+      {
+        "name": "Krossade tomater",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Grönsaksbuljong",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Basilika",
+        "q": 10,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Sjud tomater och buljong i 15 minuter.",
+      "Mixa med basilika."
+    ],
+    "allergens": [],
+    "notes": "Smaka av med salt."
+  }
+]

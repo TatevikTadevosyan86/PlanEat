@@ -7,6 +7,7 @@ const ingredientRoutes = require('./routes/ingredients');
 const mealPlanRoutes = require('./routes/mealPlans');
 const recipeRoutes = require('./routes/recipes');
 const authRoutes = require('./routes/auth');
+const catalog = require('./routes/catalog');
 
 dotenv.config();
 
@@ -21,6 +22,7 @@ app.use(
   })
 );
 app.use('/api/sync', require('./routes/sync'));
+app.use('/api/catalog', catalog.router);
 app.use('/matknyt', express.static(require('node:path').join(__dirname, 'public/matknyt'), {
   setHeaders(res) {
     res.set('Cache-Control', 'no-cache');
@@ -94,6 +96,7 @@ async function connectToDatabase() {
   await mongoose.connect(mongoUri, {
     serverSelectionTimeoutMS: 5000,
   });
+  await catalog.initialize();
   console.log('MongoDB connected successfully.');
 }
 

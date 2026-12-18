@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'none'"
+    />
+    <title>Receptbibliotek · Matknyt</title>
+    <link rel="icon" href="../Matknyt-icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="admin.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="../"
+        ><img src="../Matknyt-icon.svg" alt="" width="34" />Matknyt</a
+      ><span>Receptadmin</span><button hidden id="exit">Logga ut</button>
+    </header>
+    <p id="message" role="status" hidden></p>
+    <main>
+      <section id="gate" class="panel">
+        <small>Privat åtkomst</small>
+        <h1>Receptbibliotek</h1>
+        <form id="login">
+          <label
+            >E-post<input
+              required
+              name="email"
+              type="email"
+              autocomplete="username"
+          /></label>
+          <label
+            >Lösenord<input
+              required
+              name="password"
+              type="password"
+              autocomplete="current-password"
+          /></label>
+          <button class="primary">Logga in</button>
+          <p>Använd ditt befintliga Matknyt-konto.</p>
+        </form>
+        <form id="claim" hidden>
+          <p id="identity"></p>
+          <label
+            >Engångskod<input
+              name="code"
+              required
+              type="password"
+              autocomplete="off"
+          /></label>
+          <p>
+            Koden ger detta konto ensam rätt att ändra recept för alla
+            användare.
+          </p>
+          <button class="primary">Aktivera administratör</button>
+        </form>
+      </section>
+      <section id="workspace" hidden>
+        <div class="toolbar">
+          <h1>Recept <span id="count"></span></h1>
+          <button id="import">Importera</button
+          ><button id="new" class="primary">＋ Nytt recept</button>
+        </div>
+        <div class="columns">
+          <aside class="panel">
+            <input
+              type="search"
+              id="search"
+              placeholder="Sök recept eller råvara"
+              aria-label="Sök recept"
+            />
+            <div id="list"></div>
+          </aside>
+          <div>
+            <form class="panel" id="editor">
+              <small id="state"></small>
+              <h2 id="heading"></h2>
+              <div id="photo"></div>
+              <div class="toolbar" id="photoActions">
+                <button type="button" id="generate">Generera foto</button
+                ><button type="button" id="upload">Ladda upp bild</button
+                ><input
+                  id="file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                />
+              </div>
+              <p id="photoNote"></p>
+              <label
+                >Receptnamn<input name="title" maxlength="80" required
+              /></label>
+              <div class="pair">
+                <label
+                  >Portioner<input
+                    type="number"
+                    min="1"
+                    max="100"
+                    required
+                    name="servings" /></label
+                ><label
+                  >Minuter<input
+                    name="minutes"
+                    type="number"
+                    min="1"
+                    max="2880"
+                    required
+                /></label>
+              </div>
+              <label>Kategori<select name="group"></select></label>
+              <h3>Ingredienser</h3>
+              <p>Ange mängden för hela receptet.</p>
+              <div id="ingredients"></div>
+              <button id="add" type="button">＋ Lägg till ingrediens</button>
+              <label
+                >Gör så här<textarea
+                  name="steps"
+                  rows="7"
+                  placeholder="Ett steg per rad"
+                  required
+                ></textarea>
+              </label>
+              <label
+                >Tips och tillbehör<textarea name="notes" rows="2"></textarea>
+              </label>
+              <details>
+                <summary>Smart · använd tillagat kött</summary>
+                <p>
+                  Lägg köttet först i ingredienslistan i gram. Ange alla steg
+                  för den färdiga varianten.
+                </p>
+                <label
+                  >Ersätt första ingrediensen med<select name="cookedMeat">
+                    <option value="">Ingen variant</option>
+                    <option>Ugnsstekt nötkött</option>
+                    <option>Tillagad kyckling</option>
+                    <option>Stekt nötfärs</option>
+                  </select></label
+                >
+                <label
+                  >Gram tillagat per portion<input
+                    name="grams"
+                    type="number"
+                    min="1"
+                    max="1000"
+                /></label>
+                <label
+                  >Anpassade steg, ett per rad<textarea
+                    name="adapted"
+                    rows="5"
+                  ></textarea>
+                </label>
+              </details>
+              <fieldset>
+                <legend>Allergener</legend>
+                <div id="tags"></div>
+              </fieldset>
+              <p>
+                Kontrollera ingredienser och allergener innan du publicerar.
+                Ändringar visas för alla när appen öppnas igen.
+              </p>
+              <button class="primary" id="save">Publicera recept</button>
+            </form>
+            <form id="bulk" class="panel" hidden>
+              <small>Importera recept</small>
+              <h2>Lägg till flera recept</h2>
+              <p>
+                Välj en JSON-fil eller en semikolonseparerad CSV-fil i UTF-8. Du
+                kan också klistra in innehållet nedan. Högst 100 recept åt
+                gången.
+              </p>
+              <div class="toolbar">
+                <a href="mall.csv" download>Hämta CSV-mall</a
+                ><a href="mall.json" download>Hämta JSON-mall</a>
+              </div>
+              <label
+                >Välj fil<input type="file" accept=".csv,.json" id="importFile"
+              /></label>
+              <label
+                >Innehåll<textarea id="raw" rows="10" required></textarea>
+              </label>
+              <button id="preview" type="button">Förhandsgranska</button>
+              <div id="review"></div>
+              <p>Importen skapar nya recept. Vid fel sparas inga ändringar.</p>
+              <button class="primary" id="publish" disabled>
+                Publicera alla
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
