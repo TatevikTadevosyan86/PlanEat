@@ -165,7 +165,7 @@ function allocate(
   let score = 0,
     earliest = '',
     urgency = 0
-  function take(name, unit, wanted, cookedOnly = false) {
+  function take(name, unit, wanted, cookedOnly = false, useDate = date) {
     const id = name.toLowerCase() + '|' + unit
     let amount = 0,
       ready = 0
@@ -178,8 +178,8 @@ function allocate(
           (cookedOnly && !lot.left) ||
           amount >= wanted ||
           !lot.q ||
-          (lot.from && lot.from > date) ||
-          (lot.date && (lot.date < date || date < today()))
+          (lot.from && lot.from > useDate) ||
+          (lot.date && (lot.date < useDate || useDate < today()))
         )
           return lot
         const qty = Math.min(lot.q, wanted - amount)
@@ -209,9 +209,12 @@ function allocate(
     )
     return { amount, ready }
   }
-  const portions = take(recipes[k][0], 'portion', people).amount
+  const ingredients = needs(k, date)
+  const portions = ingredients[0]?.batch
+    ? 0
+    : take(recipes[k][0], 'portion', people).amount
   if (portions) score += 10
-  const items = needs(k)
+  const items = ingredients
     .filter((x) => !x.optional)
     .map((x) => {
       if (x.reuse && people > portions) {
@@ -241,8 +244,18 @@ function allocate(
           }
         }
       }
-      const total = x.q * (people - portions)
-      const { amount, ready } = take(x.name, x.unit, total)
+      const total =
+        x.batch && people === x.batch.n
+          ? x.batch.raw
+          : x.q * (people - portions)
+      if (x.batch?.done) return { ...x, total, have: total, remaining: 0 }
+      const { amount, ready } = take(
+        x.name,
+        x.unit,
+        total,
+        false,
+        x.batch && x.batch.prep > today() ? x.batch.prep : date
+      )
       return { ...x, total, have: amount, remaining: total - ready }
     })
   return {
@@ -438,13 +451,22 @@ function mountApp(user, sync, resume) {
   }
   const recipeIds = () => Object.keys(recipes).map(Number)
   const custom = (k) => personal[k - base.length]
-  const needs = (k) => {
+  const needs = (k, date) => {
+    const batch = sundayFor(k, date)
     const dish = publishedDishes[k] || dinnerCatalog[k]
     return dish
       ? dish.items.map((x, j) => ({
           ...x,
-          reuse: j === 0 ? dish.reuse : null,
+          reuse: j === 0 && !batch ? dish.reuse : null,
           q: x.q / dish.servings,
+          ...(j === 0 && batch
+            ? {
+                name: roastNames[batch.i],
+                q: batch.raw / batch.n,
+                batch,
+                replacement: '',
+              }
+            : {}),
         }))
       : custom(k)
         ? cookbook.perServing(custom(k))
@@ -628,7 +650,10 @@ function mountApp(user, sync, resume) {
     )
   }
   function cookingSteps(k) {
-    if (publishedDishes[k]?.reuse && detailAllocation(k).items[0]?.adapted)
+    if (
+      publishedDishes[k]?.reuse &&
+      (sundayFor(k, detailDate) || detailAllocation(k).items[0]?.adapted)
+    )
       return publishedDishes[k].reuse.steps.map((text) => ({ text }))
     if (
       publishedDishes[k] &&
@@ -1016,6 +1041,7 @@ function mountApp(user, sync, resume) {
   function snapshot() {
     return {
       plan: plan.slice(),
+      sunday,
       lateStart,
       people,
       mode,
@@ -1033,6 +1059,8 @@ function mountApp(user, sync, resume) {
     week = date
     const data = weeks[date] || defaults
     plan = data.plan?.slice() || []
+    sunday = data.sunday || null
+    draftWeights = week > current ? sunday?.weights.slice() || null : null
     lateStart = !!data.lateStart
     people = data.people
     mode = data.mode
@@ -1089,6 +1117,400 @@ function mountApp(user, sync, resume) {
     'Tillagad kyckling',
     'Stekt nötfärs',
   ]
+  const roastNames = ['Rostbiff', 'Kycklinglårfilé', 'Nötfärs']
+  const roastSteps = [
+    'Krydda rostbiffen milt och ugnsstek den enligt anvisningen för köttbiten. Skiva den tvärs över fibrerna.',
+    'Krydda kycklinglårfiléerna milt. Ugnsstek i 200 °C tills de är helt genomstekta. Skär i bitar.',
+    'Bryn färsen i omgångar och smula den tills den är genomstekt. Vänta med tacokrydda och sås till serveringsdagen.',
+  ]
+  let sunday = null,
+    draftWeights = null
+  const prettyDate = (date) =>
+    new Date(date).toLocaleDateString('sv-SE', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    })
+  const meatIndex = (k) => cookedTypes.indexOf(publishedDishes[k]?.reuse?.name)
+  function sundayPicker() {
+    if (!draftWeights && week === current && weeks[shift(current, 7)]?.sunday)
+      return (
+        '<div class="batch"><h2>Söndagsplanen är klar</h2>' +
+        btn('openSunday1', 'Visa förberedelser →') +
+        btn('startSunday', 'Ändra mängder') +
+        '</div>'
+      )
+    if (!draftWeights)
+      return (
+        '<div class="batch"><h2>Förbered på söndag</h2><p>Välj kött och mängd för nästa veckas middagar.</p>' +
+        btn('startSunday', 'Planera söndagsmat →', 'cta') +
+        '</div>'
+      )
+    return (
+      '<fieldset class="sunday"><legend>Söndagsplan · ' +
+      prettyDate(shift(week, -1)) +
+      '</legend><p class="sub">Välj rå vikt i gram. Vi räknar med 125–175 g per portion och fyller övriga dagar med andra rätter.</p>' +
+      roastNames
+        .map(
+          (name, i) =>
+            '<div class="row"><label><input type="checkbox" data-roast="' +
+            i +
+            '" ' +
+            (draftWeights[i] != null ? 'checked' : '') +
+            '>' +
+            name +
+            '</label>' +
+            (draftWeights[i] != null
+              ? '<input type="number" inputmode="numeric" min="1" max="30000" data-weight="' +
+                i +
+                '" aria-label="' +
+                name +
+                ' i gram" value="' +
+                Number(draftWeights[i]) +
+                '"> g'
+              : '') +
+            '</div>'
+        )
+        .join('') +
+      '<p class="sub" data-yield aria-live="polite">' +
+      yieldText() +
+      '</p>' +
+      btn('cancelSunday', 'Till vanlig Smart') +
+      '</fieldset>'
+    )
+  }
+  function yieldText() {
+    return draftWeights
+      .map((q, i) =>
+        q == null
+          ? ''
+          : roastNames[i] +
+            ' · upp till ' +
+            Math.floor(q / (125 * people)) +
+            ' middagar för ' +
+            people
+      )
+      .filter(Boolean)
+      .join('<br>')
+  }
+  function buildSunday(ids) {
+    const choices = draftWeights.map((q, i) =>
+      ids.filter(
+        (k) => meatIndex(k) === i && !prefs.avoid.includes(roastNames[i])
+      )
+    )
+    const types = draftWeights
+      .map((q, i) => (q == null ? -1 : i))
+      .filter((i) => i >= 0)
+    if (!types.length) throw Error('Välj minst en köttsort.')
+    for (const i of types) {
+      if (
+        !Number.isInteger(draftWeights[i]) ||
+        draftWeights[i] <= 0 ||
+        draftWeights[i] > 30000
+      )
+        throw Error('Ange 1–30 000 hela gram för ' + roastNames[i] + '.')
+      if (!choices[i].length)
+        throw Error(
+          'Inga recept för ' +
+            roastNames[i] +
+            ' passar ditt urval. Kontrollera receptkällor och matval.'
+        )
+    }
+    const left = draftWeights.map((q, i) =>
+        sunday?.done?.[i] && q != null ? Math.min(q, sunday.done[i]) : q
+      ),
+      slots = {},
+      used = [0, 0, 0]
+    for (const i of types) {
+      const recent = weeks[shift(week, -7)]?.plan || []
+      choices[i].sort(
+        (a, b) =>
+          ratings[b] - ratings[a] ||
+          Number(recent.includes(a)) - Number(recent.includes(b))
+      )
+    }
+    const open = days
+      .map((_, j) => j)
+      .filter((j) => pickedDays[j] && editableDay(j))
+    // Give each chosen meat a dinner before repeating. Reserve small dinners for smaller batches.
+    const queue = types.slice().sort((a, b) => left[a] - left[b])
+    while (queue.length && open.length) {
+      const i = queue.shift()
+      const pos = open.findIndex((j) => dateCount(dateAt(j)) * 125 <= left[i])
+      if (pos < 0) continue
+      const j = open.splice(pos, 1)[0]
+      left[i] -= dateCount(dateAt(j)) * 125
+      slots[j] = choices[i][used[i]++ % choices[i].length]
+      queue.push(i)
+    }
+    const missing = types.find((i) => !used[i])
+    if (missing != null)
+      throw Error(
+        'Ingen hel middag ryms för ' +
+          roastNames[missing] +
+          '. Välj fler dagar eller öka mängden till minst 125 g per person.'
+      )
+    return { weights: draftWeights.slice(), slots }
+  }
+  function sundayRows(start, w) {
+    if (!w?.sunday) return []
+    const { weights, slots } = w.sunday
+    const reserved = Object.values(slots)
+    const limits = weights.map((q, i) => Math.min(q, w.sunday.done?.[i] || q))
+    const rows = []
+    for (const [j, k] of w.plan.entries()) {
+      if (k == null) continue
+      const i = meatIndex(k),
+        idx = reserved.findIndex((id) => meatIndex(id) === i)
+      if (i < 0 || idx < 0) continue
+      const date = shift(start, j),
+        n = dateCount(date, w.people)
+      if (
+        (rows.filter((r) => r.i === i).reduce((s, r) => s + r.n, 0) + n) * 125 >
+        limits[i]
+      )
+        continue
+      reserved.splice(idx, 1)
+      rows.push({
+        date,
+        i,
+        n,
+        k,
+        prep: shift(start, -1),
+        done: !!w.sunday.done?.[i],
+        freeze: j > 0,
+        thaw: shift(date, -1),
+      })
+    }
+    for (const i of [0, 1, 2]) {
+      const group = rows.filter((r) => r.i === i)
+      let count = group.reduce((sum, r) => sum + r.n, 0),
+        grams = Math.min(limits[i], count * 175)
+      for (const row of group) {
+        row.raw = Math.round((grams * row.n) / count)
+        count -= row.n
+        grams -= row.raw
+      }
+    }
+    return rows
+  }
+  function sundayFor(k, date) {
+    if (!date) return
+    const start = shift(date, -((new Date(date).getUTCDay() + 6) % 7))
+    const w = start === week ? { plan, sunday, people } : weeks[start]
+    return sundayRows(start, w).find((r) => r.date === date && r.k === k)
+  }
+  function sundayEvents(start, w) {
+    const rows = sundayRows(start, w).filter(
+      (r) => !cooked[r.date] && r.date >= today()
+    )
+    if (!rows.length) return []
+    const pending = rows.filter((r) => !r.done)
+    const events = pending.length
+      ? [
+          {
+            date: shift(start, -1),
+            time: '150000',
+            text:
+              'Förbered ' +
+              pending.reduce((s, r) => s + r.raw, 0) +
+              ' g kött · ' +
+              (pending.some((r) => r.freeze)
+                ? 'kyl snabbt och frys in senare middagar'
+                : 'kyl snabbt till i morgon'),
+          },
+        ]
+      : []
+    for (const r of rows.filter((r) => r.freeze))
+      events.push({
+        date: r.thaw,
+        time: '180000',
+        text:
+          'Tina i kyl · ' +
+          roastNames[r.i] +
+          ' till ' +
+          recipes[r.k][0] +
+          ' i morgon',
+      })
+    return events
+  }
+  function sundayHome() {
+    return [current, shift(current, 7)]
+      .map((start, j) =>
+        sundayEvents(start, weeks[start])
+          .filter((e) => e.date === today())
+          .map(
+            (e) =>
+              '<div class="batch"><small>Idag · Söndagsplan</small><h2>' +
+              escapeText(e.text) +
+              '</h2>' +
+              btn('openSunday' + j, 'Visa förberedelser →') +
+              '</div>'
+          )
+          .join('')
+      )
+      .join('')
+  }
+  function exportSunday() {
+    const stamp =
+      new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Matknyt//Smart//SV',
+    ]
+    for (const event of sundayEvents(week, { plan, sunday, people }).filter(
+      (e) => e.date >= today()
+    )) {
+      const d = event.date.replaceAll('-', ''),
+        text = event.text
+          .replace(/[\r\n]/g, ' ')
+          .replace(/[\\,;]/g, (c) => '\\' + c)
+      lines.push(
+        'BEGIN:VEVENT',
+        'UID:' + week + '-' + d + '@matknyt',
+        'DTSTAMP:' + stamp,
+        'DTSTART:' + d + 'T' + event.time,
+        'DURATION:PT30M',
+        'SUMMARY:' + text,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'TRIGGER:PT0S',
+        'DESCRIPTION:' + text,
+        'END:VALARM',
+        'END:VEVENT'
+      )
+    }
+    lines.push('END:VCALENDAR')
+    const a = document.createElement('a')
+    a.download = 'Matknyt-' + week + '.ics'
+    const fold = (line) => {
+      let n = 0,
+        out = ''
+      const encoder = new TextEncoder()
+      for (const c of line) {
+        const bytes = encoder.encode(c).length
+        if (n + bytes > 75) {
+          out += '\r\n '
+          n = 1
+        }
+        n += bytes
+        out += c
+      }
+      return out
+    }
+    a.href = URL.createObjectURL(
+      new Blob([lines.map(fold).join('\r\n') + '\r\n'], {
+        type: 'text/calendar;charset=utf-8',
+      })
+    )
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+  }
+  function finishRoast(i) {
+    if (!sunday || sunday.done?.[i] || today() !== shift(week, -1)) return
+    const amount = sundayRows(week, { plan, sunday, people })
+      .filter((r) => r.i === i)
+      .reduce((s, r) => s + r.raw, 0)
+    if (!amount) return
+    const available = availableStock(week, []).filter((x) => !x.left)
+    const { used } = allocate(
+      0,
+      1,
+      supplies(available),
+      [['']],
+      () => [{ name: roastNames[i], unit: 'g', q: amount }],
+      today(),
+      true
+    )
+    const taken = used.reduce((s, x) => s + x.amount, 0)
+    if (
+      !confirm(
+        'Har du tillagat ' +
+          fmt(amount, 'g') +
+          ' ' +
+          roastNames[i].toLowerCase() +
+          '? ' +
+          fmt(taken, 'g') +
+          ' dras från skafferiet. Portionerna reserveras för veckans middagar.'
+      )
+    )
+      return
+    const deductions = new Map(used.map((x) => [x.stockId, x.amount]))
+    stock = stock
+      .map((x) => ({
+        ...x,
+        q: x.q - (deductions.get(x.id) || 0) / factors[x.unit],
+      }))
+      .filter((x) => x.q > 1e-8)
+    sunday = { ...sunday, done: { ...sunday.done, [i]: amount } }
+    cookUndo = null
+    save()
+    draw()
+  }
+  function sundayGuide() {
+    const rows = sundayRows(week, { plan, sunday, people })
+    return (
+      '<small>' +
+      weekTitle(week) +
+      '</small><h1>Förbered på söndag</h1><p>' +
+      prettyDate(shift(week, -1)) +
+      ' · Rå vikt före tillagning. Dela upp det färdiga köttet efter antal portioner.</p>' +
+      roastNames
+        .map((name, i) => {
+          if (!sunday.weights[i]) return ''
+          const group = rows.filter((r) => r.i === i),
+            amount = group.reduce((s, r) => s + r.raw, 0)
+          return (
+            '<div class="batch"><h2>' +
+            name +
+            ' · ' +
+            fmt(amount, 'g') +
+            '</h2>' +
+            (amount ? '<p>' + roastSteps[i] + '</p>' : '') +
+            (sunday.done?.[i]
+              ? '<b>✓ Förberett</b>'
+              : amount && today() === shift(week, -1)
+                ? btn('doneRoast' + i, 'Markera som förberett', 'cta')
+                : '') +
+            (amount < sunday.weights[i]
+              ? '<p class="sub">' +
+                fmt(sunday.weights[i] - amount, 'g') +
+                ' utanför menyn. Bara mängden som behövs ingår i inköpslistan.</p>'
+              : '') +
+            group
+              .map(
+                (r) =>
+                  '<p><b>' +
+                  prettyDate(r.date) +
+                  ' · ' +
+                  fmt(r.n, 'portion') +
+                  '</b><br>' +
+                  escapeText(recipes[r.k][0]) +
+                  '<br><span class="sub">' +
+                  (cooked[r.date]
+                    ? 'Lagat'
+                    : r.freeze
+                      ? 'Frys in på söndag · Tina i kyl från ' +
+                        prettyDate(r.thaw)
+                      : 'Förvara i kyl till måndag') +
+                  '</span></p>'
+              )
+              .join('') +
+            '</div>'
+          )
+        })
+        .join('') +
+      (sundayEvents(week, { plan, sunday, people }).some(
+        (e) => e.date >= today()
+      )
+        ? btn('exportSunday', 'Lägg till i kalendern', 'cta') +
+          '<p class="sub">Påminnelser visas på Hem. Importera kalenderfilen för aviseringar. Vid ändringar behöver du ersätta de gamla kalenderposterna.</p>'
+        : '')
+    )
+  }
   function reuseIdeas(x) {
     if (mode !== 'smart' || baseUnit(x.unit) !== 'g') return ''
     const matches = eligible(checked).filter(
@@ -1152,53 +1574,61 @@ function mountApp(user, sync, resume) {
   if (prefs && !prefs.weeks) save()
   function prep(batches) {
     return (
-      (lateStart
-        ? '<small>' + weekTitle(week) + '</small><h1>Förbered resten av veckan'
-        : '<small>Helgen före veckan</small><h1>Förbered på ' +
-          scheduled.toLowerCase()) +
-      '</h1>' +
-      active
-        .map((m) => {
-          const rows = plan
-            .map((k, d) => ({ k, d, q: batches[d] }))
-            .filter((x) => mainOf(x.k) === m && x.q > 0)
-          if (!rows.length) return ''
-          return (
-            '<div class="batch"><h2>' +
-            mains[m] +
-            ' · ' +
-            needs(rows[0].k)[0].name.toLowerCase() +
-            ' · ' +
-            fmt(
-              rows.reduce((n, x) => n + x.q, 0),
-              'g'
-            ) +
-            '</h2><p>' +
-            steps[m] +
-            '</p><p>Dela upp satsen efter mängderna nedan. Vikterna avser mängden före tillagning.</p>' +
-            rows
-              .map(
-                ({ d, k, q }) =>
-                  '<p><b>' +
-                  days[d] +
-                  ' · ' +
-                  fmt(q, 'g') +
-                  '</b><br>' +
-                  recipes[k][0] +
-                  '<br><span class="sub">' +
-                  (dateAt(d) === today()
-                    ? 'Idag'
-                    : (lateStart ? dateAt(d) === shift(today(), 1) : d === 0)
-                      ? 'Förvara i kyl'
-                      : 'Frys in · Tina i kyl från ' +
-                        days[d - 1].toLowerCase()) +
-                  '</span></p>'
+      (sunday
+        ? sundayGuide()
+        : (lateStart
+            ? '<small>' +
+              weekTitle(week) +
+              '</small><h1>Förbered resten av veckan'
+            : '<small>Helgen före veckan</small><h1>Förbered på ' +
+              scheduled.toLowerCase()) +
+          '</h1>' +
+          active
+            .map((m) => {
+              const rows = plan
+                .map((k, d) => ({ k, d, q: batches[d] }))
+                .filter((x) => mainOf(x.k) === m && x.q > 0)
+              if (!rows.length) return ''
+              return (
+                '<div class="batch"><h2>' +
+                mains[m] +
+                ' · ' +
+                needs(rows[0].k)[0].name.toLowerCase() +
+                ' · ' +
+                fmt(
+                  rows.reduce((n, x) => n + x.q, 0),
+                  'g'
+                ) +
+                '</h2><p>' +
+                steps[m] +
+                '</p><p>Dela upp satsen efter mängderna nedan. Vikterna avser mängden före tillagning.</p>' +
+                rows
+                  .map(
+                    ({ d, k, q }) =>
+                      '<p><b>' +
+                      days[d] +
+                      ' · ' +
+                      fmt(q, 'g') +
+                      '</b><br>' +
+                      recipes[k][0] +
+                      '<br><span class="sub">' +
+                      (dateAt(d) === today()
+                        ? 'Idag'
+                        : (
+                              lateStart
+                                ? dateAt(d) === shift(today(), 1)
+                                : d === 0
+                            )
+                          ? 'Förvara i kyl'
+                          : 'Frys in · Tina i kyl från ' +
+                            days[d - 1].toLowerCase()) +
+                      '</span></p>'
+                  )
+                  .join('') +
+                '</div>'
               )
-              .join('') +
-            '</div>'
-          )
-        })
-        .join('') +
+            })
+            .join('')) +
       '<h2>Så förvarar du maten</h2><p class="sub">Kyl snabbt i små portioner. Märk med rätt och datum. Förvara maten för nästa dag i kyl vid 4 °C och frys resten vid −18 °C. Tina i kyl och ge större portioner extra tid.</p><a href="https://www.livsmedelsverket.se/livsmedel-och-innehall/tillagning-forvaring-hallbarhet/frysa-mat/" target="_blank" rel="noopener">Livsmedelsverket · Frysa mat</a>'
     )
   }
@@ -2037,6 +2467,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     return ''
   }
   el.oninput = (e) => {
+    if (e.target.dataset.weight !== undefined) {
+      draftWeights[+e.target.dataset.weight] = Number(e.target.value)
+      el.querySelector('[data-yield]').innerHTML = yieldText()
+      return
+    }
     if (e.target.type !== 'search') return
     term = e.target.value
     el.querySelector('[data-results]').innerHTML = libraryResults()
@@ -2346,6 +2781,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     return (
       '<div class="recipeStock"><h2>Ingredienser</h2>' +
       leftovers +
+      (sundayFor(k, detailDate)
+        ? '<p class="batch">Använd söndagens färdiglagade portioner. Vikten nedan avser rått kött. Har du inte förberett? ' +
+          roastSteps[sundayFor(k, detailDate).i] +
+          '</p>'
+        : '') +
       (items[0]?.adapted
         ? '<p class="batch">Använd ' +
           fmt(items[0].total, 'g') +
@@ -2360,33 +2800,48 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             .map((x) => ({ ...x, total: x.q * (people - portions), have: 0 }))
         )
         .filter((x) => x.total > 0)
-        .map(({ name, total, unit, have, measure, optional, replacement }) => {
-          const missing = missingAmount(total, have, unit)
-          const status = missing
-            ? (have ? fmt(have, unit) + ' hemma · ' : '') +
-              '<span class="shortage">Saknas ' +
-              fmt(missing, unit) +
-              '</span>'
-            : '✓ Finns hemma'
-          return (
-            '<div class="row">' +
-            foodIcon(productInfo(name)[1]) +
-            '<div class="ingredientName"><b>' +
-            escapeText(name) +
-            '</b><span class="availability">' +
-            (optional ? 'Valfri · kan uteslutas' : status) +
-            (replacement &&
-            !prefs?.avoid.includes(replacement) &&
-            !prefs?.allergy.length
-              ? '<br>Kan ersättas med ' + escapeText(replacement)
-              : '') +
-            '</span></div><b>' +
-            (measure
-              ? fmt(total / (measure === 'msk' ? 15 : 5), measure)
-              : fmt(total, unit)) +
-            '</b></div>'
-          )
-        })
+        .map(
+          ({
+            name,
+            total,
+            unit,
+            have,
+            measure,
+            optional,
+            replacement,
+            batch,
+          }) => {
+            const missing = missingAmount(total, have, unit)
+            const status = missing
+              ? (have ? fmt(have, unit) + ' hemma · ' : '') +
+                '<span class="shortage">Saknas ' +
+                fmt(missing, unit) +
+                '</span>'
+              : '✓ Finns hemma'
+            return (
+              '<div class="row">' +
+              foodIcon(productInfo(name)[1]) +
+              '<div class="ingredientName"><b>' +
+              escapeText(name) +
+              '</b><span class="availability">' +
+              (batch?.done
+                ? '✓ Förberett på söndag'
+                : optional
+                  ? 'Valfri · kan uteslutas'
+                  : status) +
+              (replacement &&
+              !prefs?.avoid.includes(replacement) &&
+              !prefs?.allergy.length
+                ? '<br>Kan ersättas med ' + escapeText(replacement)
+                : '') +
+              '</span></div><b>' +
+              (measure
+                ? fmt(total / (measure === 'msk' ? 15 : 5), measure)
+                : fmt(total, unit)) +
+              '</b></div>'
+            )
+          }
+        )
         .join('') +
       '</div>'
     )
@@ -3187,6 +3642,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           '</h2>' +
           nextAction() +
           '</div>'
+      html = sundayHome() + html
     } else if (page === 'reminder') {
       html =
         btn('profile', '← Min profil', 'profileBack') +
@@ -3202,7 +3658,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       html =
         `<small>${weekTitle(week)}</small><h1>Planera veckan</h1>${dayPicker()}${leftoverChoices()}
         <div class="votes"><button data-action="smart" aria-pressed="${mode === 'smart'}">Smart</button><button data-action="fresh" aria-pressed="${mode === 'fresh'}">Fresh</button></div>
-        ${mode === 'smart' ? `${meatOptions()}${week > current ? `<label>Förbered på<select data-prep>${['Lördag', 'Söndag'].map((x) => '<option ' + (prepDay === x ? 'selected' : '') + '>' + x + '</option>').join('')}</select></label>` : ''}</fieldset>` : '<p>Variera huvudingredienser mellan dagar.</p>'}
+        ${mode === 'smart' ? sundayPicker() + (draftWeights ? '' : `${meatOptions()}${week > current ? `<label>Förbered på<select data-prep>${['Lördag', 'Söndag'].map((x) => '<option ' + (prepDay === x ? 'selected' : '') + '>' + x + '</option>').join('')}</select></label>` : ''}</fieldset>`) : '<p>Variera huvudingredienser mellan dagar.</p>'}
         <p class="sub">Vi planerar bara de markerade dagarna.</p>
         <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['newDinners', 'Nya recept'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><label>Portioner<select>${Array.from({ length: 8 }, (_, k) => `<option ${people === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label><p class="sub">Rätter kan upprepas om urvalet är litet.</p><p role="alert"></p>` +
         btn(
@@ -3231,7 +3687,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         '<div class="row weekHead"><h2>Middagar</h2>' +
         btn('plan', 'Ändra plan') +
         '</div>' +
-        (plan.some(
+        (sunday ||
+        plan.some(
           (k, j) => k != null && batches[j] > 0 && active.includes(mainOf(k))
         )
           ? btn(
@@ -3260,7 +3717,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
                 ? line(k, days[j] + ' · Tidigare', 'dinnerDay' + j)
                 : isCooked(j)
                   ? line(k, days[j] + ' · ✓ Lagat', 'dinnerDay' + j)
-                  : `<div class="row" data-day="${j}">${line(k, days[j] + (weekCounts()[j] !== people ? ' · ' + fmt(weekCounts()[j], 'portion') : ''), 'dinnerDay' + j)}<button class="edit" title="${expanded && day === j ? 'Stäng' : 'Välj en ny rätt från receptbanken'}" aria-expanded="${expanded && day === j}" aria-label="${expanded && day === j ? 'Stäng' : 'Välj en ny rätt från receptbanken för'} ${days[j]}" data-action="edit${j}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${expanded && day === j ? 'M6 6L18 18M6 18L18 6' : 'M20 10a8 8 0 1 0 0 5M20 4v6h-6'}"/></svg></button></div>${usage[j].length ? `<p class="sub" style="margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pale)">${usage[j].every((x) => x.left) ? 'Använd rester' : 'Använd hemma'} · ${usage[j].map((x) => fmt(x.amount, x.unit) + ' ' + escapeText(x.name.toLowerCase()) + (x.date ? ' (' + expiryLabel(x.date) + ')' : '')).join(', ')}</p>` : ''}${expanded && day === j ? choicesPanel() : ''}`
+                  : `<div class="row" data-day="${j}">${line(k, days[j] + (sundayFor(k, dateAt(j)) ? ' · Söndagsplan' : '') + (weekCounts()[j] !== people ? ' · ' + fmt(weekCounts()[j], 'portion') : ''), 'dinnerDay' + j)}<button class="edit" title="${expanded && day === j ? 'Stäng' : 'Välj en ny rätt från receptbanken'}" aria-expanded="${expanded && day === j}" aria-label="${expanded && day === j ? 'Stäng' : 'Välj en ny rätt från receptbanken för'} ${days[j]}" data-action="edit${j}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${expanded && day === j ? 'M6 6L18 18M6 18L18 6' : 'M20 10a8 8 0 1 0 0 5M20 4v6h-6'}"/></svg></button></div>${usage[j].length ? `<p class="sub" style="margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pale)">${usage[j].every((x) => x.left) ? 'Använd rester' : 'Använd hemma'} · ${usage[j].map((x) => fmt(x.amount, x.unit) + ' ' + escapeText(x.name.toLowerCase()) + (x.date ? ' (' + expiryLabel(x.date) + ')' : '')).join(', ')}</p>` : ''}${expanded && day === j ? choicesPanel() : ''}`
           )
           .join('')
     else if (page === 'book') html = library()
@@ -3500,6 +3957,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   let prev = 'home'
   el.onchange = (e) => {
     let a = e.target
+    if (a.dataset.roast !== undefined) {
+      draftWeights[+a.dataset.roast] = a.checked ? people * 300 : null
+      draw()
+      return
+    }
     if (a.hasAttribute('data-cooked')) {
       el.querySelector('[name=food]').value = a.value
       el.querySelector('[name=unit]').value = a.value ? 'g' : 'portion'
@@ -3567,7 +4029,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       return
     }
     if (a.dataset.source !== undefined) checked[a.dataset.source] = a.checked
-    else if (a.tagName === 'SELECT') people = +a.value
+    else if (a.tagName === 'SELECT') {
+      people = +a.value
+      if (page === 'plan' && draftWeights) draw()
+    }
   }
   let drag = null,
     expanded = false
@@ -3617,6 +4082,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         ghost.remove()
         to?.classList.remove('target')
         const stop = (ev) => {
+          if (!ev.target.closest('[data-day]')) return
           ev.stopPropagation()
           ev.preventDefault()
         }
@@ -3635,6 +4101,28 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if (/^doneRoast[012]$/.test(a)) return finishRoast(+a.slice(-1))
+    if (a === 'exportSunday') return exportSunday()
+    if (a === 'openSunday0' || a === 'openSunday1') {
+      loadWeek(shift(current, 7 * Number(a.slice(-1))))
+      page = 'prep'
+      draw()
+      el.scrollIntoView()
+      return
+    }
+    if (a === 'startSunday' || a === 'cancelSunday') {
+      if (a === 'startSunday') {
+        if (week <= current) loadWeek(shift(current, 7))
+        mode = 'smart'
+        draftWeights = sunday?.weights.slice() || [null, null, null]
+        selected = []
+        chosen = []
+        prepDay = 'Söndag'
+      } else draftWeights = null
+      draw()
+      el.querySelector('.sunday')?.scrollIntoView({ block: 'center' })
+      return
+    }
     if (a === 'familyAccess' && user)
       return user.family.open(sync, () => ({
         weeks,
@@ -4242,6 +4730,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       a = prefsFrom
     }
     if (a === 'smart' || a === 'fresh') {
+      if (a === 'fresh') draftWeights = null
       mode = a
       a = 'plan'
     }
@@ -4349,6 +4838,20 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         return
       }
 
+      let nextSunday = null
+      if (mode === 'smart' && draftWeights) {
+        if (week <= current) {
+          el.querySelector('[role=alert]').textContent =
+            'Välj nästa vecka för söndagsplanen.'
+          return
+        }
+        try {
+          nextSunday = buildSunday(ids)
+        } catch (err) {
+          el.querySelector('[role=alert]').textContent = err.message
+          return
+        }
+      }
       const matching = mains
         .map((_, j) => j)
         .filter((m) => ids.some((k) => mainOf(k) === m))
@@ -4393,7 +4896,17 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         !confirm('Ersätt menyn för ' + weekTitle(week) + '?')
       )
         return
-      active = nextActive
+      if (sunday?.done) {
+        if (
+          !confirm(
+            'Du har redan förberett kött. Behåll samma köttsorter i söndagsplanen för att använda portionerna. Övriga portioner behöver du själv lägga till som rester. Vill du byta meny?'
+          )
+        )
+          return
+        if (nextSunday) nextSunday.done = sunday.done
+      }
+      sunday = nextSunday
+      active = sunday ? [] : nextActive
       scheduled = prepDay
       lateStart = week === monday()
       confirmed = carry.slice()
@@ -4457,9 +4970,21 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           ratings[b] - ratings[a] || Number(!!custom(b)) - Number(!!custom(a))
       )
       const remaining = supplies(stockForWeek())
+      if (sunday) {
+        const other = ids.filter(
+          (k) =>
+            meatIndex(k) < 0 &&
+            !['Kyckling', 'Nötkött'].includes(publishedDishes[k]?.group)
+        )
+        if (other.length) ids = other
+        else if (ids.some((k) => meatIndex(k) < 0))
+          ids = ids.filter((k) => meatIndex(k) < 0)
+      }
       let pool = []
       const generated = []
       const previous = plan
+      // Price each planned batch against the new menu while scoring the other days.
+      if (sunday) plan = days.map((_, j) => sunday.slots[j] ?? null)
       plan = days.map((_, j) => {
         const date = dateAt(j)
         if (cooked[date] && recipes[cooked[date].recipe])
@@ -4467,6 +4992,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         if (date < today()) return previous[j] ?? null
         if (!pickedDays[j]) return null
 
+        if (sunday?.slots[j] != null) {
+          const meal = sunday.slots[j]
+          allocate(meal, dateCount(date), remaining, recipes, needs, date)
+          return meal
+        }
         if (!pool.length) pool = ids.slice()
         if (mode === 'smart') {
           // Compare candidates against identical stock. Only the chosen meal consumes it.

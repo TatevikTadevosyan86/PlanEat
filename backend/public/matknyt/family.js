@@ -397,6 +397,7 @@ function chooseFamilyData(box, source, button) {
         } = w
         state.weeks[date] = {
           plan,
+          sunday: w.sunday || null,
           mode,
           people,
           lateStart,
