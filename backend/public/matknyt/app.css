@@ -2191,3 +2191,49 @@ article.A .top .profileIcon {
 .A .sunday [data-yield] {
   line-height: 1.55;
 }
+
+article.A .top .profileIcon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: auto;
+  max-width: 42%;
+  padding: 0 12px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+article.A .profileIcon svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+article.A .profileIcon span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+article.A .top:has(.spaceTag) {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+article.A .top .brand,
+article.A .spaceTag {
+  flex-shrink: 0;
+}
+article.A .profileIntro,
+article.A .profileList {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 375px) {
+  article.A .top:has(.spaceTag) .profileIcon {
+    padding-inline: 8px;
+  }
+  article.A .top:has(.spaceTag) .profileIcon svg {
+    display: none;
+  }
+  article.A .spaceTag {
+    padding-inline: 8px;
+  }
+}

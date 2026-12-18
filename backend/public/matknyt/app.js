@@ -2992,9 +2992,17 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     prefKind = 'allergy',
     firstAllergies = []
   function profileMenu() {
-    if (!prefs) return ''
-    if (page === 'prefs') return ''
-    return '<button class="profileIcon" data-action="profile" aria-label="Min profil" title="Min profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg></button>'
+    if (!prefs || page === 'prefs') return ''
+    const label = user ? user.name.trim().split(/\s+/)[0] : 'Gäst'
+    return (
+      '<button class="profileIcon" data-action="profile" aria-label="Min profil · ' +
+      escapeText(label) +
+      '"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+      userIcon +
+      '</svg><span dir="auto">' +
+      escapeText(label) +
+      '</span></button>'
+    )
   }
   function profileRow(action, title, detail, icon) {
     return btn(
@@ -3020,12 +3028,20 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     return (
       btn('profileBack', '← Tillbaka', 'profileBack') +
       '<h1>Min profil</h1><div class="profileIntro"><small>' +
-      (user ? 'Inloggad' : 'Lokal profil') +
+      (user
+        ? shared
+          ? 'Inloggad · Familj'
+          : 'Inloggad · Privat'
+        : 'Gäst · På den här enheten') +
       '</small><h2>' +
       (user ? escapeText(user.name) : 'Mitt hushåll') +
       '</h2><p>' +
       fmt(household, 'portion') +
       ' per middag</p></div>' +
+      (!user
+        ? '<p class="sub">Dina recept och listor sparas bara här. Logga in för att synka och dela med familjen. Gästdata stannar på enheten.</p>' +
+          btn('account', 'Logga in eller skapa konto', 'cta')
+        : '') +
       (window.matknytWeb?.installInfo() || '') +
       '<div class="profileList"><h2>Mat och planering</h2>' +
       profileRow(
@@ -3072,14 +3088,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             '<circle cx="9" cy="8" r="3"/><path d="M2 20a7 7 0 0 1 14 0M16 5a3 3 0 0 1 0 6m1 3q5 1 5 6"/>'
           )
         : '') +
-      '<h2>Konto</h2>' +
       (user
-        ? '<p>' + escapeText(user.email) + '</p>' + btn('logout', 'Logga ut')
-        : btn('account', 'Logga in eller skapa konto', 'cta')) +
-      (user
-        ? '<h2>Molnsynkning</h2><p class="sub" data-sync-status role="status"></p>' +
-          btn('syncNow', 'Synka nu')
-        : '<p class="sub">Som gäst sparar du allt på den här enheten.</p>') +
+        ? '<h2>Konto</h2><p dir="auto">' +
+          escapeText(user.email) +
+          '</p><h2>Molnsynkning</h2><p class="sub" data-sync-status role="status"></p>' +
+          btn('syncNow', 'Synka nu') +
+          btn('logout', 'Logga ut')
+        : '') +
       '</div>'
     )
   }

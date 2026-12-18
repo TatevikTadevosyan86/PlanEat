@@ -28,3 +28,18 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local secrets, signing material and backup archives
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.bundle
+*.mkbackup
+*.bson
+*.dump
