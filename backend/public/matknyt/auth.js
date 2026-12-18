@@ -49,26 +49,51 @@ const accounts = (() => {
       throw Error()
     return result
   }
-  function logout() {
+  const deviceKey = 'matknyt.device.v1'
+  function forgetSession() {
     sessionStorage.removeItem(key)
+    sessionStorage.removeItem(deviceKey)
+    localStorage.removeItem(deviceKey)
+  }
+  async function logout() {
+    forgetSession()
+    if (mealAlerts) await mealAlerts.clear()
     location.reload()
   }
   async function start(mount) {
-    let token
+    let token, cached
     try {
       token = sessionStorage.getItem(key)
+      if (window.matknytWeb) {
+        cached = JSON.parse(
+          sessionStorage.getItem(deviceKey) ||
+            localStorage.getItem(deviceKey) ||
+            'null'
+        )
+        if (
+          cached &&
+          cached.until > Date.now() &&
+          (!token || cached.token === token)
+        ) {
+          token = cached.token
+          sessionStorage.setItem(key, token)
+        } else cached = null
+      }
     } catch {}
     if (!token) return mount()
     main.innerHTML = '<p role="status">Hämtar din profil…</p>'
     let user
     try {
-      user = (await api('me', null, token)).user
+      if (cached && !navigator.onLine) user = cached.user
+      else user = (await api('me', null, token)).user
     } catch (error) {
       if ([401, 403, 404].includes(error.status)) {
-        sessionStorage.removeItem(key)
+        forgetSession()
+        if (window.matknytWeb) await mealAlerts.clear()
         mount()
         open(false, 'Din session har gått ut. Logga in igen.')
-      } else {
+      } else if (cached && !error.status) user = cached.user
+      else {
         main.innerHTML =
           '<div class="stockform"><p>Det går inte att nå ditt konto just nu.</p><button class="cta">Försök igen</button><button>Logga ut och fortsätt som gäst</button></div>'
         main.querySelector('button').onclick = () => start(mount)
@@ -119,6 +144,9 @@ const accounts = (() => {
         '" required ' +
         (register ? 'minlength="6" placeholder="Minst 6 tecken"' : '') +
         ' /></label>' +
+        (window.matknytWeb
+          ? '<label><input type="checkbox" name="remember">Kom ihåg mig offline i upp till 7 dagar. Endast på min egen enhet.</label>'
+          : '') +
         '<p class="sub">Vi synkar recept, matval, veckomenyer, skafferi och inköpslistor med ditt konto. Gästprofilen finns bara på enheten.</p><p role="alert"></p><button class="cta" type="submit">' +
         title +
         '</button><button type="button" class="link" data-switch>' +
@@ -152,6 +180,18 @@ const accounts = (() => {
         }
         const result = await api('login', { email, password })
         if (!dialog.open || !form.isConnected) return
+        if (mealAlerts) await mealAlerts.clear()
+        forgetSession()
+        if (window.matknytWeb) {
+          const cached = JSON.stringify({
+            user: result.user,
+            token: result.token,
+            until: Date.now() + 7 * 86400000 - 60000,
+          })
+          sessionStorage.setItem(deviceKey, cached)
+          if (form.elements.remember.checked)
+            localStorage.setItem(deviceKey, cached)
+        }
         sessionStorage.setItem(key, result.token)
         location.reload()
       } catch (err) {

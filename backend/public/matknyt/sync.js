@@ -202,7 +202,9 @@ async function createSync(user, request) {
       busy = false
     }
   }
-  await run(true)
+  if (!navigator.onLine && local)
+    display('Offline · Ändringar sparas på enheten tills du är online.', true)
+  else await run(true)
   if (stale) return null
   window.addEventListener('online', () => run())
   document.addEventListener('visibilitychange', () => {

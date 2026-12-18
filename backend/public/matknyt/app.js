@@ -504,6 +504,7 @@ function mountApp(user, sync, resume) {
   function activeRestore() {
     page = 'home'
   }
+  let alerts
   function persistProfile() {
     const json = JSON.stringify(prefs)
     if (sync) sync.save(json)
@@ -543,6 +544,7 @@ function mountApp(user, sync, resume) {
     }
     try {
       persistProfile()
+      alerts?.refresh()
       temporary = false
     } catch {
       temporary = true
@@ -1506,8 +1508,13 @@ function mountApp(user, sync, resume) {
       (sundayEvents(week, { plan, sunday, people }).some(
         (e) => e.date >= today()
       )
-        ? btn('exportSunday', 'Lägg till i kalendern', 'cta') +
-          '<p class="sub">Påminnelser visas på Hem. Importera kalenderfilen för aviseringar. Vid ändringar behöver du ersätta de gamla kalenderposterna.</p>'
+        ? alerts
+          ? alerts.panel() +
+            (window.matknytWeb
+              ? btn('exportSunday', 'Alternativ · Lägg till i kalendern')
+              : '')
+          : btn('exportSunday', 'Lägg till i kalendern', 'cta') +
+            '<p class="sub">Påminnelser visas på Hem. Importera kalenderfilen för aviseringar. Vid ändringar behöver du ersätta de gamla kalenderposterna.</p>'
         : '')
     )
   }
@@ -3019,6 +3026,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       '</h2><p>' +
       fmt(household, 'portion') +
       ' per middag</p></div>' +
+      (window.matknytWeb?.installInfo() || '') +
       '<div class="profileList"><h2>Mat och planering</h2>' +
       profileRow(
         'allergy',
@@ -3040,6 +3048,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         household + (household === 1 ? ' person' : ' personer'),
         '<path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7"/>'
       ) +
+      (alerts
+        ? profileRow(
+            'reminder',
+            'Notiser',
+            'Söndagsplan och upptining',
+            '<path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4"/>'
+          )
+        : '') +
       profileRow(
         'menuRatings',
         'Menyval',
@@ -3646,7 +3662,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     } else if (page === 'reminder') {
       html =
         btn('profile', '← Min profil', 'profileBack') +
-        '<h1>Påminnelse</h1><p>Visa en påminnelse på Hem när du öppnar Matknyt. Ingen avisering skickas till telefonen.</p><label><input name="enabled" type="checkbox" ' +
+        '<h1>Påminnelser</h1>' +
+        (alerts?.panel() || '') +
+        '<h2>Veckoplanering</h2><p>Den här påminnelsen visas bara på Hem.</p><label><input name="enabled" type="checkbox" ' +
         (reminder.enabled ? 'checked' : '') +
         '>Påminn mig varje vecka</label><label>Dag<select name="day">' +
         days.map((d, j) => option(j, reminder.day, d)).join('') +
@@ -4102,6 +4120,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
 
     if (!a) return
     if (/^doneRoast[012]$/.test(a)) return finishRoast(+a.slice(-1))
+    if (a === 'testWebPush') return alerts?.test?.()
+    if (a === 'toggleAlerts') return alerts?.toggle()
     if (a === 'exportSunday') return exportSunday()
     if (a === 'openSunday0' || a === 'openSunday1') {
       loadWeek(shift(current, 7 * Number(a.slice(-1))))
@@ -5095,6 +5115,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       return
     }
     last = today()
+    alerts?.refresh()
     dinnerUndo = null
     if (current !== monday()) {
       current = monday()
@@ -5148,6 +5169,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       window.scrollTo(0, position)
     }
   })
+  alerts = mealAlerts?.bind(key, () =>
+    [monday(), shift(monday(), 7)].flatMap((start) =>
+      sundayEvents(start, weeks[start])
+    )
+  )
   draw()
 }
 function checkCalendar() {

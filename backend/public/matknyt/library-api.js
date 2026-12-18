@@ -7,7 +7,7 @@ async function loadCatalogue() {
   const key = 'matknyt.public.catalog.v1'
   let rows
   try {
-    if (location.protocol === 'file:') throw Error()
+    if (location.protocol === 'file:' || !navigator.onLine) throw Error()
     const path = '/api/catalog'
     const response = catalogHost
       ? await capacitorExports.CapacitorHttp.get({

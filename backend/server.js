@@ -8,6 +8,7 @@ const mealPlanRoutes = require('./routes/mealPlans');
 const recipeRoutes = require('./routes/recipes');
 const authRoutes = require('./routes/auth');
 const catalog = require('./routes/catalog');
+const push = require('./routes/push');
 
 dotenv.config();
 
@@ -23,6 +24,7 @@ app.use(
 );
 app.use('/api/sync', require('./routes/sync'));
 app.use('/api/catalog', catalog.router);
+app.use('/api/push',push.router);
 app.use('/matknyt', express.static(require('node:path').join(__dirname, 'public/matknyt'), {
   setHeaders(res) {
     res.set('Cache-Control', 'no-cache');
@@ -97,6 +99,7 @@ async function connectToDatabase() {
     serverSelectionTimeoutMS: 5000,
   });
   await catalog.initialize();
+  await push.initialize();
   console.log('MongoDB connected successfully.');
 }
 
@@ -111,6 +114,9 @@ async function startServer() {
   try {
     await connectToDatabase();
 
+    const tick=()=>push.dispatch().catch(()=>console.warn('Reminder check deferred'));
+    setInterval(tick,60000).unref();
+    tick();
     server = app.listen(port, () => {
       console.log(`Server listening on http://localhost:${port}`);
     });

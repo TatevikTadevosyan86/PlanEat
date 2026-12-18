@@ -2,7 +2,8 @@ function familyAccess(user, send) {
   const key = 'matknyt.space.' + user.id
   const selected = localStorage.getItem(key)
   const active = /^[a-f0-9]{24}$/.test(selected) ? selected : null
-  const setSpace = (id) => {
+  const setSpace = async (id) => {
+    if (mealAlerts) await mealAlerts.clear()
     if (id) localStorage.setItem(key, id)
     else localStorage.removeItem(key)
     location.reload()

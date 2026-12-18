@@ -1,0 +1,283 @@
+;(() => {
+  if (
+    window.capacitorExports?.Capacitor.isNativePlatform() ||
+    !location.pathname.startsWith('/matknyt/') ||
+    !('serviceWorker' in navigator)
+  )
+    return
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    navigator.standalone === true
+  const ios =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const supported =
+    'PushManager' in window && 'Notification' in window && (!ios || standalone)
+  const setting = 'matknyt.webpush.v1'
+  let registration,
+    publicKey,
+    current,
+    closing = false,
+    queue = Promise.resolve(),
+    offlineReady = false,
+    failed = false
+  const install =
+    'Öppna i Safari, tryck på Dela och välj Lägg till på hemskärmen. Öppna sedan Matknyt från den nya ikonen.'
+  const ready = navigator.serviceWorker
+    .register('./sw.js', { updateViaCache: 'none' })
+    .then(() => navigator.serviceWorker.ready)
+    .then((reg) => {
+      registration = reg
+      offlineReady = true
+      paintStatus()
+      return reg
+    })
+    .catch(() => {
+      failed = true
+      paintStatus()
+    })
+  function paintStatus() {
+    const status = document.querySelector('[data-offline-status]')
+    if (status)
+      status.textContent = failed
+        ? 'Kunde inte spara appen. Kontrollera ledigt utrymme och ladda om.'
+        : offlineReady
+          ? 'Redo för offlineanvändning på den här enheten.'
+          : 'Hämtar appen för offlineanvändning…'
+  }
+  function installInfo() {
+    return (
+      '<div class="batch"><h2>' +
+      (standalone ? 'Matknyt på telefonen' : 'Installera Matknyt') +
+      '</h2>' +
+      (standalone
+        ? ''
+        : '<p>' +
+          (ios
+            ? install
+            : 'Välj Installera app eller Lägg till på hemskärmen i webbläsarens meny.') +
+          '</p>') +
+      '<p class="sub" data-offline-status>' +
+      (failed
+        ? 'Kunde inte spara appen. Ladda om.'
+        : offlineReady
+          ? 'Redo för offlineanvändning på den här enheten.'
+          : 'Hämtar appen för offlineanvändning…') +
+      '</p></div>'
+    )
+  }
+  async function getKey() {
+    if (!publicKey) {
+      const res = await fetch('/api/push/key', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(60000),
+      })
+      if (!res.ok) throw Error()
+      const { publicKey: key } = await res.json()
+      publicKey = Uint8Array.from(
+        atob(key.replaceAll('-', '+').replaceAll('_', '/') + '='),
+        (c) => c.charCodeAt(0)
+      )
+    }
+  }
+  function stored() {
+    try {
+      return JSON.parse(localStorage.getItem(setting))
+    } catch {
+      return null
+    }
+  }
+  async function post(action, sub, secret, events) {
+    const res = await fetch('/api/push/' + action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscription: sub.toJSON(), secret, events }),
+      signal: AbortSignal.timeout(60000),
+    })
+    if (!res.ok) throw Error(String(res.status))
+  }
+  async function remove() {
+    const data = stored()
+    if (!data) return
+    const reg =
+      registration || (await navigator.serviceWorker.getRegistration())
+    const sub = await reg?.pushManager?.getSubscription()
+    if (sub) {
+      const del = post('remove', sub, data.secret).catch(() => {})
+      await sub.unsubscribe()
+      await Promise.race([
+        del,
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ])
+    }
+    localStorage.removeItem(setting)
+  }
+  // Convert Stockholm wall times independently of the phone's travel time zone.
+  function schedule(events) {
+    const zone = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Stockholm',
+      hour: '2-digit',
+      hourCycle: 'h23',
+    })
+    return events
+      .map((e) => {
+        const noon = Date.parse(e.date + 'T12:00:00Z')
+        return (
+          noon +
+          (Number(e.time.slice(0, 2)) - Number(zone.format(noon))) * 3600000
+        )
+      })
+      .filter((t) => t > Date.now())
+  }
+  function bind(key, events) {
+    let message = '',
+      busy = false,
+      signature = '',
+      enabled = stored()?.key === key
+    function panel() {
+      const help =
+        ios && !standalone
+          ? install
+          : 'Webbläsaren saknar stöd för webbnotiser.'
+      return (
+        '<div class="batch" data-web-alerts><h2>Notiser på telefonen</h2>' +
+        (supported
+          ? '<p>Söndag kl. 15 för förberedelser och kl. 18 kvällen före en fryst middag. Svensk tid. Kräver internet.</p><button class="cta" data-action="toggleAlerts" ' +
+            (busy || !registration || (!publicKey && !enabled)
+              ? 'disabled'
+              : '') +
+            '>' +
+            (enabled ? 'Stäng av notiser' : 'Aktivera notiser') +
+            '</button>' +
+            (enabled
+              ? '<button class="link" data-action="testWebPush" ' +
+                (busy ? 'disabled' : '') +
+                '>Skicka testnotis</button>'
+              : '') +
+            '<p class="sub" role="status">' +
+            (message ||
+              (!navigator.onLine
+                ? 'Du är offline.'
+                : !registration || !publicKey
+                  ? 'Ansluter…'
+                  : enabled
+                    ? 'Notiser aktiverade.'
+                    : 'Notiser avstängda.')) +
+            '</p>'
+          : '<p>' + help + '</p>') +
+        '</div>'
+      )
+    }
+    function paint() {
+      if (current !== refresh) return
+      const box = document.querySelector('[data-web-alerts]')
+      if (box) box.outerHTML = panel()
+    }
+    function run(task) {
+      queue = queue.then(async () => {
+        if (current !== refresh || closing) return
+        try {
+          await task()
+        } catch (err) {
+          signature = ''
+          message =
+            err.message === '429'
+              ? 'Vänta en minut och försök igen.'
+              : Notification.permission === 'denied'
+                ? 'Tillåt notiser i Inställningar på telefonen och försök igen.'
+                : 'Kunde inte uppdatera notiserna. Kontrollera anslutningen och försök igen.'
+        } finally {
+          busy = false
+          paint()
+        }
+      })
+      return queue
+    }
+    async function save(sub, data) {
+      const dates = schedule(events()),
+        next = dates.join(',') + ':' + sub.endpoint
+      if (signature === next) return
+      await post('save', sub, data.secret, dates)
+      signature = next
+      enabled = true
+      message = dates.length
+        ? 'Notiser är aktiverade för söndagsplanen.'
+        : 'Notiser aktiverade. Skapa en söndagsplan för att få påminnelser.'
+    }
+    function refresh() {
+      if (!supported || closing || !navigator.onLine || busy) return
+      return run(async () => {
+        await Promise.all([ready, getKey()])
+        if (!registration) throw Error()
+        const data = stored()
+        if (!data) {
+          enabled = false
+          message = ''
+          return
+        }
+        if (data.key !== key) {
+          await remove()
+          enabled = false
+          return
+        }
+        const sub = await registration.pushManager.getSubscription()
+        if (!sub || Notification.permission !== 'granted') {
+          await remove()
+          enabled = false
+          message = 'Aktivera notiser igen på den här enheten.'
+          return
+        }
+        await save(sub, data)
+      })
+    }
+    function toggle() {
+      if (busy || !registration) return
+      busy = true
+      paint()
+      if (enabled)
+        return run(async () => {
+          await remove()
+          enabled = false
+          signature = ''
+          message = 'Notiser avstängda.'
+        })
+      // Safari requires subscribe directly inside the tap, before any asynchronous work.
+      const request = registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: publicKey,
+      })
+      request.catch(() => {})
+      return run(async () => {
+        const sub = await request
+        const data = { key, secret: stored()?.secret || crypto.randomUUID() }
+        localStorage.setItem(setting, JSON.stringify(data))
+        await save(sub, data)
+      })
+    }
+    function test() {
+      if (!enabled || busy) return
+      busy = true
+      paint()
+      return run(async () => {
+        const sub = await registration.pushManager.getSubscription()
+        await post('test', sub, stored().secret)
+        message = 'Testnotisen har skickats. Kontrollera notiscentret.'
+      })
+    }
+    current = refresh
+    refresh()
+    return { panel, refresh, toggle, test }
+  }
+  async function clear() {
+    closing = true
+    await queue
+    try {
+      await remove()
+    } catch {}
+  }
+  window.addEventListener('online', () => current?.())
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) current?.()
+  })
+  window.matknytWeb = { alerts: { bind, clear }, installInfo, standalone }
+})()
