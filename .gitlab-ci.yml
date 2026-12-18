@@ -2,9 +2,7 @@ image: node:24
 
 
 variables:
-  DB_CONNECTION_STRING: "mongodb+srv://tatevik_db_user:uT3CPlYXePBhPQ2z@assignments-cluster.iejrpnw.mongodb.net/?appName=planeat"
   NODE_ENV: "test"
-  JWT_SECRET: "ThisIsASecretKeyForJWT"
   CLIENT_URL: "http://localhost:5173,http://cu2110.camp.lnu.se"
   PORT: "5000"
 
@@ -34,7 +32,13 @@ default:
 # Backend testing job.
 backend_test:
   stage: test
+  services:
+    - name: mongo:7
+      alias: mongo
+  variables:
+    DB_CONNECTION_STRING: "mongodb://mongo:27017/planeat_test"
   script:
+    - export JWT_SECRET="$(node -p 'require("node:crypto").randomBytes(32).toString("hex")')"
     - cd backend
     - npm ci
     - node --check server.js
