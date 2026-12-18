@@ -26,4 +26,7 @@ async function reserveLogin(email, res) {
   return () => Attempt.deleteOne({ _id, expiresAt: attempt.expiresAt });
 }
 
+reserveLogin.clear = email => Attempt.deleteOne({
+  _id: createHash('sha256').update(email).digest('hex'),
+});
 module.exports = reserveLogin;

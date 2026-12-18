@@ -36,8 +36,7 @@ function Login({ setUser, setToken }) {
       navigate('/')
     } catch (error) {
       setError(
-        error.response?.data?.message ||
-          'Could not log in. Please try again.'
+        error.response?.data?.message || 'Could not log in. Please try again.'
       )
     }
   }
@@ -79,6 +78,16 @@ function Login({ setUser, setToken }) {
           Login
         </button>
       </form>
+      <a
+        className="block mt-4 text-[#1f5c4d]"
+        href={
+          (
+            import.meta.env.VITE_API_URL || 'https://planeat-1.onrender.com/api'
+          ).replace(/\/api\/?$/, '') + '/matknyt/#forgot'
+        }
+      >
+        Forgot password?
+      </a>
 
       <p className="mt-6 text-lg text-[#7f958a]">
         Don&apos;t have an account?{' '}

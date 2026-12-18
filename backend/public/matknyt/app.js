@@ -3163,7 +3163,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       (user
         ? '<h2>Konto</h2><p dir="auto">' +
           escapeText(user.email) +
-          '</p><h2>Molnsynkning</h2><p class="sub" data-sync-status role="status"></p>' +
+          '</p>' +
+          (user.emailVerified
+            ? '<p class="sub">✓ Bekräftad e-postadress</p>'
+            : user.emailEnabled
+              ? '<p class="sub">E-postadressen är inte bekräftad. Kontrollera din inkorg.</p>' +
+                btn('resendVerification', 'Skicka ny bekräftelselänk')
+              : '') +
+          '<h2>Molnsynkning</h2><p class="sub" data-sync-status role="status"></p>' +
           btn('syncNow', 'Synka nu') +
           btn('logout', 'Logga ut')
         : '') +
@@ -4320,6 +4327,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       }))
     if (a === 'syncNow') return sync.refresh()
     if (a === 'account') return accounts.open()
+    if (a === 'resendVerification' && user) return accounts.resend()
     if (a === 'logout') return accounts.logout()
     if (page === 'welcome') {
       if (a === 'endIntro') page = 'prefs'

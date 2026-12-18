@@ -39,6 +39,12 @@ const accounts = (() => {
     }
     if (status < 200 || status >= 300)
       throw Object.assign(new Error(), { status })
+    if (
+      /^\/api\/auth\/(reset-password|forgot-password|resend-verification|verify-email)$/.test(
+        path
+      )
+    )
+      return result
     if (path.startsWith('/api/sync')) return status === 204 ? null : result
     if (
       !result?.user?.id ||
@@ -61,6 +67,10 @@ const accounts = (() => {
     location.reload()
   }
   async function start(mount) {
+    if (accountLink()) {
+      dialog.addEventListener('close', () => start(mount), { once: true })
+      return
+    }
     let token, cached
     try {
       token = sessionStorage.getItem(key)
@@ -117,6 +127,130 @@ const accounts = (() => {
     )
     if (sync) mount(user, sync)
   }
+  function accountLink() {
+    const match = /^#(reset|verify)=([a-f0-9]{64})$/.exec(location.hash)
+    if (!match && location.hash !== '#forgot') return false
+    history.replaceState(null, '', location.pathname + location.search)
+    emailForm(match?.[1] || 'forgot', match?.[2])
+    return true
+  }
+  window.addEventListener('hashchange', accountLink)
+  function emailForm(kind, token, email = '') {
+    const forgot = kind === 'forgot',
+      reset = kind === 'reset'
+    const title = {
+      forgot: 'Glömt lösenordet?',
+      reset: 'Välj nytt lösenord',
+      verify: 'Bekräfta din e-postadress',
+      resend: 'Bekräfta din e-postadress',
+    }[kind]
+    const submit = {
+      forgot: 'Skicka återställningslänk',
+      reset: 'Spara nytt lösenord',
+      verify: 'Bekräfta e-postadress',
+      resend: 'Skicka ny länk',
+    }[kind]
+    const endpoint = {
+      forgot: 'forgot-password',
+      reset: 'reset-password',
+      verify: 'verify-email',
+      resend: 'resend-verification',
+    }[kind]
+    dialog.innerHTML =
+      '<div class="row"><h1 id="accountTitle">' +
+      title +
+      '</h1><button data-close>Stäng</button></div><form class="stockform">' +
+      (forgot
+        ? '<p>Ange din e-postadress. Länken gäller i 30 minuter.</p><label>E-post<input required type="email" name="email" autocomplete="email" maxlength="254"></label>'
+        : reset
+          ? '<label>Nytt lösenord<input type="password" name="password" autocomplete="new-password" minlength="15" placeholder="Minst 15 tecken" required></label><label>Upprepa lösenordet<input type="password" name="repeat" autocomplete="new-password" required></label>'
+          : kind === 'verify'
+            ? '<p>Bekräfta att det är du som skapade kontot hos Matknyt.</p>'
+            : '<p>Vi skickar en ny länk till din kontoadress. Länken gäller i 24 timmar.</p>') +
+      '<p role="alert"></p><button class="cta" type="submit">' +
+      submit +
+      '</button></form>'
+    const form = dialog.querySelector('form'),
+      status = form.querySelector('[role=alert]'),
+      button = form.querySelector('button')
+    if (forgot) form.elements.email.value = email
+    dialog.querySelector('[data-close]').onclick = () => dialog.close()
+    if (!dialog.open) dialog.showModal()
+    ;(form.querySelector('input') || button).focus()
+    form.onsubmit = async (e) => {
+      e.preventDefault()
+      if (button.disabled) return
+      const data = Object.fromEntries(new FormData(form))
+      if (reset && data.password !== data.repeat) {
+        status.textContent = 'Lösenorden stämmer inte överens.'
+        return
+      }
+      if (reset && invalidPassword(data.password)) {
+        status.textContent = passwordHelp
+        return
+      }
+      button.disabled = true
+      status.textContent = 'Ett ögonblick…'
+      try {
+        await api(
+          endpoint,
+          forgot
+            ? { email: data.email }
+            : reset
+              ? { token, password: data.password }
+              : kind === 'verify'
+                ? { token }
+                : {},
+          kind === 'resend' ? sessionStorage.getItem(key) : undefined
+        )
+        if (reset) forgetSession()
+        if (!form.isConnected || !dialog.open) return
+        if (reset)
+          return open(
+            false,
+            'Lösenordet är ändrat. Logga in med ditt nya lösenord.'
+          )
+        status.textContent = forgot
+          ? 'Om det finns ett konto får du ett mejl. Kontrollera även skräpposten.'
+          : kind === 'verify'
+            ? 'Din e-postadress är bekräftad.'
+            : 'Kontrollera din inkorg och skräppost.'
+        button.type = 'button'
+        button.textContent = forgot ? 'Till inloggning' : 'Klar'
+        button.onclick = () => (forgot ? open() : dialog.close())
+        if (kind === 'verify')
+          dialog.addEventListener('close', () => location.reload(), {
+            once: true,
+          })
+        form.querySelector('label')?.remove()
+        form.querySelector('p:not([role])')?.remove()
+      } catch (err) {
+        status.textContent =
+          err.status === 503
+            ? 'E-posttjänsten är inte tillgänglig just nu. Försök igen senare.'
+            : err.status === 429
+              ? 'Vänta en stund innan du begär en ny länk.'
+              : err.status === 400 && !forgot
+                ? 'Länken är ogiltig eller har gått ut. Begär en ny länk.'
+                : err.status === 400
+                  ? 'Kontrollera din e-postadress.'
+                  : 'Det gick inte att slutföra. Försök igen.'
+        if (reset && err.status === 400) {
+          button.type = 'button'
+          button.textContent = 'Begär ny länk'
+          button.onclick = () => emailForm('forgot')
+        }
+      } finally {
+        button.disabled = false
+      }
+    }
+  }
+  const passwordHelp =
+    'Välj minst 15 tecken och högst 72 byte. Å, ä, ö och emoji tar mer plats.'
+  const invalidPassword = (value) =>
+    [...value].length < 15 ||
+    !value.trim() ||
+    new TextEncoder().encode(value).length > 72
   function open(register = false, message = '') {
     const guestKey = 'matknyt.local.v1',
       pending = 'matknyt.pendingSignup'
@@ -142,6 +276,9 @@ const accounts = (() => {
           ? '<label>Namn<input name="name" autocomplete="name" required maxlength="80" /></label>'
           : '') +
         '<label>E-post<input type="email" name="email" maxlength="254" autocomplete="username" autocapitalize="none" required /></label>' +
+        (register
+          ? ''
+          : '<button type="button" class="link" data-forgot>Glömt lösenordet?</button>') +
         '<label>Lösenord<input type="password" name="password" autocomplete="' +
         (register ? 'new-password' : 'current-password') +
         '" required ' +
@@ -165,6 +302,9 @@ const accounts = (() => {
     const form = dialog.querySelector('form'),
       alert = form.querySelector('[role=alert]')
     alert.textContent = message
+    if (!register)
+      form.querySelector('[data-forgot]').onclick = () =>
+        emailForm('forgot', null, form.elements.email.value)
     form.querySelector('[data-switch]').onclick = () => {
       const email = form.elements.email.value
       open(!register)
@@ -173,8 +313,8 @@ const accounts = (() => {
     form.onsubmit = async (e) => {
       e.preventDefault()
       const { name, email, password } = Object.fromEntries(new FormData(form))
-      if (register && ([...password].length < 15 || !password.trim() || new TextEncoder().encode(password).length > 72)) {
-        alert.textContent = 'Välj minst 15 tecken och högst 72 byte. Å, ä, ö och emoji tar mer plats.'
+      if (register && invalidPassword(password)) {
+        alert.textContent = passwordHelp
         return
       }
       if (register && !name.trim()) {
@@ -254,5 +394,5 @@ const accounts = (() => {
     if (!dialog.open) dialog.showModal()
     form.querySelector('input').focus()
   }
-  return { start, open, logout }
+  return { start, open, logout, resend: () => emailForm('resend') }
 })()

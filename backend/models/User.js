@@ -3,6 +3,14 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
   {
+    sessionVersion: { type: Number, default: 0 },
+    emailVerified: { type: Boolean, default: false },
+    resetHash: { type: String, select: false, index: true, sparse: true },
+    resetExpires: { type: Date, select: false },
+    verifyHash: { type: String, select: false, index: true, sparse: true },
+    verifyExpires: { type: Date, select: false },
+    mailWindow: { type: Date, select: false },
+    mailCount: { type: Number, select: false },
     email: {
       type: String,
       required: true,

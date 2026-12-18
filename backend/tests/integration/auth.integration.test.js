@@ -23,6 +23,40 @@ describe('Integration: Authentication API', () => {
   const credentials = { email: 'security@example.test', password: 'a long test phrase', name: 'Test' }
   const post = (path, body) => request(app).post('/api/auth/' + path).send(body)
 
+  it('uses single-use email links and revokes sessions after reset', async () => {
+    const inbox = []
+    vi.stubEnv('RESEND_API_KEY', 'mock-only')
+    vi.stubEnv('MATKNYT_EMAIL_FROM', 'test@example.test')
+    vi.stubGlobal('fetch', async (_url, options) => {
+      const mail = JSON.parse(options.body)
+      inbox.push(new URL(mail.text.split('\n')[2]).hash.split('=')[1])
+      return {ok:true}
+    })
+    try {
+      await post('register', credentials).expect(201)
+      await vi.waitFor(() => expect(inbox.length).toBe(1))
+      const session = (await post('login', credentials)).body.token
+      const me = () => request(app).get('/api/auth/me').set('Authorization','Bearer ' + session)
+      expect((await me()).body.user.emailVerified).toBe(false)
+      await post('verify-email', {token:inbox[0]}).expect(200)
+      await post('verify-email', {token:inbox[0]}).expect(400)
+      expect((await me()).body.user.emailVerified).toBe(true)
+      await post('forgot-password', {email:credentials.email}).expect(202)
+      await vi.waitFor(() => expect(inbox.length).toBe(2))
+      const reset = {token:inbox[1], password:'A new example password'}
+      await post('verify-email', reset).expect(400)
+      await post('reset-password', {...reset,password:'short'}).expect(422)
+      const results = await Promise.all([post('reset-password', reset),post('reset-password', reset)])
+      expect(results.map(r=>r.status).sort()).toEqual([200,400])
+      await me().expect(401)
+      await post('login', credentials).expect(401)
+      await post('login', {...credentials,password:reset.password}).expect(200)
+    } finally {
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
+  },15000)
+
   it('rejects invalid signup fields and passwords beyond bcrypt capacity', async () => {
     for (const fields of [
       {email: 'bad@host'}, {email: {value:'test'}}, {password: []}, {name: 42},

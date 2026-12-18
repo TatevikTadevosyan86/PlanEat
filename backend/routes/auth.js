@@ -15,6 +15,9 @@ function validEmail(email) {
     /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
 }
 
+const mail = require('./accountMail');
+mail.install(router,auth,validEmail);
+
 // Creates a new user account after validating basic registration input.
 router.post('/register', async (req, res, next) => {
   try {
@@ -34,7 +37,7 @@ router.post('/register', async (req, res, next) => {
     }
 
     // bcrypt silently truncates after 72 UTF-8 bytes.
-    if ([...password].length < 15 || !password.trim() || bcrypt.truncates(password)) {
+    if (!mail.validPassword(password)) {
       return res.status(400).json({
         message: 'Use at least 15 characters and at most 72 UTF-8 bytes.',
       });
@@ -54,12 +57,15 @@ router.post('/register', async (req, res, next) => {
       name: trimmedName,
     });
 
+    mail.queue(user.email,'verify');
     res.status(201).json({
       message: 'User created successfully.',
       user: {
         id: user._id,
         email: user.email,
         name: user.name,
+        emailVerified: user.emailVerified,
+        emailEnabled: mail.configured(),
       },
     });
   } catch (error) {
@@ -105,6 +111,7 @@ router.post('/login', async (req, res, next) => {
     const token = jwt.sign(
       {
         userId: user._id,
+        sessionVersion: user.sessionVersion,
         email: user.email,
       },
       process.env.JWT_SECRET,
@@ -120,6 +127,8 @@ router.post('/login', async (req, res, next) => {
         id: user._id,
         email: user.email,
         name: user.name,
+        emailVerified: user.emailVerified,
+        emailEnabled: mail.configured(),
       },
     });
   } catch (error) {
@@ -143,6 +152,8 @@ router.get('/me', auth, async (req, res, next) => {
         id: user._id,
         email: user.email,
         name: user.name,
+        emailVerified: user.emailVerified,
+        emailEnabled: mail.configured(),
       },
     });
   } catch (error) {

@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 
 /**
  * Verifies JWT access tokens and attaches the authenticated user payload to the request.
@@ -8,7 +9,7 @@ const jwt = require('jsonwebtoken');
  * @param {import('express').NextFunction} next
  * @returns {void}
  */
-function auth(req, res, next) {
+async function auth(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -19,20 +20,21 @@ function auth(req, res, next) {
 
   const token = authHeader.split(' ')[1];
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    req.user = {
-      userId: decoded.userId,
-      email: decoded.email,
-    };
-
-    next();
+    decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
   } catch (error) {
     return res.status(401).json({
       message: 'Invalid or expired token.',
     });
   }
+  if (typeof decoded.userId !== 'string' || !/^[a-f0-9]{24}$/i.test(decoded.userId))
+    return res.sendStatus(401);
+  const account = await User.findById(decoded.userId).select('email sessionVersion');
+  if (!account || account.sessionVersion !== (decoded.sessionVersion ?? 0))
+    return res.status(401).json({ message: 'Invalid or expired token.' });
+  req.user = { userId: decoded.userId, email: account.email };
+  next();
 }
 
 module.exports = auth;
