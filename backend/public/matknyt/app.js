@@ -1,5 +1,5 @@
-const appBuild = 'df6c26d9d2c24d4f'
-const appVersion = '1.6.0'
+const appBuild = '12435d24cb417a60'
+const appVersion = '1.6.1'
 const base = [
   [
     'Kycklingtacos',
@@ -3521,7 +3521,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     )
   }
   function recipeCredit(d) {
-    if (!d?.meatballs || !d.photo) return ''
+    if (
+      !d?.photo ||
+      d.photo !== 'recipes/dinner-' + d.id + '.webp' ||
+      d.id < 100027 ||
+      d.id > 100055
+    )
+      return ''
     const label = d.source?.startsWith('https://www.ica.se/recept/')
       ? 'ICA'
       : d.source?.startsWith('https://www.arla.se/recept/')

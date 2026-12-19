@@ -218,6 +218,31 @@ async function initialize() {
       },
     }))
   )
+  // Backfill only missing illustrations for the original dishes, preserving uploaded photos.
+  const illustrated = seed.filter(
+    (d) => d.id >= 100032 && d.id <= 100055 && d.photo
+  )
+  if (illustrated.length)
+    await Catalog.bulkWrite(
+      illustrated.map((d) => ({
+        updateOne: {
+          filter: {
+            _id: scope,
+            recipes: {
+              $elemMatch: {
+                id: d.id,
+                title: d.title,
+                photo: { $in: ['', null] },
+              },
+            },
+          },
+          update: {
+            $set: { 'recipes.$.photo': d.photo },
+            $inc: { revision: 1 },
+          },
+        },
+      }))
+    )
   // Add this release once to existing catalogs. Preserve admin edits and stable IDs.
   const additions = seed.filter((d) => d.meatballs)
   await Catalog.updateOne(
