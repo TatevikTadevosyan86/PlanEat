@@ -4532,6 +4532,479 @@ const offlineRecipes = [
         "Tillsätt de färdigkokta grytbitarna med lite av skyn. Låt sjuda tills köttet är genomvarmt. Servera med ris."
       ]
     }
+  },
+  {
+    "id": 100051,
+    "title": "Kikärtssoppa med långkokt nöt",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 135,
+    "items": [
+      {
+        "name": "Grytbitar av nöt",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Kokta kikärtor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Potatis",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 800,
+        "unit": "ml"
+      },
+      {
+        "name": "Persilja",
+        "q": 15,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "Tärna potatis och morötter. Fräs morötter och hackad vitlök i oljan och rör ner tomatpuré.",
+      "Tillsätt potatis och vatten. Ersätt gärna en del av vattnet med sparad sky. Sjud tills potatisen är mjuk.",
+      "Skölj kikärtorna och lägg dem i soppan med de kokta grytbitarna. Värm tills köttet är genomvarmt och toppa med persilja."
+    ],
+    "allergens": [],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 18,
+      "label": "Långkokta grytbitar av nöt",
+      "count": 5,
+      "minutes": 25,
+      "how": "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "steps": [
+        "Tärna potatis och morötter. Fräs morötter och hackad vitlök i oljan och rör ner tomatpuré.",
+        "Tillsätt potatis och vatten. Ersätt gärna en del av vattnet med sparad sky. Sjud tills potatisen är mjuk.",
+        "Skölj kikärtorna och lägg dem i soppan med de kokta grytbitarna. Värm tills köttet är genomvarmt och toppa med persilja."
+      ]
+    }
+  },
+  {
+    "id": 100052,
+    "title": "Gulasch med grytbitar och paprika",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 140,
+    "items": [
+      {
+        "name": "Grytbitar av nöt",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Kummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 400,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "Tärna potatis och paprika. Fräs paprika, vitlök och lätt krossad kummin i oljan.",
+      "Rör ner paprikapulver, krossade tomater, potatis och vatten. Sjud under lock tills potatisen är mjuk.",
+      "Lägg i de kokta grytbitarna med lite sky och låt sjuda tills köttet är genomvarmt."
+    ],
+    "allergens": [],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 18,
+      "label": "Långkokta grytbitar av nöt",
+      "count": 5,
+      "minutes": 30,
+      "how": "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "steps": [
+        "Tärna potatis och paprika. Fräs paprika, vitlök och lätt krossad kummin i oljan.",
+        "Rör ner paprikapulver, krossade tomater, potatis och vatten. Sjud under lock tills potatisen är mjuk.",
+        "Lägg i de kokta grytbitarna med lite sky och låt sjuda tills köttet är genomvarmt."
+      ]
+    }
+  },
+  {
+    "id": 100053,
+    "title": "Borsjtj med rödbetor och långkokt nöt",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 145,
+    "items": [
+      {
+        "name": "Grytbitar av nöt",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Rödbetor",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Vitkål",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Potatis",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 1000,
+        "unit": "ml"
+      },
+      {
+        "name": "Äppelcidervinäger",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Dill",
+        "q": 15,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "Skala och grovriv rödbetor och morötter. Strimla kålen och tärna potatisen.",
+      "Fräs rotfruktsrivet i oljan med tomatpuré. Lägg i kål, potatis och vatten. Sjud tills grönsakerna är mjuka.",
+      "Tillsätt de kokta grytbitarna och lite sky. Värm tills köttet är genomvarmt. Smaka av med vinäger och strö över dill."
+    ],
+    "allergens": [],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 18,
+      "label": "Långkokta grytbitar av nöt",
+      "count": 5,
+      "minutes": 35,
+      "how": "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "steps": [
+        "Skala och grovriv rödbetor och morötter. Strimla kålen och tärna potatisen.",
+        "Fräs rotfruktsrivet i oljan med tomatpuré. Lägg i kål, potatis och vatten. Sjud tills grönsakerna är mjuka.",
+        "Tillsätt de kokta grytbitarna och lite sky. Värm tills köttet är genomvarmt. Smaka av med vinäger och strö över dill."
+      ]
+    }
+  },
+  {
+    "id": 100054,
+    "title": "Biff Stroganoff på långkokta grytbitar",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 130,
+    "items": [
+      {
+        "name": "Grytbitar av nöt",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Champinjoner",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Dijonsenap",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Crème fraîche",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 100,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "Koka riset enligt anvisningen på förpackningen. Skiva och stek champinjonerna i oljan.",
+      "Rör ner tomatpuré, senap, crème fraîche och vatten. Sjud i några minuter.",
+      "Vänd ner de kokta grytbitarna och värm försiktigt tills köttet är genomvarmt. Servera med riset."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Senap"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 18,
+      "label": "Långkokta grytbitar av nöt",
+      "count": 5,
+      "minutes": 20,
+      "how": "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "steps": [
+        "Koka riset enligt anvisningen på förpackningen. Skiva och stek champinjonerna i oljan.",
+        "Rör ner tomatpuré, senap, crème fraîche och vatten. Sjud i några minuter.",
+        "Vänd ner de kokta grytbitarna och värm försiktigt tills köttet är genomvarmt. Servera med riset."
+      ]
+    }
+  },
+  {
+    "id": 100055,
+    "title": "Khashlama med nöt, tomat och örter",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 145,
+    "items": [
+      {
+        "name": "Grytbitar av nöt",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vatten",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Koriander",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Persilja",
+        "q": 15,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "Skär potatis, tomater och paprika i grova bitar. Skiva vitlöken.",
+      "Varva tomater, potatis, paprika och vitlök i en gryta. Häll i vatten och lite sparad sky. Sjud under lock tills potatisen är mjuk.",
+      "Lägg de kokta grytbitarna ovanpå grönsakerna. Sjud under lock tills köttet är genomvarmt. Strö över hackad koriander och persilja."
+    ],
+    "allergens": [],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 18,
+      "label": "Långkokta grytbitar av nöt",
+      "count": 5,
+      "minutes": 35,
+      "how": "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "steps": [
+        "Skär potatis, tomater och paprika i grova bitar. Skiva vitlöken.",
+        "Varva tomater, potatis, paprika och vitlök i en gryta. Häll i vatten och lite sparad sky. Sjud under lock tills potatisen är mjuk.",
+        "Lägg de kokta grytbitarna ovanpå grönsakerna. Sjud under lock tills köttet är genomvarmt. Strö över hackad koriander och persilja."
+      ]
+    }
   }
 ]
 const sideDB = {

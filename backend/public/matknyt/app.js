@@ -1,5 +1,5 @@
-const appBuild = '66f9a9fa262ab96b'
-const appVersion = '1.5.0'
+const appBuild = 'df6c26d9d2c24d4f'
+const appVersion = '1.6.0'
 const base = [
   [
     'Kycklingtacos',
@@ -744,10 +744,18 @@ function mountApp(user, sync, resume) {
             : i === 6
               ? '<img alt="Hamburgare" src="images/ingredients/burger.svg" class="burgerImage">'
               : `<img src="images/recipes/${recipes[i][1]}.png" alt="${recipes[i][0]}">`
+  function plannedMinutes(i, action) {
+    const day = /^dinnerDay([0-6])$/.exec(action)
+    if (day && sundayFor(i, dateAt(+day[1]))) {
+      const dish = publishedDishes[i]
+      return dish?.prep?.minutes || dish?.meatballs?.minutes || recipes[i][2]
+    }
+    return recipes[i][2]
+  }
   const line = (i, d, action = 'recipe' + i, side = null) =>
     btn(
       action,
-      `${img(i)}<div><small>${d}${side ? ' · Anpassat' : ''}</small><br><b>${side?.title || recipes[i][0]}</b></div>${side?.minutes || recipes[i][2]} min <strong>›</strong>`,
+      `${img(i)}<div><small>${d}${side ? ' · Anpassat' : ''}</small><br><b>${side?.title || recipes[i][0]}</b></div>${side?.minutes || plannedMinutes(i, action)} min <strong>›</strong>`,
       'line'
     )
 
@@ -1437,17 +1445,33 @@ function mountApp(user, sync, resume) {
   const ballSafe = () =>
     !ballBase.some((x) => prefs?.avoid.includes(x.name)) &&
     !['Vete', 'Mjölk', 'Ägg'].some((a) => prefs?.allergy.includes(a))
-  function chickenOptions() {
-    const ids = pickedRecipes().filter((k) => meatIndex(k) === 1)
+  const batchOrder = {
+    1: [100024, 100022, 100048, 100049, 100023],
+    18: [100051, 100052, 100053, 100054, 100055, 100050],
+  }
+  function batchOptions(i) {
+    const beef = i === 18
+    const skip = beef ? mince.skipBeef : mince.skipChicken
+    const ids = pickedRecipes()
+      .filter((k) => meatIndex(k) === i)
+      .sort((a, b) => batchOrder[i].indexOf(a) - batchOrder[i].indexOf(b))
     return (
-      '<details class="ballOptions" open><summary>En plåt, flera middagar</summary><p class="sub">Välj rätter till samma ugnsstekta kyckling. Vi använder varje rätt högst en gång.</p>' +
+      '<details class="ballOptions" open><summary>' +
+      (beef ? 'Ett långkok, flera middagar' : 'En plåt, flera middagar') +
+      '</summary><p class="sub">' +
+      (beef
+        ? 'Koka grytbitarna en gång och spara skyn. Välj vilka rätter du vill ha under veckan.'
+        : 'Välj rätter till samma ugnsstekta kyckling.') +
+      ' Vi använder varje rätt högst en gång.</p>' +
       ids
         .map(
           (k) =>
-            '<label><input type="checkbox" data-chicken="' +
+            '<label><input type="checkbox" data-' +
+            (beef ? 'beef' : 'chicken') +
+            '="' +
             k +
             '" ' +
-            ((mince.skipChicken || []).includes(k) ? '' : 'checked') +
+            ((skip || []).includes(k) ? '' : 'checked') +
             '>' +
             escapeText(recipes[k][0]) +
             '</label>'
@@ -1486,7 +1510,7 @@ function mountApp(user, sync, resume) {
   // Keep the four existing slot numbers stable for previously synced weeks.
   const prepDishes = []
   for (const d of Object.values(publishedDishes))
-    if (d.prep) prepDishes[d.prep.index] = d
+    if (d.prep) prepDishes[d.prep.index] ??= d
   const byPortion = (i) => !!prepDishes[i]?.prep.portion
   const prepGroup = (i) =>
     prepDishes[i]?.group || (i === 1 ? 'Kyckling' : 'Nötkött')
@@ -1976,7 +2000,7 @@ function mountApp(user, sync, resume) {
                 '</p><p>' +
                 escapeText(prepPreview(i)) +
                 '</p></details>' +
-                (i === 1 ? chickenOptions() : '') +
+                (batchOrder[i] ? batchOptions(i) : '') +
                 (i === 3
                   ? '<label class="everyBall"><input type="checkbox" data-allballs ' +
                     (mince.all ? 'checked' : '') +
@@ -2054,6 +2078,7 @@ function mountApp(user, sync, resume) {
         meatIndex(k) === i &&
         !prefs.avoid.includes(roastNames[i]) &&
         (i !== 1 || !(mince.skipChicken || []).includes(k)) &&
+        (i !== 18 || !(mince.skipBeef || []).includes(k)) &&
         (i !== 3 || (ballSafe() && !ballExcluded.has(k)))
     )
   }
@@ -2094,9 +2119,9 @@ function mountApp(user, sync, resume) {
           Number(recent.includes(a)) - Number(recent.includes(b))
       )
     }
-    if (types.includes(1)) {
-      const preferred = [100024, 100022, 100048, 100049, 100023]
-      choices[1].sort(
+    for (const i of types.filter((i) => batchOrder[i])) {
+      const preferred = batchOrder[i]
+      choices[i].sort(
         (a, b) =>
           (ratings[b] || 0) - (ratings[a] || 0) ||
           Number((weeks[shift(week, -7)]?.plan || []).includes(a)) -
@@ -2586,7 +2611,12 @@ function mountApp(user, sync, resume) {
                 '</p>'
               : '') +
             (amount && !looseMince.includes(i)
-              ? '<p>' + escapeText(prepHow(i, sunday.shared)) + '</p>'
+              ? '<p>' +
+                escapeText(prepHow(i, sunday.shared)) +
+                (i === 18
+                  ? ' Fördela kött och sky i en förpackning per middag. Följ råvikterna nedan för proportionerna och märk varje förpackning med rätt och datum.'
+                  : '') +
+                '</p>'
               : '') +
             (sunday.done?.[i]
               ? '<b>✓ Förberett</b>'
@@ -2605,7 +2635,7 @@ function mountApp(user, sync, resume) {
                   prettyDate(r.date) +
                   ' · ' +
                   fmt(r.n, 'portion') +
-                  (minceType(i) || i === 1 || r.pooled
+                  (minceType(i) || batchOrder[i] || r.pooled
                     ? ' · ' + fmt(r.raw, 'g') + ' råvikt'
                     : '') +
                   '</b><br>' +
@@ -5365,11 +5395,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       draw()
       return
     }
-    if (a.dataset.chicken !== undefined) {
-      const exclude = new Set(mince.skipChicken || [])
-      if (a.checked) exclude.delete(+a.dataset.chicken)
-      else exclude.add(+a.dataset.chicken)
-      mince.skipChicken = [...exclude]
+    if (a.dataset.chicken !== undefined || a.dataset.beef !== undefined) {
+      const key = a.dataset.beef !== undefined ? 'skipBeef' : 'skipChicken'
+      const id = Number(a.dataset.beef ?? a.dataset.chicken)
+      const exclude = new Set(mince[key] || [])
+      if (a.checked) exclude.delete(id)
+      else exclude.add(id)
+      mince[key] = [...exclude]
       showAllocation()
       return
     }
@@ -5421,7 +5453,22 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       if (i !== 3 || !a.checked) mince.all = false
       draftWeights ??= roastNames.map(() => null)
       draftWeights[i] = a.checked
-        ? people * (i === 3 ? 375 : i >= 4 ? 125 : 300)
+        ? people *
+          (i === 3
+            ? 375
+            : i === 18 && requested().length === 1
+              ? 125 *
+                Math.max(
+                  1,
+                  Math.min(
+                    5,
+                    pickedDays.filter(Boolean).length,
+                    prepChoices(i, pickedRecipes()).length
+                  )
+                )
+              : i >= 4
+                ? 125
+                : 300)
         : null
       reconcileChoices()
       prepDay = 'Söndag'
@@ -6425,11 +6472,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         .filter((k) => k != null)
       const usedMeals = [...fixed, ...reserved]
       // Do not turn a prepared meatball selection into extra raw meatball dinners.
-      if (nextSunday?.weights[1]) {
-        ids = ids.filter((k) => meatIndex(k) !== 1)
+      if (nextSunday?.weights[1] || nextSunday?.weights[18]) {
+        if (nextSunday.weights[1]) ids = ids.filter((k) => meatIndex(k) !== 1)
+        if (nextSunday.weights[18])
+          ids = ids.filter(
+            (k) =>
+              meatIndex(k) !== 18 && ingredientOf(k)?.cut !== 'Grytbitar av nöt'
+          )
         if (count > reserved.length && !ids.length) {
           el.querySelector('[role=alert]').textContent =
-            'Kycklingen och övriga förberedelser räcker till ' +
+            'Förberedelserna räcker till ' +
             reserved.length +
             ' middagar. Välj fler rätter, öka mängden eller välj färre dagar.'
           return
