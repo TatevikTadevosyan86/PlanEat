@@ -561,7 +561,18 @@
     ],
     "servings": 4,
     "id": 100003,
-    "photo": "recipes/dinner-100003.webp"
+    "photo": "recipes/dinner-100003.webp",
+    "prep": {
+      "index": 16,
+      "label": "Degrosor",
+      "count": 5,
+      "how": "Knåda mjöl, ägg och lite vatten till en smidig deg. Låt vila 20 minuter. Blanda färsen med riven lök och salt. Kavla ut degen, skär remsor och fördela fyllningen tunt. Vik och rulla till rosor. Ställ i en form med lite vatten i botten och täck. Grädda i 190 °C tills färsen är helt genomstekt, cirka 40 minuter.",
+      "steps": [
+        "Lägg de tillagade degrosorna i en vid kastrull och häll i buljongen.",
+        "Sjud under lock tills fyllningen är genomvarm. Servera med den varma buljongen."
+      ],
+      "minutes": 15
+    }
   },
   {
     "title": "Armenisk ugnsbakad manti",
@@ -2905,5 +2916,1430 @@
       "minutes": 15
     },
     "source": "https://www.arla.se/recept/frikadeller/"
+  },
+  {
+    "id": 100032,
+    "title": "Pannbiff med löksås och potatis",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 45,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Mjölk",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Smör",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Grädde",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Soja",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 100,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Låt ströbrödet svälla i mjölken i fem minuter. Riv löken och blanda med färs, salt, peppar och ströbrödsblandningen. Forma två platta biffar per person och stek i smör tills de är helt genomstekta.",
+      "Koka potatisen mjuk i lättsaltat vatten.",
+      "Skiva löken tunt och stek mjuk i smör. Tillsätt grädde, vatten och soja och låt såsen sjuda tills den tjocknar.",
+      "Lägg pannbiffarna i såsen och värm tills de är genomvarma. Servera med potatisen."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk",
+      "Soja"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 4,
+      "label": "Pannbiff",
+      "portion": false,
+      "how": "Låt ströbrödet svälla i mjölken i fem minuter. Riv löken och blanda med färs, salt, peppar och ströbrödsblandningen. Forma två platta biffar per person och stek i smör tills de är helt genomstekta.",
+      "minutes": 25,
+      "steps": [
+        "Koka potatisen mjuk i lättsaltat vatten.",
+        "Skiva löken tunt och stek mjuk i smör. Tillsätt grädde, vatten och soja och låt såsen sjuda tills den tjocknar.",
+        "Lägg pannbiffarna i såsen och värm tills de är genomvarma. Servera med potatisen."
+      ],
+      "count": 7,
+      "tail": false
+    }
+  },
+  {
+    "id": 100033,
+    "title": "Hamburgare med gurka och senapskräm",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 25,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Hamburgerbröd",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Gurka",
+        "q": 0.5,
+        "unit": "st"
+      },
+      {
+        "name": "Sallad",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Crème fraîche",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Dijonsenap",
+        "q": 10,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Forma en bred, jämntjock biff per person. Salta och peppra. Stek i olja på båda sidor tills biffarna är helt genomstekta.",
+      "Blanda crème fraîche och senap. Skiva gurkan och skölj salladen.",
+      "Värm biffarna under lock med en skvätt vatten tills de är genomvarma. Rosta brödens snittytor.",
+      "Bygg burgarna med senapskräm, sallad, biff och gurka."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk",
+      "Senap",
+      "Sesam",
+      "Ägg"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 5,
+      "label": "Hamburgerbiffar",
+      "portion": false,
+      "how": "Forma en bred, jämntjock biff per person. Salta och peppra. Stek i olja på båda sidor tills biffarna är helt genomstekta.",
+      "minutes": 10,
+      "steps": [
+        "Blanda crème fraîche och senap. Skiva gurkan och skölj salladen.",
+        "Värm biffarna under lock med en skvätt vatten tills de är genomvarma. Rosta brödens snittytor.",
+        "Bygg burgarna med senapskräm, sallad, biff och gurka."
+      ],
+      "count": 4,
+      "tail": false
+    }
+  },
+  {
+    "id": 100034,
+    "title": "Tacobowl med majs och lime",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 30,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Majs",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Tomat",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Avokado",
+        "q": 2,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Bryn färsen smulig i oljan tills den är genomstekt. Rör ner spiskummin, paprika, salt och vatten. Sjud tills det mesta av vätskan kokat in.",
+      "Koka riset enligt paketet. Tärna tomat och avokado och skär limen i klyftor.",
+      "Värm tacofärsen med majs och en skvätt vatten tills allt är genomvarmt.",
+      "Fördela ris, färs och grönsaker i skålar. Pressa över lime."
+    ],
+    "allergens": [],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 6,
+      "label": "Tacofärs",
+      "portion": false,
+      "how": "Bryn färsen smulig i oljan tills den är genomstekt. Rör ner spiskummin, paprika, salt och vatten. Sjud tills det mesta av vätskan kokat in.",
+      "minutes": 20,
+      "steps": [
+        "Koka riset enligt paketet. Tärna tomat och avokado och skär limen i klyftor.",
+        "Värm tacofärsen med majs och en skvätt vatten tills allt är genomvarmt.",
+        "Fördela ris, färs och grönsaker i skålar. Pressa över lime."
+      ],
+      "count": 6,
+      "tail": false
+    }
+  },
+  {
+    "id": 100035,
+    "title": "Köttfärssås med tagliatelle och basilika",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 40,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Oregano",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Tagliatelle",
+        "q": 360,
+        "unit": "g"
+      },
+      {
+        "name": "Basilika",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Parmesan",
+        "q": 40,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Finhacka lök och vitlök, riv morötterna och fräs i oljan. Bryn färsen helt igenom. Rör ner tomatpuré, krossade tomater, oregano och salt. Låt puttra i 20 minuter.",
+      "Koka pastan enligt paketet. Spara lite av kokvattnet.",
+      "Värm köttfärssåsen under omrörning tills den är genomvarm. Späd med pastavatten vid behov.",
+      "Vänd ner pastan och toppa med basilika och riven parmesan."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Mjölk"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 7,
+      "label": "Köttfärssås",
+      "portion": false,
+      "how": "Finhacka lök och vitlök, riv morötterna och fräs i oljan. Bryn färsen helt igenom. Rör ner tomatpuré, krossade tomater, oregano och salt. Låt puttra i 20 minuter.",
+      "minutes": 15,
+      "steps": [
+        "Koka pastan enligt paketet. Spara lite av kokvattnet.",
+        "Värm köttfärssåsen under omrörning tills den är genomvarm. Späd med pastavatten vid behov.",
+        "Vänd ner pastan och toppa med basilika och riven parmesan."
+      ],
+      "count": 9,
+      "tail": false
+    }
+  },
+  {
+    "id": 100036,
+    "title": "Stekta kycklingbitar med broccoli och ingefära",
+    "group": "Kyckling",
+    "servings": 4,
+    "minutes": 30,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Broccoli",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Ingefära",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Skär kycklingen i jämna bitar, salta och stek i olja i omgångar tills bitarna är helt genomstekta.",
+      "Koka riset och dela broccolin i små buketter.",
+      "Stek broccolin i olja. Tillsätt riven ingefära, soja och lite vatten.",
+      "Vänd ner kycklingbitarna och värm tills allt är genomvarmt. Servera med ris."
+    ],
+    "allergens": [
+      "Vete",
+      "Soja"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 8,
+      "label": "Stekta kycklingbitar",
+      "portion": false,
+      "how": "Skär kycklingen i jämna bitar, salta och stek i olja i omgångar tills bitarna är helt genomstekta.",
+      "minutes": 20,
+      "steps": [
+        "Koka riset och dela broccolin i små buketter.",
+        "Stek broccolin i olja. Tillsätt riven ingefära, soja och lite vatten.",
+        "Vänd ner kycklingbitarna och värm tills allt är genomvarmt. Servera med ris."
+      ],
+      "count": 3,
+      "tail": false
+    }
+  },
+  {
+    "id": 100037,
+    "title": "Grillad kyckling i pita med gurkyoghurt",
+    "group": "Kyckling",
+    "servings": 4,
+    "minutes": 35,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Olivolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Pitabröd",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Grekisk yoghurt",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 2,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Vänd filéerna i olja, paprika och salt. Grilla på båda sidor tills kycklingen är helt genomstekt. Skiva med rena redskap.",
+      "Riv gurkan, krama ur vätskan och blanda med yoghurt och pressad vitlök. Tärna tomaterna.",
+      "Värm kycklingen i en panna under lock tills den är genomvarm. Värm pitabröden.",
+      "Fyll bröden med kyckling, tomat och gurkyoghurt."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 9,
+      "label": "Grillad kyckling",
+      "portion": false,
+      "how": "Vänd filéerna i olja, paprika och salt. Grilla på båda sidor tills kycklingen är helt genomstekt. Skiva med rena redskap.",
+      "minutes": 12,
+      "steps": [
+        "Riv gurkan, krama ur vätskan och blanda med yoghurt och pressad vitlök. Tärna tomaterna.",
+        "Värm kycklingen i en panna under lock tills den är genomvarm. Värm pitabröden.",
+        "Fyll bröden med kyckling, tomat och gurkyoghurt."
+      ],
+      "count": 4,
+      "tail": false
+    }
+  },
+  {
+    "id": 100038,
+    "title": "Strimlad biff med paprika och nudlar",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 25,
+    "items": [
+      {
+        "name": "Ryggbiff",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Äggnudlar",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Strimla ryggbiffen tvärs över fibrerna. Salta och stek i olja i små omgångar tills strimlorna är genomstekta.",
+      "Koka nudlarna enligt förpackningen och låt dem rinna av.",
+      "Stek strimlad paprika och hackad vitlök i olja. Vänd ner biffen och sojan och värm igenom ordentligt.",
+      "Blanda med nudlarna och servera."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Soja"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 10,
+      "label": "Strimlat nötkött",
+      "portion": false,
+      "how": "Strimla ryggbiffen tvärs över fibrerna. Salta och stek i olja i små omgångar tills strimlorna är genomstekta.",
+      "minutes": 12,
+      "steps": [
+        "Koka nudlarna enligt förpackningen och låt dem rinna av.",
+        "Stek strimlad paprika och hackad vitlök i olja. Vänd ner biffen och sojan och värm igenom ordentligt.",
+        "Blanda med nudlarna och servera."
+      ],
+      "count": 3,
+      "tail": false
+    }
+  },
+  {
+    "id": 100039,
+    "title": "Långkok på högrev med rotfrukter",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 160,
+    "items": [
+      {
+        "name": "Högrev",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Timjan",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 600,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Palsternacka",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Persilja",
+        "q": 15,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Tärna högreven och bryn i olja. Fräs hackad lök och tomatpuré med köttet. Tillsätt timjan, salt och vatten. Sjud under lock i cirka två timmar tills köttet är mört. Fyll på vatten vid behov och spara skyn.",
+      "Skala och tärna potatis och rotfrukter.",
+      "Värm köttet med skyn. Lägg i rotfrukterna och potatisen, späd med vatten så att de täcks och sjud tills allt är genomvarmt och rotfrukterna mjuka.",
+      "Strö över hackad persilja."
+    ],
+    "allergens": [],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 11,
+      "label": "Långkok på högrev",
+      "portion": false,
+      "how": "Tärna högreven och bryn i olja. Fräs hackad lök och tomatpuré med köttet. Tillsätt timjan, salt och vatten. Sjud under lock i cirka två timmar tills köttet är mört. Fyll på vatten vid behov och spara skyn.",
+      "minutes": 25,
+      "steps": [
+        "Skala och tärna potatis och rotfrukter.",
+        "Värm köttet med skyn. Lägg i rotfrukterna och potatisen, späd med vatten så att de täcks och sjud tills allt är genomvarmt och rotfrukterna mjuka.",
+        "Strö över hackad persilja."
+      ],
+      "count": 7,
+      "tail": false
+    }
+  },
+  {
+    "id": 100040,
+    "title": "Lax med rostad paprikasås och ris",
+    "group": "Fisk",
+    "servings": 4,
+    "minutes": 50,
+    "items": [
+      {
+        "name": "Lax",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Paprika",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Dela paprikan och ta bort kärnorna. Rosta med skalad vitlök och olja i 225 °C i 20 minuter. Mixa med tomat och salt och sjud i fem minuter. Förbered bara såsen.",
+      "Koka riset. Lägg laxen i en form och pressa citron över.",
+      "Tillaga laxen i 200 °C cirka 15–20 minuter tills den är klar.",
+      "Värm paprikasåsen ordentligt och servera med lax och ris."
+    ],
+    "allergens": [
+      "Fisk"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 12,
+      "label": "Paprikasås",
+      "portion": true,
+      "how": "Dela paprikan och ta bort kärnorna. Rosta med skalad vitlök och olja i 225 °C i 20 minuter. Mixa med tomat och salt och sjud i fem minuter. Förbered bara såsen.",
+      "minutes": 25,
+      "steps": [
+        "Koka riset. Lägg laxen i en form och pressa citron över.",
+        "Tillaga laxen i 200 °C cirka 15–20 minuter tills den är klar.",
+        "Värm paprikasåsen ordentligt och servera med lax och ris."
+      ],
+      "count": 5,
+      "tail": true
+    }
+  },
+  {
+    "id": 100041,
+    "title": "Citronlax med ärtpuré och potatis",
+    "group": "Fisk",
+    "servings": 4,
+    "minutes": 35,
+    "items": [
+      {
+        "name": "Lax",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Gröna ärtor",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Olivolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 3,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka ärtorna enligt förpackningen, låt rinna av och mixa med olivolja och salt. Späd med lite kokvatten. Förbered bara purén.",
+      "Koka potatisen mjuk. Lägg laxen i en form med citronskivor.",
+      "Tillaga laxen i 200 °C cirka 15–20 minuter tills den är klar.",
+      "Värm ärtpurén under omrörning tills den är genomvarm. Servera med lax och potatis."
+    ],
+    "allergens": [
+      "Fisk"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 13,
+      "label": "Ärtpuré",
+      "portion": true,
+      "how": "Koka ärtorna enligt förpackningen, låt rinna av och mixa med olivolja och salt. Späd med lite kokvatten. Förbered bara purén.",
+      "minutes": 25,
+      "steps": [
+        "Koka potatisen mjuk. Lägg laxen i en form med citronskivor.",
+        "Tillaga laxen i 200 °C cirka 15–20 minuter tills den är klar.",
+        "Värm ärtpurén under omrörning tills den är genomvarm. Servera med lax och potatis."
+      ],
+      "count": 3,
+      "tail": true
+    }
+  },
+  {
+    "id": 100042,
+    "title": "Fläskfärssås med pasta och timjan",
+    "group": "Fläskkött",
+    "servings": 4,
+    "minutes": 35,
+    "items": [
+      {
+        "name": "Fläskfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Timjan",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Pasta",
+        "q": 360,
+        "unit": "g"
+      },
+      {
+        "name": "Spenat",
+        "q": 100,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Fräs hackad lök i olja. Tillsätt färsen och stek den helt igenom. Rör ner tomat, timjan och salt och sjud i 15 minuter.",
+      "Koka pastan enligt förpackningen.",
+      "Värm såsen ordentligt, rör ner spenaten och låt den mjukna. Blanda med pastan."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 14,
+      "label": "Fläskfärssås",
+      "portion": false,
+      "how": "Fräs hackad lök i olja. Tillsätt färsen och stek den helt igenom. Rör ner tomat, timjan och salt och sjud i 15 minuter.",
+      "minutes": 15,
+      "steps": [
+        "Koka pastan enligt förpackningen.",
+        "Värm såsen ordentligt, rör ner spenaten och låt den mjukna. Blanda med pastan."
+      ],
+      "count": 6,
+      "tail": false
+    }
+  },
+  {
+    "id": 100043,
+    "title": "Linsgryta med kokos och lime",
+    "group": "Vegetariskt",
+    "servings": 4,
+    "minutes": 35,
+    "items": [
+      {
+        "name": "Röda linser",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Kokosmjölk",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Fräs hackad lök och riven ingefära i oljan. Skölj linserna. Tillsätt linser, kokosmjölk, vatten och salt och sjud enligt förpackningen tills linserna är mjuka. Späd vid behov.",
+      "Koka riset. Värm linsgrytan under omrörning tills den är genomvarm.",
+      "Smaka av med lime och servera med riset."
+    ],
+    "allergens": [],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 15,
+      "label": "Linsgryta",
+      "portion": true,
+      "how": "Fräs hackad lök och riven ingefära i oljan. Skölj linserna. Tillsätt linser, kokosmjölk, vatten och salt och sjud enligt förpackningen tills linserna är mjuka. Späd vid behov.",
+      "minutes": 20,
+      "steps": [
+        "Koka riset. Värm linsgrytan under omrörning tills den är genomvarm.",
+        "Smaka av med lime och servera med riset."
+      ],
+      "count": 7,
+      "tail": false
+    }
+  },
+  {
+    "id": 100044,
+    "title": "Spaghetti med lökfärs och tomat",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 30,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Oregano",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Spaghetti",
+        "q": 360,
+        "unit": "g"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Bryn färsen smulig tills den är genomstekt. Fräs hackad lök mjuk i oljan och blanda med färsen. Smaka av med oregano och salt.",
+      "Koka spaghettin enligt förpackningen.",
+      "Fräs tomatpuré och pressad vitlök i en skvätt pastavatten. Häll i krossade tomater och vänd ner den förberedda lökfärsen.",
+      "Sjud i tio minuter tills allt är genomvarmt och servera med spaghettin."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg"
+    ],
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera innehållet i de produkter du använder.",
+    "photo": "",
+    "prep": {
+      "index": 17,
+      "label": "Stekt färs med lök",
+      "count": 5,
+      "how": "Bryn färsen smulig tills den är genomstekt. Fräs hackad lök mjuk i oljan och blanda med färsen. Smaka av med oregano och salt.",
+      "steps": [
+        "Koka spaghettin enligt förpackningen.",
+        "Fräs tomatpuré och pressad vitlök i en skvätt pastavatten. Häll i krossade tomater och vänd ner den förberedda lökfärsen.",
+        "Sjud i tio minuter tills allt är genomvarmt och servera med spaghettin."
+      ],
+      "minutes": 15
+    }
+  },
+  {
+    "id": 100045,
+    "title": "Köttbullar i pitabröd med tzatziki",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 35,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ägg",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 50,
+        "unit": "ml"
+      },
+      {
+        "name": "Mjölk",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Pitabröd",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Grekisk yoghurt",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 2,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Låt ströbrödet svälla i mjölken i fem minuter. Blanda med riven lök, ägg, nötfärs, salt och peppar. Forma små bullar och stek i smör tills de är helt genomstekta.",
+      "Riv gurkan, krama ur vattnet och blanda med yoghurt och pressad vitlök. Skiva tomaterna.",
+      "Värm köttbullarna med lite vatten under lock tills de är genomvarma. Värm pitabröden.",
+      "Fyll bröden med köttbullar, tomat och tzatziki."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Mjölk",
+      "Sesam"
+    ],
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera innehållet i de produkter du använder.",
+    "photo": "",
+    "meatballs": {
+      "sides": [
+        {
+          "name": "Pitabröd",
+          "q": 4,
+          "unit": "st"
+        },
+        {
+          "name": "Grekisk yoghurt",
+          "q": 200,
+          "unit": "ml"
+        },
+        {
+          "name": "Gurka",
+          "q": 1,
+          "unit": "st"
+        },
+        {
+          "name": "Vitlöksklyfta",
+          "q": 1,
+          "unit": "st"
+        },
+        {
+          "name": "Tomat",
+          "q": 2,
+          "unit": "st"
+        }
+      ],
+      "steps": [
+        "Riv gurkan, krama ur vattnet och blanda med yoghurt och pressad vitlök. Skiva tomaterna.",
+        "Värm köttbullarna med lite vatten under lock tills de är genomvarma. Värm pitabröden.",
+        "Fyll bröden med köttbullar, tomat och tzatziki."
+      ],
+      "minutes": 15
+    }
+  },
+  {
+    "id": 100046,
+    "title": "Köttbullesoppa med rotfrukter",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 45,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ägg",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 50,
+        "unit": "ml"
+      },
+      {
+        "name": "Mjölk",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Purjolök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Grönsaksbuljong",
+        "q": 1200,
+        "unit": "ml"
+      },
+      {
+        "name": "Persilja",
+        "q": 15,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Låt ströbrödet svälla i mjölken i fem minuter. Blanda med riven lök, ägg, nötfärs, salt och peppar. Forma små bullar och stek i smör tills de är helt genomstekta.",
+      "Tärna potatis och morötter och skiva purjolöken. Koka grönsakerna mjuka i buljongen.",
+      "Tillsätt de förberedda köttbullarna och sjud tills de är genomvarma. Strö över hackad persilja."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Mjölk"
+    ],
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera innehållet i de produkter du använder.",
+    "photo": "",
+    "meatballs": {
+      "sides": [
+        {
+          "name": "Potatis",
+          "q": 500,
+          "unit": "g"
+        },
+        {
+          "name": "Morötter",
+          "q": 3,
+          "unit": "st"
+        },
+        {
+          "name": "Purjolök",
+          "q": 1,
+          "unit": "st"
+        },
+        {
+          "name": "Grönsaksbuljong",
+          "q": 1200,
+          "unit": "ml"
+        },
+        {
+          "name": "Persilja",
+          "q": 15,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Tärna potatis och morötter och skiva purjolöken. Koka grönsakerna mjuka i buljongen.",
+        "Tillsätt de förberedda köttbullarna och sjud tills de är genomvarma. Strö över hackad persilja."
+      ],
+      "minutes": 25
+    }
+  },
+  {
+    "id": 100047,
+    "title": "Köttbullar med svampsås och matvete",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 40,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ägg",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 50,
+        "unit": "ml"
+      },
+      {
+        "name": "Mjölk",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Matvete",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Champinjoner",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Smör",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Grädde",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Dijonsenap",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Timjan",
+        "q": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Låt ströbrödet svälla i mjölken i fem minuter. Blanda med riven lök, ägg, nötfärs, salt och peppar. Forma små bullar och stek i smör tills de är helt genomstekta.",
+      "Koka matvetet enligt förpackningen. Skiva svampen och stek i smör tills den fått färg.",
+      "Rör ner grädde, senap och timjan. Låt puttra några minuter.",
+      "Vänd ner köttbullarna och sjud tills de är genomvarma. Servera med matvete."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Mjölk",
+      "Senap"
+    ],
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera innehållet i de produkter du använder.",
+    "photo": "",
+    "meatballs": {
+      "sides": [
+        {
+          "name": "Matvete",
+          "q": 280,
+          "unit": "g"
+        },
+        {
+          "name": "Champinjoner",
+          "q": 300,
+          "unit": "g"
+        },
+        {
+          "name": "Smör",
+          "q": 15,
+          "unit": "g"
+        },
+        {
+          "name": "Grädde",
+          "q": 250,
+          "unit": "ml"
+        },
+        {
+          "name": "Dijonsenap",
+          "q": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "Timjan",
+          "q": 5,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Koka matvetet enligt förpackningen. Skiva svampen och stek i smör tills den fått färg.",
+        "Rör ner grädde, senap och timjan. Låt puttra några minuter.",
+        "Vänd ner köttbullarna och sjud tills de är genomvarma. Servera med matvete."
+      ],
+      "minutes": 20
+    }
   }
 ]

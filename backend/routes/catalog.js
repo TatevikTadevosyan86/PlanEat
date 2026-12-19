@@ -134,6 +134,17 @@ function clean(r, id, old = {}) {
   return {
     id,
     ...(old.meatballs ? { meatballs: old.meatballs, source: old.source } : {}),
+    ...(old.prep &&
+    old.servings === r.servings &&
+    old.items.length === items.length &&
+    items.every(
+      (x, j) =>
+        x.name === old.items[j].name &&
+        x.unit === old.items[j].unit &&
+        x.q === old.items[j].q
+    )
+      ? { prep: old.prep }
+      : {}),
     reuse,
     title: str(r.title, 80),
     minutes: num(r.minutes, 2880),
@@ -152,6 +163,35 @@ async function initialize() {
     { _id: scope },
     { $setOnInsert: { revision: 1, recipes: seed } },
     { upsert: true }
+  )
+  // Add each preparation recipe independently without overwriting an admin's catalog.
+  const roses = seed.find((d) => d.id === 100003)
+  await Catalog.updateOne(
+    {
+      _id: scope,
+      recipes: {
+        $elemMatch: {
+          id: roses.id,
+          title: roses.title,
+          edited: { $ne: true },
+          prep: { $exists: false },
+        },
+      },
+    },
+    { $set: { 'recipes.$.prep': roses.prep }, $inc: { revision: 1 } }
+  )
+  const prepRecipes = seed.filter((d) => d.prep || d.meatballs)
+  await Catalog.bulkWrite(
+    prepRecipes.map((d) => ({
+      updateOne: {
+        filter: {
+          _id: scope,
+          'recipes.id': { $ne: d.id },
+          'recipes.title': { $ne: d.title },
+        },
+        update: { $push: { recipes: d }, $inc: { revision: 1 } },
+      },
+    }))
   )
   // Add this release once to existing catalogs. Preserve admin edits and stable IDs.
   const additions = seed.filter((d) => d.meatballs)

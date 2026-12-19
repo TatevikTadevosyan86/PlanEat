@@ -2299,3 +2299,22 @@ article.A .profileList {
 .A .prepHow p { color: var(--muted); font-size: 14px; }
 .A .sunday .row label { min-width: 0; overflow-wrap: anywhere; }
 .A .sunday [data-weight] { width: 82px; flex-shrink: 0; }
+
+.A .inlinePrep {margin: 6px 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background:#fff;}
+.A .inlinePrep > .sub {margin: 5px 0 10px;}
+.A .inlinePrep .prepOption, .A .inlinePrep .sameDay {border-top:1px solid #e3ebe5;}
+.A .inlinePrep .row {gap:6px; margin:0;}
+.A .inlinePrep .row label,.A .inlinePrep label.sameDay {padding:10px 0; min-height:46px; background:transparent; margin:0; flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; border-radius:0;}
+.A .inlinePrep [data-weight] {width:74px; font-size:16px; padding:8px; border:1px solid #90ab9e; border-radius:10px;}
+.A .inlinePrep .prepHow summary {padding:6px 0 10px 30px;}
+.A .inlinePrep [data-yield] {padding:10px 12px; border-radius:10px; background:var(--sage); font-variant-numeric:tabular-nums;}
+.A .inlinePrep input[type=checkbox]{flex-shrink:0}
+
+.A .minceTotal {margin:14px 0; padding:12px; background:#f4f6ef; border-radius:12px}
+.A .minceTotal label {padding:0; margin:4px 0; background:none}
+.A .minceTotal .row {gap:8px}
+.A .minceTotal input[data-mince] {width:100%; min-width:0; flex:1; font-size:16px; padding:10px; border:1px solid var(--line);border-radius:10px}
+.A .minceTotal [hidden] {display:none}
+.A .minceTotal [data-allocation]:not(:empty) {padding-top:8px; font-size:14px}
+.A .inlinePrep [data-weight]:disabled {color:var(--pine); opacity:1; background:var(--sage); border-color:transparent; -webkit-text-fill-color:var(--pine)}
+.A .everyBall {padding:10px; font-size:14px}
