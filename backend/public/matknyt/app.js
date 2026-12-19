@@ -413,6 +413,23 @@ function today() {
 }
 const weekday = () => (new Date(today()).getUTCDay() + 6) % 7
 const monday = () => shift(today(), -weekday())
+function homeDate(offset = 0) {
+  const key = shift(today(), offset)
+  const label = new Date(key).toLocaleDateString('sv-SE', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  return (
+    '<time datetime="' +
+    key +
+    '">' +
+    label[0].toUpperCase() +
+    label.slice(1) +
+    '</time>'
+  )
+}
 function weekTitle(key) {
   const thursday = new Date(shift(key, 3))
   const jan = Date.UTC(thursday.getUTCFullYear(), 0, 1)
@@ -1858,8 +1875,10 @@ function mountApp(user, sync, resume) {
     sessionStorage.removeItem(target)
   }
   loadWeek(
-    resume?.week ??
-      (previewWeek || (weeks[transferred] ? transferred : current))
+    resume?.page === 'home'
+      ? current
+      : (resume?.week ??
+          (previewWeek || (weeks[transferred] ? transferred : current)))
   )
   if (previewWeek || weeks[transferred]) page = 'week'
   if (prefs && !prefs.weeks) save()
@@ -3529,7 +3548,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (!isCooked(weekday())) return btn('finish', '✓ Lagat', 'cta')
     const record = cooked[today()]
     return (
-      '<div class="batch" role="status"><b>✓ Lagat</b><p>Skafferiet är uppdaterat.' +
+      '<div class="batch doneToday" role="status"><b>✓ Lagat</b><p>Skafferiet är uppdaterat.' +
       (record.left
         ? ' Sparat som rester: ' + fmt(record.left, 'portion') + '.'
         : '') +
@@ -3792,7 +3811,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       )
     })
     return (
-      '<div class="batch"><div class="row"><h2>Går snart ut</h2>' +
+      '<div class="batch expiringSoon"><div class="row"><h2>Går snart ut</h2>' +
       btn('stock', 'Skafferi →', 'badge') +
       '</div>' +
       cards[0] +
@@ -3988,13 +4007,15 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       if (!plan.length && Object.keys(weeks).length)
         html =
           '<small>' +
-          weekTitle(current) +
+          homeDate() +
           '</small><h1>Ny vecka, nya middagar!</h1>' +
           img(2) +
           btn('plan', 'Skapa veckomeny', 'cta')
       else if (!plan.length)
         html =
-          '<small>Välkommen till Matknyt</small><h1>Skapa din första veckomeny</h1>' +
+          '<small>' +
+          homeDate() +
+          '</small><h1>Skapa din första veckomeny</h1>' +
           img(2) +
           '<p>Välj hur du vill laga mat den här veckan. Du kan alltid byta senare.</p>' +
           modeCards() +
@@ -4002,14 +4023,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       else if (i == null)
         html =
           '<small>' +
-          days[weekday()] +
+          homeDate() +
           '</small><h1>Ingen middag planerad idag</h1>' +
           btn('week', 'Visa veckomenyn', 'cta') +
           btn('plan', 'Ändra dagar') +
           pantryAlert(usage)
       else {
-        const greeting = 'Vad blir det ikväll?'
-        let intro = `<div class="intro"><small>${days[weekday()]} · Dagens middag</small><h1>${greeting}</h1></div>`
+        const greeting = cooked[today()]
+          ? 'Dagens middag'
+          : 'Vad blir det ikväll?'
+        let intro = `<div class="intro"><small>${homeDate()}${cooked[today()] ? '' : ' · Dagens middag'}</small><h1>${greeting}</h1></div>`
         html =
           intro +
           `<div class="hero">${img(i)}<span>${sidePlans[weekday()]?.minutes || r[2]} min · ${fmt(dateCount(today()), 'portion')}</span></div><div class="meal"><h2>${sidePlans[weekday()]?.title || r[0]}</h2><p class="sub">${sidePlans[weekday()] ? 'Anpassat efter ditt skafferi' : sources[r[3]]}</p></div>` +
@@ -4037,7 +4060,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
                 weekday() === 6
                   ? weeks[shift(current, 7)].plan[0]
                   : plan[weekday() + 1],
-                'I morgon',
+                'I morgon · ' + homeDate(1),
                 undefined,
                 sidePlans[weekday() + 1]
               ) +
@@ -4052,7 +4075,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             new Date().toTimeString().slice(0, 5) >= reminder.time))
       if ((plan.length && weekday() >= 3) || due || weeks[shift(current, 7)])
         html +=
-          '<div class="batch"><h2>' +
+          '<div class="batch nextPlan"><h2>' +
           (weeks[shift(current, 7)]
             ? 'Nästa vecka är klar'
             : due
@@ -5649,7 +5672,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   }
   let last = today()
   el.updateDate = () => {
-    if (last === today()) {
+    if (last === today() && current === monday()) {
       if (
         page === 'home' &&
         reminder.enabled &&
@@ -5670,6 +5693,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       )
         loadWeek(previewWeek && page !== 'home' ? previewWeek : current)
     }
+    if (page === 'home' && week !== current) loadWeek(current)
     if (['home', 'week', 'shop', 'stock', 'plan'].includes(page)) draw()
   }
   if (resume) {
@@ -5726,5 +5750,7 @@ function checkCalendar() {
 }
 setInterval(checkCalendar, 60000)
 document.addEventListener('visibilitychange', checkCalendar)
+window.addEventListener('pageshow', checkCalendar)
+window.addEventListener('focus', checkCalendar)
 
 loadCatalogue().then(() => accounts.start(mountApp))

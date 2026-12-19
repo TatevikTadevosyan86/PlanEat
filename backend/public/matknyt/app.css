@@ -2241,3 +2241,44 @@ article.A .profileList {
 .trialCard{padding:16px;background:var(--pale);border-radius:18px;margin:12px 0;text-align:center}.trialCard p{margin:6px 0 12px}.trialCard button:last-child{display:block;margin:10px auto 0;font-weight:600}
 
 .A .ballOptions{margin:12px 0;padding:12px;border-radius:14px;background:var(--pale)}.A .ballOptions summary{cursor:pointer;font-weight:600}.A .ballOptions label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.A .ballOptions input{flex-shrink:0}
+
+/* Home: completion, time-sensitive food and the next meal. */
+.A[data-screen="home"] .doneToday {
+  background: var(--sage);
+  padding: 14px 16px;
+}
+.A[data-screen="home"] .doneToday p { margin: 3px 0 0; }
+.A[data-screen="home"] .doneToday button { text-decoration: underline; }
+.A[data-screen="home"] .expiringSoon {
+  background: #fff3df;
+  border: 1px solid #efd6ab;
+  color: #693b12;
+  padding: 12px 16px 16px;
+  margin: 16px 0;
+}
+.A .expiringSoon h2 { display:flex; align-items:center; gap:8px; margin:0; }
+.A .expiringSoon h2::before {
+  content: ''; width: 9px; height: 9px; border-radius: 50%; background: #b65b12; flex:none;
+}
+.A .expiringSoon button:is(.badge,.link) { background: transparent; color: #754111; }
+.A .expiringSoon button.badge { padding: 4px; white-space: nowrap; }
+.A[data-screen="home"] .tomorrow {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 4px 14px;
+  margin: 16px 0;
+}
+.A .tomorrow .line { gap: 12px; }
+.A .tomorrow .line div { min-width: 0; overflow-wrap: anywhere; }
+.A .tomorrow .line small { color:#435f76; letter-spacing:0; text-transform:none; }
+.A[data-screen="home"] .nextPlan {
+  border-radius: 0;
+  background: transparent;
+  border-top: 1px solid var(--line);
+  padding: 18px 0 0;
+}
+.A .nextPlan .cta, .A[data-screen="home"] [data-action="finish"] {
+  background: transparent;
+  border: 1px solid var(--pine);
+  color: var(--pine);
+}
