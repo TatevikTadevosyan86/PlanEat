@@ -45,6 +45,7 @@ async function loadCatalogue() {
       tags[d.id] = d.allergens
     } else dinnerCatalog[d.id] = d
     d.items.forEach((x) => food.add(x.name))
+    d.meatballs?.sides.forEach((x) => food.add(x.name))
   }
   baseFoods.splice(
     0,

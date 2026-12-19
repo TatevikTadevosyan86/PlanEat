@@ -2239,3 +2239,5 @@ article.A .profileList {
 }
 
 .trialCard{padding:16px;background:var(--pale);border-radius:18px;margin:12px 0;text-align:center}.trialCard p{margin:6px 0 12px}.trialCard button:last-child{display:block;margin:10px auto 0;font-weight:600}
+
+.A .ballOptions{margin:12px 0;padding:12px;border-radius:14px;background:var(--pale)}.A .ballOptions summary{cursor:pointer;font-weight:600}.A .ballOptions label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.A .ballOptions input{flex-shrink:0}

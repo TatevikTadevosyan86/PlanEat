@@ -133,6 +133,7 @@ function clean(r, id, old = {}) {
   }
   return {
     id,
+    ...(old.meatballs ? { meatballs: old.meatballs, source: old.source } : {}),
     reuse,
     title: str(r.title, 80),
     minutes: num(r.minutes, 2880),
@@ -151,6 +152,16 @@ async function initialize() {
     { _id: scope },
     { $setOnInsert: { revision: 1, recipes: seed } },
     { upsert: true }
+  )
+  // Add this release once to existing catalogs. Preserve admin edits and stable IDs.
+  const additions = seed.filter((d) => d.meatballs)
+  await Catalog.updateOne(
+    {
+      _id: scope,
+      'recipes.id': { $nin: additions.map((d) => d.id) },
+      'recipes.title': { $nin: additions.map((d) => d.title) },
+    },
+    { $push: { recipes: { $each: additions } }, $inc: { revision: 1 } }
   )
 }
 async function current() {

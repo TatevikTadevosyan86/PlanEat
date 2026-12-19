@@ -1,0 +1,105 @@
+{
+  "ingredients": {
+    "Kokt ris": {
+      "grams": 100,
+      "aliases": [
+        "ris",
+        "kokt jasminris",
+        "kokt basmatiris"
+      ]
+    },
+    "Kokt potatis": {
+      "grams": 175,
+      "aliases": [
+        "potatis",
+        "kokta potatisar",
+        "kokta potatis"
+      ]
+    },
+    "Kokt pasta": {
+      "grams": 150,
+      "aliases": [
+        "pasta",
+        "kokt spaghetti",
+        "kokt fusilli"
+      ]
+    }
+  },
+  "recipes": {
+    "2": {
+      "side": "Ris",
+      "dropFirst": true,
+      "options": [
+        {
+          "use": "Kokt potatis",
+          "title": "Kyckling med varm potatis och morötter",
+          "step": "Dela den kokta potatisen och värm under lock med lite vatten tills den är genomvarm. Servera med kycklingen och morötterna."
+        },
+        {
+          "use": "Kokt ris",
+          "title": "Kyckling med uppvärmt ris",
+          "step": "Värm riset med lite vatten under lock och rör om tills det är rykande varmt. Servera med kycklingen."
+        }
+      ]
+    },
+    "9": {
+      "side": "Ris",
+      "main": [],
+      "options": [
+        {
+          "use": "Kokt ris",
+          "title": "Stekt ris med grönsaker på risrester",
+          "step": "Stek hackad lök och rivna morötter. Vänd ner det kokta riset och stek under omrörning tills det är rykande varmt."
+        }
+      ]
+    },
+    "100019": {
+      "side": "Potatis",
+      "main": [
+        "Sätt ugnen på 200 °C. Lägg laxen i en form, krydda och pressa över lite citron.",
+        "Tillaga laxen i ugnen tills den är klar, cirka 15–20 minuter beroende på tjocklek. Gör tillbehöret under tiden."
+      ],
+      "options": [
+        {
+          "use": "Kokt ris",
+          "title": "Lax med citronstekt ris",
+          "minutes": 25,
+          "step": "Stek det kokta riset i oljan under omrörning tills det är rykande varmt. Smaka av med citronsaft och servera med laxen."
+        },
+        {
+          "use": "Kokt potatis",
+          "title": "Lax med citronstekt potatis",
+          "minutes": 25,
+          "step": "Skiva den kokta potatisen. Stek i oljan tills skivorna är gyllene och genomvarma. Pressa över citron och servera med laxen."
+        }
+      ]
+    },
+    "100028": {
+      "side": "Jasminris",
+      "dropFirst": true,
+      "options": [
+        {
+          "use": "Kokt ris",
+          "title": "Thaiköttbullar med uppvärmt ris",
+          "step": "Värm det kokta riset med en skvätt vatten under lock. Rör om tills allt är rykande varmt. Servera med curryn."
+        }
+      ]
+    },
+    "100030": {
+      "side": "Spaghetti",
+      "dropLast": true,
+      "options": [
+        {
+          "use": "Kokt pasta",
+          "title": "Köttbullar med pasta i tomatsås",
+          "step": "Vänd ner den kokta pastan i tomatsåsen och värm tills hela rätten är rykande varm. Toppa med persilja."
+        },
+        {
+          "use": "Kokt potatis",
+          "title": "Köttbullar med potatis i tomatsås",
+          "step": "Tärna den kokta potatisen och låt den bli genomvarm i tomatsåsen. Toppa med persilja."
+        }
+      ]
+    }
+  }
+}

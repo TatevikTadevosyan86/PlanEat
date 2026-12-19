@@ -2154,5 +2154,862 @@ const offlineRecipes = [
         "Fräs hackad lök och tomatpuré. Blanda med färsen och krossade tomater. Sjud i 15 minuter och servera med pastan."
       ]
     }
+  },
+  {
+    "id": 100027,
+    "title": "Köttbullar med potatismos och gräddsås",
+    "minutes": 35,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ägg",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 50,
+        "unit": "ml"
+      },
+      {
+        "name": "Mjölk",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Grädde",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Soja",
+        "q": 15,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Lingonsylt",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml",
+        "measure": "tsk"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2.5,
+        "unit": "ml",
+        "measure": "tsk"
+      }
+    ],
+    "steps": [
+      "Låt ströbrödet svälla i hälften av mjölken i fem minuter. Spara resten till moset.",
+      "Riv löken. Blanda med ägg, nötfärs, salt, peppar och det blötlagda ströbrödet.",
+      "Rulla små bullar och stek dem helt igenom i hälften av smöret. Lyft ur dem.",
+      "Koka skalad potatis i bitar tills den är mjuk. Häll av vattnet och mosa med mjölken till moset och lite smör.",
+      "Låt grädde, vatten och soja sjuda i pannan tills såsen tjocknar något.",
+      "Servera köttbullarna med mos, gräddsås och lingonsylt."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk",
+      "Ägg",
+      "Soja"
+    ],
+    "notes": "När du lagar från grunden delar du mjölk och smör mellan köttbullar och mos.",
+    "photo": "recipes/dinner-100027.webp",
+    "icons": [
+      "potato",
+      "butter",
+      "cream"
+    ],
+    "edited": true,
+    "meatballs": {
+      "sides": [
+        {
+          "name": "Potatis",
+          "q": 800,
+          "unit": "g"
+        },
+        {
+          "name": "Grädde",
+          "q": 200,
+          "unit": "ml"
+        },
+        {
+          "name": "Vatten",
+          "q": 100,
+          "unit": "ml"
+        },
+        {
+          "name": "Soja",
+          "q": 15,
+          "unit": "ml",
+          "measure": "msk"
+        },
+        {
+          "name": "Lingonsylt",
+          "q": 80,
+          "unit": "g"
+        },
+        {
+          "name": "Mjölk",
+          "q": 100,
+          "unit": "ml"
+        },
+        {
+          "name": "Smör",
+          "q": 15,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Koka skalad potatis i bitar tills den är mjuk. Häll av vattnet och mosa med mjölken till moset och lite smör.",
+        "Låt grädde, vatten och soja sjuda i pannan tills såsen tjocknar något.",
+        "Värm de förberedda köttbullarna i såsen tills de är genomvarma. Servera med mos och lingonsylt."
+      ],
+      "minutes": 20
+    },
+    "source": null
+  },
+  {
+    "id": 100028,
+    "title": "Thai red curry-köttbullar med kokosmjölk",
+    "minutes": 35,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Färska köttbullar av nöt",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Jasminris",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Kokosmjölk",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Röd paprika",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Haricots verts",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Röd currypasta",
+        "q": 15,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Ingefära",
+        "q": 30,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Vatten",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Socker",
+        "q": 5,
+        "unit": "ml",
+        "measure": "tsk"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml",
+        "measure": "tsk"
+      },
+      {
+        "name": "Koriander i kruka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Koka jasminriset enligt anvisningen på paketet.",
+      "Skiva löken, strimla paprikan och skär morötterna tunt. Riv ingefäran.",
+      "Fräs lök, ingefära och currypasta i rapsolja. Vänd ner paprika och morötter. Häll på kokosmjölk och vatten.",
+      "Sjud de färska köttbullarna under lock tills de är helt genomkokta. Låt bönorna koka med mot slutet.",
+      "Smaka av med socker och salt. Toppa med koriander och pressad lime. Servera med ris."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk",
+      "Ägg",
+      "Fisk",
+      "Skaldjur"
+    ],
+    "notes": "Kontrollera innehållet i currypastan och färdiga köttbullar.",
+    "photo": "recipes/dinner-100028.webp",
+    "icons": [
+      "rice",
+      "pepper",
+      "lime"
+    ],
+    "edited": true,
+    "meatballs": {
+      "sides": [
+        {
+          "name": "Jasminris",
+          "q": 300,
+          "unit": "ml"
+        },
+        {
+          "name": "Kokosmjölk",
+          "q": 400,
+          "unit": "ml"
+        },
+        {
+          "name": "Gul lök",
+          "q": 1,
+          "unit": "st"
+        },
+        {
+          "name": "Röd paprika",
+          "q": 1,
+          "unit": "st"
+        },
+        {
+          "name": "Morötter",
+          "q": 2,
+          "unit": "st"
+        },
+        {
+          "name": "Haricots verts",
+          "q": 150,
+          "unit": "g"
+        },
+        {
+          "name": "Röd currypasta",
+          "q": 15,
+          "unit": "ml",
+          "measure": "msk"
+        },
+        {
+          "name": "Ingefära",
+          "q": 30,
+          "unit": "ml",
+          "measure": "msk"
+        },
+        {
+          "name": "Rapsolja",
+          "q": 15,
+          "unit": "ml",
+          "measure": "msk"
+        },
+        {
+          "name": "Vatten",
+          "q": 200,
+          "unit": "ml"
+        },
+        {
+          "name": "Socker",
+          "q": 5,
+          "unit": "ml",
+          "measure": "tsk"
+        },
+        {
+          "name": "Salt",
+          "q": 5,
+          "unit": "ml",
+          "measure": "tsk"
+        },
+        {
+          "name": "Koriander i kruka",
+          "q": 1,
+          "unit": "st"
+        },
+        {
+          "name": "Lime",
+          "q": 1,
+          "unit": "st"
+        }
+      ],
+      "steps": [
+        "Koka jasminriset enligt anvisningen på paketet.",
+        "Skiva löken, strimla paprikan och skär morötterna tunt. Riv ingefäran.",
+        "Fräs lök, ingefära och currypasta i rapsolja. Vänd ner paprika och morötter. Häll på kokosmjölk och vatten.",
+        "Koka bönorna i såsen. Lägg i söndagens köttbullar och sjud tills de är genomvarma.",
+        "Smaka av med socker och salt. Toppa med koriander och pressad lime. Servera med ris."
+      ],
+      "minutes": 20
+    },
+    "source": "https://www.ica.se/recept/thai-red-curry-kottbullar-med-kokosmjolk-713489/"
+  },
+  {
+    "id": 100029,
+    "title": "Köttbullar Texmex",
+    "minutes": 25,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 1,
+        "unit": "ml",
+        "measure": "tsk"
+      },
+      {
+        "name": "Tacokrydda",
+        "q": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Riven texmexost",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Pastasås med tomat och crème fraiche",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Fusilli",
+        "q": 360,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Pressa vitlöken och blanda med nötfärs, ost, tacokrydda och peppar. Rulla 16 bullar för fyra portioner.",
+      "Värm pastasåsen och lägg i bullarna. Sjud under lock i cirka 12–15 minuter. Vänd försiktigt och kontrollera att de är genomkokta.",
+      "Koka fusillin och servera med såsen och köttbullarna."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk",
+      "Ägg"
+    ],
+    "notes": "En påse tacokrydda motsvarar cirka 30 g.",
+    "photo": "recipes/dinner-100029.webp",
+    "icons": [
+      "cheese",
+      "pasta",
+      "spice"
+    ],
+    "edited": true,
+    "meatballs": {
+      "sides": [
+        {
+          "name": "Svartpeppar",
+          "q": 1,
+          "unit": "ml",
+          "measure": "tsk"
+        },
+        {
+          "name": "Tacokrydda",
+          "q": 30,
+          "unit": "g"
+        },
+        {
+          "name": "Vitlöksklyfta",
+          "q": 2,
+          "unit": "st"
+        },
+        {
+          "name": "Riven texmexost",
+          "q": 200,
+          "unit": "ml"
+        },
+        {
+          "name": "Pastasås med tomat och crème fraiche",
+          "q": 400,
+          "unit": "ml"
+        },
+        {
+          "name": "Fusilli",
+          "q": 360,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Koka fusillin och spara lite pastavatten.",
+        "Värm tomatsåsen med pressad vitlök, svartpeppar och tacokrydda efter smak. Späd vid behov med pastavatten.",
+        "Värm söndagens köttbullar ordentligt i såsen. Strö över texmexost och låt den smälta. Servera med fusilli."
+      ],
+      "minutes": 15
+    },
+    "source": "https://www.arla.se/recept/kottbullar-texmex/"
+  },
+  {
+    "id": 100030,
+    "title": "Köttbullar i tomatsås",
+    "minutes": 40,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Blandfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Mjölk",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 30,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ägg",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2.5,
+        "unit": "ml",
+        "measure": "tsk"
+      },
+      {
+        "name": "Salt",
+        "q": 7.5,
+        "unit": "ml",
+        "measure": "tsk"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Olivolja",
+        "q": 30,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Torkad grönpeppar",
+        "q": 10,
+        "unit": "ml",
+        "measure": "tsk"
+      },
+      {
+        "name": "Vatten",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Köttbuljongtärning",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Persilja",
+        "q": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Spaghetti",
+        "q": 400,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Blötlägg ströbrödet i mjölken några minuter. Blanda med blandfärs, finhackad lök, ägg, salt och svartpeppar.",
+      "Forma tolv stora bullar för fyra portioner. Bryn runt om i olja.",
+      "Mortla grönpepparn och fräs med hackad vitlök i olivolja. Rör ner tomater, vatten och smulad buljongtärning.",
+      "Låt bullarna sjuda i såsen under lock i 10–15 minuter eller tills de är helt genomkokta.",
+      "Koka spaghettin. Servera med köttbullarna, tomatsåsen och hackad persilja."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk",
+      "Ägg"
+    ],
+    "notes": "Från grunden används blandfärs med nöt och fläsk. Söndagsvarianten använder nötfärs.",
+    "photo": "recipes/dinner-100030.webp",
+    "icons": [
+      "tomato",
+      "garlic",
+      "pasta"
+    ],
+    "edited": true,
+    "meatballs": {
+      "sides": [
+        {
+          "name": "Krossade tomater",
+          "q": 400,
+          "unit": "g"
+        },
+        {
+          "name": "Olivolja",
+          "q": 30,
+          "unit": "ml",
+          "measure": "msk"
+        },
+        {
+          "name": "Vitlöksklyfta",
+          "q": 2,
+          "unit": "st"
+        },
+        {
+          "name": "Torkad grönpeppar",
+          "q": 10,
+          "unit": "ml",
+          "measure": "tsk"
+        },
+        {
+          "name": "Vatten",
+          "q": 200,
+          "unit": "ml"
+        },
+        {
+          "name": "Köttbuljongtärning",
+          "q": 1,
+          "unit": "st"
+        },
+        {
+          "name": "Persilja",
+          "q": 10,
+          "unit": "g"
+        },
+        {
+          "name": "Spaghetti",
+          "q": 400,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Mortla grönpepparn och fräs med hackad vitlök i olivolja. Rör ner tomater, vatten och smulad buljongtärning.",
+        "Låt såsen puttra ihop. Lägg i de färdigstekta köttbullarna av nötfärs och värm tills de är genomvarma.",
+        "Koka spaghettin. Servera med köttbullarna, tomatsåsen och hackad persilja."
+      ],
+      "minutes": 20
+    },
+    "source": "https://www.ica.se/recept/kottbullar-i-tomatsas-722787/"
+  },
+  {
+    "id": 100031,
+    "title": "Frikadeller i krämig tomatsås",
+    "minutes": 30,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Vispgrädde",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 30,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Ägg",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml",
+        "measure": "tsk"
+      },
+      {
+        "name": "Cheddarost",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Torkad oregano",
+        "q": 15,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Tomatsås arrabbiata",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Pasta",
+        "q": 400,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Blanda ägg och ströbröd med en femtedel av grädden. Låt stå några minuter.",
+      "Tillsätt färs, rivet citronskal, riven cheddar, oregano och salt. Forma cirka 24 frikadeller för fyra portioner.",
+      "Värm arrabbiatasåsen med vatten och resten av grädden.",
+      "Lägg frikadellerna direkt i såsen och sjud försiktigt 10–15 minuter eller tills de är helt genomkokta.",
+      "Koka pastan och servera med frikadeller och sås."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk",
+      "Ägg"
+    ],
+    "notes": "Från grunden sjuds frikadellerna direkt i såsen.",
+    "photo": "recipes/dinner-100031.webp",
+    "icons": [
+      "cheese",
+      "lemon",
+      "tomato"
+    ],
+    "edited": true,
+    "meatballs": {
+      "sides": [
+        {
+          "name": "Cheddarost",
+          "q": 150,
+          "unit": "g"
+        },
+        {
+          "name": "Citron",
+          "q": 1,
+          "unit": "st"
+        },
+        {
+          "name": "Torkad oregano",
+          "q": 15,
+          "unit": "ml",
+          "measure": "msk"
+        },
+        {
+          "name": "Tomatsås arrabbiata",
+          "q": 400,
+          "unit": "ml"
+        },
+        {
+          "name": "Vatten",
+          "q": 100,
+          "unit": "ml"
+        },
+        {
+          "name": "Pasta",
+          "q": 400,
+          "unit": "g"
+        },
+        {
+          "name": "Vispgrädde",
+          "q": 200,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Koka pastan. Riv cheddar och det gula skalet från citronen.",
+        "Värm arrabbiatasåsen med vatten, grädde och oregano. Låt de förberedda köttbullarna bli genomvarma i såsen.",
+        "Ta pannan från värmen. Rör ner cheddar och citronskal. Servera med pastan."
+      ],
+      "minutes": 15
+    },
+    "source": "https://www.arla.se/recept/frikadeller/"
   }
 ]
+const sideDB = {
+  "ingredients": {
+    "Kokt ris": {
+      "grams": 100,
+      "aliases": [
+        "ris",
+        "kokt jasminris",
+        "kokt basmatiris"
+      ]
+    },
+    "Kokt potatis": {
+      "grams": 175,
+      "aliases": [
+        "potatis",
+        "kokta potatisar",
+        "kokta potatis"
+      ]
+    },
+    "Kokt pasta": {
+      "grams": 150,
+      "aliases": [
+        "pasta",
+        "kokt spaghetti",
+        "kokt fusilli"
+      ]
+    }
+  },
+  "recipes": {
+    "2": {
+      "side": "Ris",
+      "dropFirst": true,
+      "options": [
+        {
+          "use": "Kokt potatis",
+          "title": "Kyckling med varm potatis och morötter",
+          "step": "Dela den kokta potatisen och värm under lock med lite vatten tills den är genomvarm. Servera med kycklingen och morötterna."
+        },
+        {
+          "use": "Kokt ris",
+          "title": "Kyckling med uppvärmt ris",
+          "step": "Värm riset med lite vatten under lock och rör om tills det är rykande varmt. Servera med kycklingen."
+        }
+      ]
+    },
+    "9": {
+      "side": "Ris",
+      "main": [],
+      "options": [
+        {
+          "use": "Kokt ris",
+          "title": "Stekt ris med grönsaker på risrester",
+          "step": "Stek hackad lök och rivna morötter. Vänd ner det kokta riset och stek under omrörning tills det är rykande varmt."
+        }
+      ]
+    },
+    "100019": {
+      "side": "Potatis",
+      "main": [
+        "Sätt ugnen på 200 °C. Lägg laxen i en form, krydda och pressa över lite citron.",
+        "Tillaga laxen i ugnen tills den är klar, cirka 15–20 minuter beroende på tjocklek. Gör tillbehöret under tiden."
+      ],
+      "options": [
+        {
+          "use": "Kokt ris",
+          "title": "Lax med citronstekt ris",
+          "minutes": 25,
+          "step": "Stek det kokta riset i oljan under omrörning tills det är rykande varmt. Smaka av med citronsaft och servera med laxen."
+        },
+        {
+          "use": "Kokt potatis",
+          "title": "Lax med citronstekt potatis",
+          "minutes": 25,
+          "step": "Skiva den kokta potatisen. Stek i oljan tills skivorna är gyllene och genomvarma. Pressa över citron och servera med laxen."
+        }
+      ]
+    },
+    "100028": {
+      "side": "Jasminris",
+      "dropFirst": true,
+      "options": [
+        {
+          "use": "Kokt ris",
+          "title": "Thaiköttbullar med uppvärmt ris",
+          "step": "Värm det kokta riset med en skvätt vatten under lock. Rör om tills allt är rykande varmt. Servera med curryn."
+        }
+      ]
+    },
+    "100030": {
+      "side": "Spaghetti",
+      "dropLast": true,
+      "options": [
+        {
+          "use": "Kokt pasta",
+          "title": "Köttbullar med pasta i tomatsås",
+          "step": "Vänd ner den kokta pastan i tomatsåsen och värm tills hela rätten är rykande varm. Toppa med persilja."
+        },
+        {
+          "use": "Kokt potatis",
+          "title": "Köttbullar med potatis i tomatsås",
+          "step": "Tärna den kokta potatisen och låt den bli genomvarm i tomatsåsen. Toppa med persilja."
+        }
+      ]
+    }
+  }
+}
