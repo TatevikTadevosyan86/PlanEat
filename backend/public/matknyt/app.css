@@ -2282,3 +2282,20 @@ article.A .profileList {
   border: 1px solid var(--pine);
   color: var(--pine);
 }
+
+.A .ingredientsPick details {
+  border-top: 1px solid var(--line);
+  padding: 4px 0;
+}
+.A .ingredientsPick summary, .A .prepHow summary {
+  padding: 11px 0;
+  color: var(--pine);
+  font-size: 14px;
+  font-weight: 600;
+}
+.A .ingredientsPick .chips label { min-height: 44px; }
+.A .ingredientsPick details .chips { margin-top: 0; }
+.A .prepHow { margin: 0 0 8px; }
+.A .prepHow p { color: var(--muted); font-size: 14px; }
+.A .sunday .row label { min-width: 0; overflow-wrap: anywhere; }
+.A .sunday [data-weight] { width: 82px; flex-shrink: 0; }
