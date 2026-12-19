@@ -1,5 +1,5 @@
-const appBuild = '7e211b268eef2aba'
-const appVersion = '1.4.0'
+const appBuild = '66f9a9fa262ab96b'
+const appVersion = '1.5.0'
 const base = [
   [
     'Kycklingtacos',
@@ -1437,6 +1437,25 @@ function mountApp(user, sync, resume) {
   const ballSafe = () =>
     !ballBase.some((x) => prefs?.avoid.includes(x.name)) &&
     !['Vete', 'Mjölk', 'Ägg'].some((a) => prefs?.allergy.includes(a))
+  function chickenOptions() {
+    const ids = pickedRecipes().filter((k) => meatIndex(k) === 1)
+    return (
+      '<details class="ballOptions" open><summary>En plåt, flera middagar</summary><p class="sub">Välj rätter till samma ugnsstekta kyckling. Vi använder varje rätt högst en gång.</p>' +
+      ids
+        .map(
+          (k) =>
+            '<label><input type="checkbox" data-chicken="' +
+            k +
+            '" ' +
+            ((mince.skipChicken || []).includes(k) ? '' : 'checked') +
+            '>' +
+            escapeText(recipes[k][0]) +
+            '</label>'
+        )
+        .join('') +
+      '</details>'
+    )
+  }
   function ballOptions() {
     if (draftWeights?.[3] == null) return ''
     const ids = pickedRecipes().filter((k) => meatIndex(k) === 3 && ballSafe())
@@ -1460,8 +1479,8 @@ function mountApp(user, sync, resume) {
   }
   const roastSteps = [
     'Krydda rostbiffen milt och ugnsstek den enligt anvisningen för köttbiten. Skiva den tvärs över fibrerna.',
-    'Krydda kycklinglårfiléerna milt. Ugnsstek i 200 °C tills de är helt genomstekta. Skär i bitar.',
-    'Bryn färsen i omgångar och smula den tills den är genomstekt. Vänta med tacokrydda och sås till serveringsdagen.',
+    'Lägg alla kycklinglårfiléer i ett lager på en eller flera plåtar. Krydda milt och ugnsstek i 200 °C tills kycklingen är helt genomstekt. Skär i bitar och fördela efter antal portioner. Vänta med såser och kryddblandningar till middagsdagen.',
+    'Bryn färsen i omgångar och smula den tills den är genomstekt. Spara den naturell till veckans rätter.',
     'Låt ströbrödet svälla i mjölken i 5 minuter. Riv löken och blanda med färs, ägg, salt och peppar. Rulla små köttbullar och stek dem helt igenom i smör. Kyl snabbt i små portioner. Vänta med såser och topping till middagen.',
   ]
   // Keep the four existing slot numbers stable for previously synced weeks.
@@ -1476,7 +1495,7 @@ function mountApp(user, sync, resume) {
       [
         'Ugnsstekt rostbiff',
         'Ugnsstekt kyckling',
-        'Brynt nötfärs',
+        'Brynt nötfärs utan kryddor',
         'Köttbullar',
       ][i] || roastNames[i]
     )
@@ -1519,6 +1538,32 @@ function mountApp(user, sync, resume) {
           (sauce ? 'checked' : '') +
           '>Gör tomatsåsen klar på söndag</label><p class="sub">Tillsätt morot, tomat och vitlök till lökfärsen. På middagsdagen behöver du bara koka pasta och värma såsen.</p>'
         : '')
+    )
+  }
+  const looseMince = [2, 6, 7, 17]
+  function prepPreview(i) {
+    const shared = sharedOptions()
+    if (
+      !looseMince.includes(i) ||
+      looseMince.filter((j) => draftWeights?.[j] != null).length < 2
+    )
+      return prepHow(i, shared)
+    const start =
+      'Bryn all lös färs tillsammans tills den är genomstekt. Dela upp den innan du kryddar. '
+    if (i === 2) return start + 'Spara den här delen naturell.'
+    if (i === 6)
+      return (
+        start +
+        'Smaksätt bara tacodelen med tacokrydda och vatten. Sjud tills det mesta av vätskan kokat in.'
+      )
+    if (i === 17 && !shared.sauce)
+      return (
+        start +
+        'Vänd ner den här delen i stekt lök och smaka av med oregano och salt.'
+      )
+    return (
+      start +
+      'Fräs lök, vitlök och riven morot i olivolja. Tillsätt tomatpuré, krossade tomater, oregano och salt. Rör ner färsen till såsen och låt puttra i 20 minuter.'
     )
   }
   function prepHow(i, shared) {
@@ -1598,6 +1643,7 @@ function mountApp(user, sync, resume) {
     ['Fläskfärs', [14]],
     ['Lax', [12, 13], 150, 200],
     ['Röda linser', [15], 62.5, 90],
+    ['Grytbitar av nöt', [18]],
   ]
   const poolDraft = (key) => mince.pools?.[key] || { value: '', unit: 'kg' }
   function poolControls(choices) {
@@ -1772,9 +1818,10 @@ function mountApp(user, sync, resume) {
       portions.filter((r) => r.i === i).reduce((s, r) => s + r.raw, 0)
     const total = portions.reduce((s, r) => s + r.raw, 0)
     const kinds = [...new Set(portions.map((r) => r.i))]
-    const brown = amount(2) + amount(17)
+    const browned = looseMince.filter((i) => amount(i))
+    const brown = browned.reduce((sum, i) => sum + amount(i), 0)
     const mixed = shapes.reduce((s, i) => s + amount(i), 0)
-    const sauce = amount(7) + amount(17)
+    const sauce = amount(7) + (sunday.shared?.sauce ? amount(17) : 0)
     const batchButton = (indices, id, title) =>
       today() === shift(week, -1) &&
       indices.filter((i) => amount(i) && !sunday.done?.[i]).length > 1
@@ -1809,14 +1856,41 @@ function mountApp(user, sync, resume) {
           batchButton(shapes, 90, 'Alla biffar och bullar är klara') +
           '</li>'
         : '') +
-      (sunday.shared?.sauce && amount(17)
+      (brown
+        ? '<li><b>Bryn ' +
+          fmt(brown, 'g') +
+          ' nötfärs</b> i omgångar tills den är genomstekt. Krydda inte ännu.' +
+          (browned.length > 1
+            ? ' Dela den stekta färsen efter råvikterna ovan.'
+            : '') +
+          '</li>'
+        : '') +
+      (amount(2)
+        ? '<li>Lägg undan ' +
+          fmt(amount(2), 'g') +
+          ' (råvikt) naturell. Smaksätt först på middagsdagen.</li>'
+        : '') +
+      (amount(6)
+        ? '<li><b>Tacofärs · ' +
+          fmt(amount(6), 'g') +
+          '</b><p>' +
+          prepList(6, amount(6)) +
+          '</p>' +
+          (prepDishes[6].items.some((x) => x.name === 'Tacokrydda')
+            ? 'Rör ner tacokrydda och vatten i tacodelen. Sjud tills det mesta av vätskan kokat in.'
+            : escapeText(roastSteps[6])) +
+          '</li>'
+        : '') +
+      (sauce
         ? '<li><b>En köttfärssås · ' +
           fmt(sauce, 'g') +
           ' nötfärs</b><p>' +
           prepList(7, sauce) +
           '</p>' +
-          escapeText(roastSteps[7]) +
-          ' Dela upp till pastarätterna enligt råvikterna nedan.' +
+          'Fräs hackad lök, vitlök och riven morot i olivolja. Rör ner tomatpuré, krossade tomater, oregano och salt. Tillsätt den brynta färsen till såsen och låt puttra i 20 minuter.' +
+          (amount(7) && amount(17) && sunday.shared?.sauce
+            ? ' Dela upp till pastarätterna enligt råvikterna nedan.'
+            : '') +
           batchButton([7, 17], 91, 'Hela såsen är klar') +
           '</li>'
         : '') +
@@ -1832,12 +1906,12 @@ function mountApp(user, sync, resume) {
             .toLowerCase() +
           ' enligt stegen nedan.</li>'
         : '') +
-      (!sunday.shared?.sauce && amount(2) && amount(17)
-        ? '<li>Bryn ' +
-          fmt(brown, 'g') +
-          ' i omgångar utan kryddor. Dela den stekta färsen i samma proportioner som råvikten. Låt ' +
-          Math.round((amount(2) / brown) * 100) +
-          ' % vara naturell. Blanda resten med stekt lök och kryddor.</li>'
+      (!sunday.shared?.sauce && amount(17)
+        ? '<li><b>Lökfärs · ' +
+          fmt(amount(17), 'g') +
+          '</b><p>' +
+          prepList(17, amount(17)) +
+          '</p>Fräs hackad lök i olivolja. Vänd ner den avdelade färsen och smaka av med oregano och salt.</li>'
         : '') +
       '<li>Kyl den tillagade maten snabbt i små portioner. Märk varje förpackning med rätt och dag. Frys in portionerna för tisdag och senare.</li></ol></div>'
     )
@@ -1868,6 +1942,9 @@ function mountApp(user, sync, resume) {
         : 'Välj en eller flera. Lämna tomt för att laga på middagsdagen.') +
       '</p>' +
       (choices.some(minceType) ? minceControls() + sharedControls() : '') +
+      (choices.filter((i) => looseMince.includes(i) && on(i)).length > 1
+        ? '<p class="batch"><b>Bryn färsen en gång</b><br>Vi delar upp den före kryddningen. Köttbullar och biffar formas separat.</p>'
+        : '') +
       poolControls(choices) +
       choices
         .map((i) => {
@@ -1897,8 +1974,9 @@ function mountApp(user, sync, resume) {
                 '">' +
                 prepList(i, draftWeights[i], { shared: sharedOptions() }) +
                 '</p><p>' +
-                escapeText(prepHow(i, sharedOptions())) +
+                escapeText(prepPreview(i)) +
                 '</p></details>' +
+                (i === 1 ? chickenOptions() : '') +
                 (i === 3
                   ? '<label class="everyBall"><input type="checkbox" data-allballs ' +
                     (mince.all ? 'checked' : '') +
@@ -1975,6 +2053,7 @@ function mountApp(user, sync, resume) {
       (k) =>
         meatIndex(k) === i &&
         !prefs.avoid.includes(roastNames[i]) &&
+        (i !== 1 || !(mince.skipChicken || []).includes(k)) &&
         (i !== 3 || (ballSafe() && !ballExcluded.has(k)))
     )
   }
@@ -2015,6 +2094,16 @@ function mountApp(user, sync, resume) {
           Number(recent.includes(a)) - Number(recent.includes(b))
       )
     }
+    if (types.includes(1)) {
+      const preferred = [100024, 100022, 100048, 100049, 100023]
+      choices[1].sort(
+        (a, b) =>
+          (ratings[b] || 0) - (ratings[a] || 0) ||
+          Number((weeks[shift(week, -7)]?.plan || []).includes(a)) -
+            Number((weeks[shift(week, -7)]?.plan || []).includes(b)) ||
+          preferred.indexOf(a) - preferred.indexOf(b)
+      )
+    }
     const open = days
       .map((_, j) => j)
       .filter((j) => pickedDays[j] && editableDay(j))
@@ -2035,7 +2124,14 @@ function mountApp(user, sync, resume) {
           choices[3].length +
           ' olika köttbullsrätter passar. Välj färre dagar eller fler recept.'
       )
-    if (types.includes(2) && types.includes(17))
+    if (
+      types.includes(2) &&
+      types.includes(6) &&
+      !types.includes(7) &&
+      !types.includes(17)
+    )
+      choices[2].sort((a, b) => Number(b === 100026) - Number(a === 100026))
+    else if (types.includes(2) && types.includes(17))
       choices[2].sort((a, b) => Number(b === 7) - Number(a === 7))
     const required = all
       ? open.reduce((n, j) => n + dateCount(dateAt(j)), 0)
@@ -2481,7 +2577,7 @@ function mountApp(user, sync, resume) {
             (amount &&
             i >= 3 &&
             !(sunday.shared?.mix && shapes.includes(i)) &&
-            !(sunday.shared?.sauce && [7, 17].includes(i))
+            ![6, 7, 17].includes(i)
               ? '<p>' +
                 prepList(i, amount, {
                   ...sunday,
@@ -2489,14 +2585,8 @@ function mountApp(user, sync, resume) {
                 }) +
                 '</p>'
               : '') +
-            (amount
-              ? '<p>' +
-                (sunday.shared?.sauce && [7, 17].includes(i)
-                  ? 'Ta din del av den färdiga köttfärssåsen ovan.'
-                  : sunday.weights[2] && sunday.weights[17] && i === 17
-                    ? 'Använd den avdelade stekta färsen. Fräs hackad lök mjuk i oljan och blanda med färsen. Smaka av med oregano och salt.'
-                    : escapeText(prepHow(i, sunday.shared))) +
-                '</p>'
+            (amount && !looseMince.includes(i)
+              ? '<p>' + escapeText(prepHow(i, sunday.shared)) + '</p>'
               : '') +
             (sunday.done?.[i]
               ? '<b>✓ Förberett</b>'
@@ -2515,7 +2605,7 @@ function mountApp(user, sync, resume) {
                   prettyDate(r.date) +
                   ' · ' +
                   fmt(r.n, 'portion') +
-                  (minceType(i) || r.pooled
+                  (minceType(i) || i === 1 || r.pooled
                     ? ' · ' + fmt(r.raw, 'g') + ' råvikt'
                     : '') +
                   '</b><br>' +
@@ -5275,6 +5365,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       draw()
       return
     }
+    if (a.dataset.chicken !== undefined) {
+      const exclude = new Set(mince.skipChicken || [])
+      if (a.checked) exclude.delete(+a.dataset.chicken)
+      else exclude.add(+a.dataset.chicken)
+      mince.skipChicken = [...exclude]
+      showAllocation()
+      return
+    }
     if (a.dataset.ball !== undefined) {
       if (a.checked) ballExcluded.delete(+a.dataset.ball)
       else ballExcluded.add(+a.dataset.ball)
@@ -6327,6 +6425,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         .filter((k) => k != null)
       const usedMeals = [...fixed, ...reserved]
       // Do not turn a prepared meatball selection into extra raw meatball dinners.
+      if (nextSunday?.weights[1]) {
+        ids = ids.filter((k) => meatIndex(k) !== 1)
+        if (count > reserved.length && !ids.length) {
+          el.querySelector('[role=alert]').textContent =
+            'Kycklingen och övriga förberedelser räcker till ' +
+            reserved.length +
+            ' middagar. Välj fler rätter, öka mängden eller välj färre dagar.'
+          return
+        }
+      }
       if (nextSunday?.weights[3]) ids = ids.filter((k) => meatIndex(k) !== 3)
       for (const part of Object.values(nextSunday?.pools || {})) {
         ids = ids.filter(

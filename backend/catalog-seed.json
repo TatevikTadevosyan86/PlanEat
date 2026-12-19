@@ -3119,19 +3119,9 @@
         "unit": "ml"
       },
       {
-        "name": "Spiskummin",
-        "q": 10,
-        "unit": "ml"
-      },
-      {
-        "name": "Paprikapulver",
-        "q": 10,
-        "unit": "ml"
-      },
-      {
-        "name": "Salt",
-        "q": 5,
-        "unit": "ml"
+        "name": "Tacokrydda",
+        "q": 25,
+        "unit": "g"
       },
       {
         "name": "Vatten",
@@ -3165,7 +3155,7 @@
       }
     ],
     "steps": [
-      "Bryn färsen smulig i oljan tills den är genomstekt. Rör ner spiskummin, paprika, salt och vatten. Sjud tills det mesta av vätskan kokat in.",
+      "Bryn färsen smulig i oljan tills den är genomstekt. Rör ner tacokrydda och vatten. Sjud tills det mesta av vätskan kokat in.",
       "Koka riset enligt paketet. Tärna tomat och avokado och skär limen i klyftor.",
       "Värm tacofärsen med majs och en skvätt vatten tills allt är genomvarmt.",
       "Fördela ris, färs och grönsaker i skålar. Pressa över lime."
@@ -3177,14 +3167,14 @@
       "index": 6,
       "label": "Tacofärs",
       "portion": false,
-      "how": "Bryn färsen smulig i oljan tills den är genomstekt. Rör ner spiskummin, paprika, salt och vatten. Sjud tills det mesta av vätskan kokat in.",
+      "how": "Bryn färsen smulig i oljan tills den är genomstekt. Rör ner tacokrydda och vatten. Sjud tills det mesta av vätskan kokat in.",
       "minutes": 20,
       "steps": [
         "Koka riset enligt paketet. Tärna tomat och avokado och skär limen i klyftor.",
         "Värm tacofärsen med majs och en skvätt vatten tills allt är genomvarmt.",
         "Fördela ris, färs och grönsaker i skålar. Pressa över lime."
       ],
-      "count": 6,
+      "count": 4,
       "tail": false
     }
   },
@@ -4340,6 +4330,206 @@
         "Vänd ner köttbullarna och sjud tills de är genomvarma. Servera med matvete."
       ],
       "minutes": 20
+    }
+  },
+  {
+    "id": 100048,
+    "title": "Kycklingwraps med citronyoghurt",
+    "group": "Kyckling",
+    "servings": 4,
+    "minutes": 35,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Tortillabröd",
+        "q": 8,
+        "unit": "st"
+      },
+      {
+        "name": "Matyoghurt",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Sallad",
+        "q": 100,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Ugnsstek kycklinglårfiléerna i 200 °C tills de är helt genomstekta. Skär i bitar.",
+      "Rör ihop yoghurt med rivet citronskal och lite pressad citron. Skär gurkan i stavar och strimla salladen.",
+      "Värm den tillagade kycklingen under lock med en skvätt vatten tills den är genomvarm.",
+      "Fördela kyckling, gurka och sallad på tortillabröden. Klicka på citronyoghurt och rulla ihop."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "reuse": {
+      "name": "Tillagad kyckling",
+      "grams": 100,
+      "steps": [
+        "Rör ihop yoghurt med rivet citronskal och lite pressad citron. Skär gurkan i stavar och strimla salladen.",
+        "Värm den tillagade kycklingen under lock med en skvätt vatten tills den är genomvarm.",
+        "Fördela kyckling, gurka och sallad på tortillabröden. Klicka på citronyoghurt och rulla ihop."
+      ]
+    }
+  },
+  {
+    "id": 100049,
+    "title": "Kycklingpasta med spenat och citron",
+    "group": "Kyckling",
+    "servings": 4,
+    "minutes": 35,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Pasta",
+        "q": 360,
+        "unit": "g"
+      },
+      {
+        "name": "Spenat",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Grädde",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Ugnsstek kycklinglårfiléerna i 200 °C tills de är helt genomstekta. Skär i bitar.",
+      "Koka pastan och spara lite pastavatten innan du häller av den.",
+      "Fräs hackad vitlök i olivolja. Vänd ner spenaten och häll på grädden. Låt sjuda en stund.",
+      "Värm den tillagade kycklingen i såsen tills den är genomvarm. Blanda med pasta och rivet citronskal. Späd med pastavatten och smaka av med citronsaft."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk"
+    ],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "reuse": {
+      "name": "Tillagad kyckling",
+      "grams": 100,
+      "steps": [
+        "Koka pastan och spara lite pastavatten innan du häller av den.",
+        "Fräs hackad vitlök i olivolja. Vänd ner spenaten och häll på grädden. Låt sjuda en stund.",
+        "Värm den tillagade kycklingen i såsen tills den är genomvarm. Blanda med pasta och rivet citronskal. Späd med pastavatten och smaka av med citronsaft."
+      ]
+    }
+  },
+  {
+    "id": 100050,
+    "title": "Grytbitar av nöt med paprika och ris",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 130,
+    "items": [
+      {
+        "name": "Grytbitar av nöt",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "Koka riset enligt anvisningen på paketet.",
+      "Strimla paprikan och sjud med krossade tomater och paprikapulver tills paprikan mjuknat.",
+      "Tillsätt de färdigkokta grytbitarna med lite av skyn. Låt sjuda tills köttet är genomvarmt. Servera med ris."
+    ],
+    "allergens": [],
+    "photo": "",
+    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "prep": {
+      "index": 18,
+      "label": "Långkokta grytbitar av nöt",
+      "count": 5,
+      "minutes": 20,
+      "how": "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "steps": [
+        "Koka riset enligt anvisningen på paketet.",
+        "Strimla paprikan och sjud med krossade tomater och paprikapulver tills paprikan mjuknat.",
+        "Tillsätt de färdigkokta grytbitarna med lite av skyn. Låt sjuda tills köttet är genomvarmt. Servera med ris."
+      ]
     }
   }
 ]

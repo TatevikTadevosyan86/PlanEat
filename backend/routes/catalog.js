@@ -180,7 +180,32 @@ async function initialize() {
     },
     { $set: { 'recipes.$.prep': roses.prep }, $inc: { revision: 1 } }
   )
-  const prepRecipes = seed.filter((d) => d.prep || d.meatballs)
+  const bowl = seed.find((d) => d.id === 100034)
+  await Catalog.updateOne(
+    {
+      _id: scope,
+      recipes: {
+        $elemMatch: {
+          id: bowl.id,
+          title: bowl.title,
+          edited: { $ne: true },
+          'prep.count': 6,
+          'items.name': 'Spiskummin',
+        },
+      },
+    },
+    {
+      $set: {
+        'recipes.$.items': bowl.items,
+        'recipes.$.steps': bowl.steps,
+        'recipes.$.prep': bowl.prep,
+      },
+      $inc: { revision: 1 },
+    }
+  )
+  const prepRecipes = seed.filter(
+    (d) => d.prep || d.meatballs || [100048, 100049].includes(d.id)
+  )
   await Catalog.bulkWrite(
     prepRecipes.map((d) => ({
       updateOne: {
