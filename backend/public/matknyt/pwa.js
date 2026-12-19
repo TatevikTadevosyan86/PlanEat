@@ -23,11 +23,73 @@
     failed = false
   const install =
     'Öppna i Safari, tryck på Dela och välj Lägg till på hemskärmen. Öppna sedan Matknyt från den nya ikonen.'
+  // A new shell can take control while the current document finishes editing or cooking.
+  const workers = navigator.serviceWorker
+  let pending = false,
+    reloading = false,
+    lastCheck = 0
+  function applyUpdate() {
+    if (
+      !pending ||
+      reloading ||
+      document.hidden ||
+      document.querySelector('dialog[open],form,[data-awake]:checked')
+    )
+      return
+    const screen = document.querySelector('main article[data-screen]')?.dataset
+      .screen
+    if (!['home', 'profile', 'welcome'].includes(screen)) return
+    // Avoid a refresh loop if the network serves a different release during rollout.
+    try {
+      const key = 'matknyt.lastRefresh'
+      if (sessionStorage.getItem(key) === appBuild) return
+      sessionStorage.setItem(key, appBuild)
+    } catch {}
+    reloading = true
+    location.reload()
+  }
+  function askVersion() {
+    workers.controller?.postMessage('matknyt:version')
+  }
+  workers.addEventListener('message', (event) => {
+    if (
+      event.source !== workers.controller ||
+      event.data?.type !== 'matknyt:version' ||
+      typeof appBuild === 'undefined' ||
+      appBuild.startsWith('__')
+    )
+      return
+    pending = event.data.build !== appBuild
+    if (!pending)
+      try {
+        sessionStorage.removeItem('matknyt.lastRefresh')
+      } catch {}
+    applyUpdate()
+  })
+  workers.addEventListener('controllerchange', askVersion)
+  function checkUpdate() {
+    if (document.hidden) return
+    applyUpdate()
+    if (!registration || !navigator.onLine || Date.now() - lastCheck < 30000)
+      return
+    lastCheck = Date.now()
+    askVersion()
+    registration.update().catch(() => {})
+  }
+  new MutationObserver(applyUpdate).observe(document.querySelector('main'), {
+    childList: true,
+    subtree: true,
+  })
+  window.addEventListener('pageshow', checkUpdate)
+  window.addEventListener('online', checkUpdate)
+  document.addEventListener('visibilitychange', checkUpdate)
+  setInterval(checkUpdate, 15 * 60 * 1000)
   const ready = navigator.serviceWorker
     .register('./sw.js', { updateViaCache: 'none' })
     .then(() => navigator.serviceWorker.ready)
     .then((reg) => {
       registration = reg
+      askVersion()
       offlineReady = true
       paintStatus()
       return reg

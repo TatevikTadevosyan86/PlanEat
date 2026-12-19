@@ -1,3 +1,5 @@
+const appBuild = 'c9574bfbe1740ac9'
+const appVersion = '1.1.0'
 const base = [
   [
     'Kycklingtacos',
@@ -3621,7 +3623,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           btn('syncNow', 'Synka nu') +
           btn('logout', 'Logga ut')
         : '') +
-      '</div>'
+      '<p class="sub" data-app-version>Matknyt · Version ' +
+      appVersion +
+      (appBuild.startsWith('__') ? '' : ' · Bygge ' + appBuild.slice(0, 8)) +
+      '</p></div>'
     )
   }
   function sizePage() {
