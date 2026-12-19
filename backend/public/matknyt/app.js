@@ -1,4 +1,4 @@
-const appBuild = 'c9574bfbe1740ac9'
+const appBuild = '91a39e28e30a1f29'
 const appVersion = '1.1.0'
 const base = [
   [
@@ -1513,8 +1513,14 @@ function mountApp(user, sync, resume) {
               ' · 125 g nötfärs per portion'
             : roastNames[i] +
               ' · upp till ' +
-              Math.floor(q / (125 * people)) +
-              ' middagar för ' +
+              Math.min(
+                Math.floor(q / (125 * people)),
+                (i === 0 && picks['Nötkött']?.length
+                  ? roastAlternatives()
+                  : pickedRecipes()
+                ).filter((k) => meatIndex(k) === i).length
+              ) +
+              ' olika middagar för ' +
               people
       )
       .filter(Boolean)
@@ -1579,8 +1585,8 @@ function mountApp(user, sync, resume) {
       if (pos < 0) continue
       const j = open.splice(pos, 1)[0]
       left[i] -= dateCount(dateAt(j)) * 125
-      slots[j] = choices[i][used[i]++ % choices[i].length]
-      if (i !== 3 || used[i] < choices[i].length) queue.push(i)
+      slots[j] = choices[i][used[i]++]
+      if (used[i] < choices[i].length) queue.push(i)
     }
     // Space meatball dinners across selected days, preserving guest portion counts.
     if (types.includes(3)) {
@@ -4254,7 +4260,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         ${mode === 'smart' ? '<label class="batch"><input type="checkbox" data-sides ' + (sideEnabled ? 'checked' : '') + '> Anpassa tillbehör efter mina rester</label>' : ''}
         ${mode === 'smart' ? advancePicker() : '<p class="sub">Rätterna lagas på middagsdagen.</p>'}
         <p class="sub">Vi planerar bara de markerade dagarna.</p>
-        <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['newDinners', 'Nya recept'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><p class="sub">Rätter kan upprepas om urvalet är litet.</p><p role="alert"></p>` +
+        <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['newDinners', 'Nya recept'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><p class="sub">Vi frågar innan samma rätt planeras flera gånger.</p><p role="alert"></p>` +
         btn(
           'generate',
           plan.length ? 'Ersätt veckomenyn' : 'Skapa veckomeny',
@@ -5565,22 +5571,40 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           return
         }
       }
-      const candidates = ids
-      if (
-        !nextSunday &&
-        candidates.length === 1 &&
-        count > 1 &&
-        !confirm(
-          'Bara ' +
-            recipes[candidates[0]][0] +
-            ' passar. Vill du äta samma rätt alla ' +
-            count +
-            ' dagar?'
+
+      // Reserve all Sunday dishes before filling even the first open day.
+      const reserved = Object.values(nextSunday?.slots || {})
+      const fixed = days
+        .map(
+          (_, j) =>
+            cooked[dateAt(j)]?.recipe ?? (dateAt(j) < today() ? plan[j] : null)
         )
+        .filter((k) => k != null)
+      const usedMeals = [...fixed, ...reserved]
+      // Do not turn a prepared meatball selection into extra raw meatball dinners.
+      if (nextSunday?.weights[3]) ids = ids.filter((k) => meatIndex(k) !== 3)
+      const pending = new Set(requested())
+      for (const id of reserved) pending.delete(slotKey(id))
+      const openCount = count - reserved.length
+      if (
+        pending.size > openCount ||
+        [...pending].some((key) => !ids.some((k) => preferenceKey(k) === key))
       ) {
         el.querySelector('[role=alert]').textContent =
-          'Välj fler receptkällor eller planera en enda dag.'
+          'Alla råvaror får inte plats med valda förberedelser. Välj fler dagar eller ändra urvalet.'
         return
+      }
+      const distinct = ids.filter((k) => !usedMeals.includes(k)).length
+      if (openCount > distinct || reserved.some((k) => fixed.includes(k))) {
+        const message =
+          'Du har valt ' +
+          count +
+          ' middagar. Vill du tillåta att samma rätt återkommer den här veckan? Välj Avbryt för att ändra urvalet.'
+        if (!confirm(message)) {
+          el.querySelector('[role=alert]').textContent =
+            'Välj fler råvaror, fler receptkällor eller färre dagar.'
+          return
+        }
       }
       if (
         plan.some((k, j) => plannedDay(j)) &&
@@ -5658,39 +5682,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           ratings[b] - ratings[a] || Number(!!custom(b)) - Number(!!custom(a))
       )
       const remaining = supplies(stockForWeek())
-      if (sunday && requested().length) {
-        const supplied = new Set(Object.values(sunday.slots).map(slotKey))
-        const fresh = ids.filter(
-          (k) =>
-            !sunday.weights[meatIndex(k)] || !supplied.has(preferenceKey(k))
-        )
-        if (fresh.length) ids = fresh
-        else if (sunday.weights[3] && ids.some((k) => meatIndex(k) !== 3))
-          ids = ids.filter((k) => meatIndex(k) !== 3)
-      } else if (sunday) {
-        const other = ids.filter(
-          (k) =>
-            meatIndex(k) < 0 &&
-            !['Kyckling', 'Nötkött'].includes(publishedDishes[k]?.group)
-        )
-        if (
-          sunday.weights[3] &&
-          !ids.some((k) => meatIndex(k) < 0) &&
-          pickedDays.some(
-            (yes, j) => yes && editableDay(j) && sunday.slots[j] == null
-          )
-        ) {
-          // Never silently add another raw meatball recipe for an unallocated day.
-          ids = ids.filter((k) => meatIndex(k) !== 3)
-        }
-        if (other.length) ids = other
-        else if (ids.some((k) => meatIndex(k) < 0))
-          ids = ids.filter((k) => meatIndex(k) < 0)
-      }
-      const pending = new Set(requested())
-      for (const id of Object.values(sunday?.slots || {}))
-        pending.delete(slotKey(id))
-      let pool = []
+
+      // Prefer other mains for free days, but keep alternate recipes in scope
+      // when the preferred subset is smaller than the number of open days.
+      const freshMain = (k) =>
+        !sunday ||
+        (meatIndex(k) < 0 &&
+          !['Kyckling', 'Nötkött'].includes(publishedDishes[k]?.group))
+
       const generated = []
       const previous = plan
       // Price each planned batch against the new menu while scoring the other days.
@@ -5704,18 +5703,31 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
 
         if (sunday?.slots[j] != null) {
           const meal = sunday.slots[j]
+          generated.push(meal)
           allocate(meal, dateCount(date), remaining, recipes, needs, date)
           return meal
         }
-        if (!pool.length) pool = ids.slice()
-        const wanted = (k) => !pending.size || pending.has(preferenceKey(k))
+
+        const eligibleIds = ids.filter(
+          (k) => !pending.size || pending.has(preferenceKey(k))
+        )
+        const occurrences = (k) => usedMeals.filter((id) => id === k).length
+        const minUses = Math.min(...eligibleIds.map(occurrences))
+        let pool = eligibleIds.filter((k) => occurrences(k) === minUses)
+        if (minUses > 0) {
+          // Spread repeats out even when the user explicitly accepts a short list.
+          const away = pool.filter(
+            (k) => k !== generated.at(-1) && k !== sunday?.slots[j + 1]
+          )
+          if (away.length) pool = away
+        }
+        if (sunday && pool.some(freshMain)) pool = pool.filter(freshMain)
         if (mode === 'smart') {
           // Compare candidates against identical stock. Only the chosen meal consumes it.
 
           let best = null,
             index = 0
           pool.forEach((k, j) => {
-            if (!wanted(k)) return
             const trial = allocate(
               k,
               dateCount(date),
@@ -5738,21 +5750,18 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               index = j
             }
           })
-          const [meal] = pool.splice(index, 1)
+          const meal = pool[index]
+          usedMeals.push(meal)
+          generated.push(meal)
           pending.delete(preferenceKey(meal))
           allocate(meal, dateCount(date), remaining, recipes, needs, date)
           return meal
         }
-        const idx =
-          mode === 'fresh' && generated.length
-            ? pool.findIndex(
-                (k) => wanted(k) && chicken(k) !== chicken(generated.at(-1))
-              )
-            : 0
-        const meal = pool.splice(
-          pending.size ? pool.findIndex(wanted) : Math.max(0, idx),
-          1
-        )[0]
+        const meal = generated.length
+          ? (pool.find((k) => chicken(k) !== chicken(generated.at(-1))) ??
+            pool[0])
+          : pool[0]
+        usedMeals.push(meal)
         pending.delete(preferenceKey(meal))
         generated.push(meal)
         return meal
