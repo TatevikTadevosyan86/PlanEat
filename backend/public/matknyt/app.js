@@ -1,5 +1,5 @@
-const appBuild = '12435d24cb417a60'
-const appVersion = '1.6.1'
+const appBuild = '387a1c451e00773e'
+const appVersion = '1.7.0'
 const base = [
   [
     'Kycklingtacos',
@@ -1456,7 +1456,9 @@ function mountApp(user, sync, resume) {
       .filter((k) => meatIndex(k) === i)
       .sort((a, b) => batchOrder[i].indexOf(a) - batchOrder[i].indexOf(b))
     return (
-      '<details class="ballOptions" open><summary>' +
+      '<details class="ballOptions" data-fold="batch-' +
+      i +
+      '"><summary>' +
       (beef ? 'Ett långkok, flera middagar' : 'En plåt, flera middagar') +
       '</summary><p class="sub">' +
       (beef
@@ -1484,7 +1486,7 @@ function mountApp(user, sync, resume) {
     if (draftWeights?.[3] == null) return ''
     const ids = pickedRecipes().filter((k) => meatIndex(k) === 3 && ballSafe())
     return (
-      '<details class="ballOptions"><summary>Välj rätter med köttbullar</summary><p class="sub">Vi varierar såserna och varvar med dina andra huvudrätter. Avmarkera det du vill hoppa över.</p>' +
+      '<details class="ballOptions" data-fold="balls"><summary>Välj rätter med köttbullar</summary><p class="sub">Vi varierar såserna och varvar med dina andra huvudrätter. Avmarkera det du vill hoppa över.</p>' +
       (ids
         .map(
           (k) =>
@@ -1710,49 +1712,14 @@ function mountApp(user, sync, resume) {
   }
   function updatePool(key, patch) {
     mince.pools = { ...mince.pools, [key]: { ...poolDraft(key), ...patch } }
-    updateYield()
     showAllocation()
-  }
-  function showPools() {
-    for (const node of el.querySelectorAll('[data-pool-result]')) {
-      const key = +node.dataset.poolResult
-      const indices = pools[key][1].filter((i) => draftWeights?.[i] != null)
-      const active = !!poolDraft(key).value.trim()
-      node.textContent = ''
-      for (const i of indices) {
-        const field = el.querySelector('[data-weight="' + i + '"]')
-        if (field) {
-          field.disabled = active
-          field.value = active ? '' : draftWeights[i]
-        }
-      }
-      if (!active) continue
-      try {
-        const result = buildSunday(pickedRecipes())
-        const part = result.pools[key]
-        node.innerHTML =
-          indices
-            .map((i) => {
-              const field = el.querySelector('[data-weight="' + i + '"]')
-              if (field) field.value = result.weights[i]
-              const label = el.querySelector('[data-prep-list="' + i + '"]')
-              if (label)
-                label.innerHTML = prepList(i, result.weights[i], result)
-              return prepTitle(i) + ' · ' + fmt(result.weights[i], 'g')
-            })
-            .join('<br>') +
-          '<br>' +
-          part.dinners +
-          (part.dinners === 1 ? ' middag' : ' middagar') +
-          (part.spare ? ' · ' + fmt(part.spare, 'g') + ' kvar' : '')
-      } catch (err) {
-        node.textContent = err.message
-      }
-    }
   }
   function minceTotal(entry = mince, name = 'nötfärs') {
     if (!entry.value.trim()) return null
-    const raw = entry.value.trim().replace(',', '.')
+    const raw = entry.value
+      .trim()
+      .replace(/^(\d{1,2})[ \u00a0\u202f](\d{3})$/, '$1$2')
+      .replace(',', '.')
     const grams = Number(raw) * (entry.unit === 'kg' ? 1000 : 1)
     if (
       !/^\d+(\.\d{1,3})?$/.test(raw) ||
@@ -1777,62 +1744,91 @@ function mountApp(user, sync, resume) {
     )
   }
   function showAllocation() {
-    updateYield()
-    showPools()
-    const node = el.querySelector('[data-allocation]')
-    if (!node) return
+    if (!el.querySelector('.inlinePrep')) return
     const auto = !!mince.value.trim()
-    el.querySelector('[data-small-portions]').hidden = !auto
-    for (const input of el.querySelectorAll('[data-weight]')) {
-      if (minceType(+input.dataset.weight)) {
-        input.disabled = auto || (+input.dataset.weight === 3 && mince.all)
-        if (!input.disabled) input.value = draftWeights[+input.dataset.weight]
+    const small = el.querySelector('[data-small-portions]')
+    if (small) small.hidden = !auto
+    let result = null,
+      problem = ''
+    if (draftWeights?.some((q) => q != null)) {
+      try {
+        result = buildSunday(pickedRecipes())
+      } catch (e) {
+        problem = e.message
       }
     }
-    const ids =
-      draftWeights
-        ?.map((q, i) => (q != null && minceType(i) ? i : null))
-        .filter((i) => i != null) || []
-    const summary = el.querySelector('[data-yield="Nötkött"]')
-    if (summary) summary.hidden = !summary.textContent
-    node.textContent = ''
-    if (!auto && !mince.all) return
-    for (const i of ids) {
-      const input = el.querySelector('[data-weight="' + i + '"]')
-      if (input) input.value = ''
-      const label = el.querySelector('[data-prep-list="' + i + '"]')
-      if (label) label.textContent = ''
-    }
-    try {
-      minceTotal()
-      if (!ids.length) {
-        node.textContent = 'Välj vad du vill förbereda nedan.'
-        return
+    const weights = result?.weights || draftWeights || []
+    for (const panel of el.querySelectorAll('.inlinePrep')) {
+      const indices = [...panel.querySelectorAll('[data-roast]:checked')].map(
+        (x) => +x.dataset.roast
+      )
+      const totals = new Map()
+      for (const i of indices) {
+        const key = pools.findIndex(([, ids]) => ids.includes(i))
+        const name = minceType(i) ? 'Nötfärs' : pools[key]?.[0] || roastNames[i]
+        const fixed = minceType(i)
+          ? auto || (i === 3 && mince.all)
+          : !!poolDraft(key).value.trim()
+        const amount = weights[i]
+        const display =
+          byPortion(i) && !fixed
+            ? (amount / 125) * (pools[key][2] || 125)
+            : amount
+        totals.set(name, (totals.get(name) || 0) + display)
+        const field = panel.querySelector('[data-weight="' + i + '"]')
+        if (field) {
+          field.disabled = fixed
+          field.closest('label').hidden = fixed
+          if (document.activeElement !== field) field.value = amount
+        }
+        const label = panel.querySelector('[data-prep-list="' + i + '"]')
+        if (label) label.innerHTML = result ? prepList(i, amount, result) : ''
       }
-      const w = buildSunday(pickedRecipes())
-      const split = w.split
-      node.innerHTML =
-        '<b>' +
-        fmt(split.used, 'g') +
-        ' · ' +
-        split.dinners +
-        ' ' +
-        (split.dinners === 1 ? 'middag' : 'middagar') +
-        '</b><br>' +
-        fmt(Math.round(split.used / split.people), 'g') +
-        ' per person och middag' +
-        (split.spare
-          ? '<br>' + fmt(split.spare, 'g') + ' kvar att frysa separat'
-          : '')
-      for (const i of ids) {
-        const q = w.weights[i]
-        const input = el.querySelector('[data-weight="' + i + '"]')
-        if (input) input.value = q
-        const label = el.querySelector('[data-prep-list="' + i + '"]')
-        if (label) label.innerHTML = prepList(i, q, w)
+      const summary = panel.querySelector('[data-estimate]')
+      const note = panel.querySelector('[data-problem]')
+      if (note) note.textContent = problem
+      if (summary) {
+        const dinners = Object.values(result?.slots || {}).filter((k) =>
+          indices.includes(meatIndex(k))
+        ).length
+        summary.textContent = problem
+          ? 'Kontrollera mängder'
+          : !indices.length
+            ? 'Ange totalvikt'
+            : Array.from(totals, ([name, q]) => name + ' ' + fmt(q, 'g')).join(
+                ' · '
+              ) +
+              ' · ' +
+              dinners +
+              (dinners === 1 ? ' middag' : ' middagar')
       }
-    } catch (error) {
-      node.textContent = error.message
+      for (const input of panel.querySelectorAll('[data-pool],[data-mince]')) {
+        const key = input.dataset.pool
+        const entry = key === undefined ? mince : poolDraft(key)
+        const name = key === undefined ? 'Nötfärs' : pools[key][0]
+        const q = totals.get(name)
+        input.placeholder =
+          q && !problem
+            ? fmt(q / (entry.unit === 'kg' ? 1000 : 1), '').trim()
+            : 'Ange mängd'
+        const status =
+          key === undefined
+            ? panel.querySelector('[data-allocation]')
+            : panel.querySelector('[data-pool-result="' + key + '"]')
+        const part = key === undefined ? result?.split : result?.pools?.[key]
+        status.textContent =
+          problem ||
+          (part
+            ? part.dinners +
+              (part.dinners === 1 ? ' middag' : ' middagar') +
+              (part.people
+                ? ' · ' +
+                  fmt(Math.round(part.used / part.people), 'g') +
+                  ' per person'
+                : '') +
+              (part.spare ? ' · ' + fmt(part.spare, 'g') + ' över' : '')
+            : '')
+      }
     }
   }
   function minceOverview(rows) {
@@ -1948,6 +1944,13 @@ function mountApp(user, sync, resume) {
       .filter((i) => allowed[i] && prepGroup(i) === group)
     if (!choices.length) return '<p class="sub">Lagas på middagsdagen.</p>'
     const on = (i) => draftWeights?.[i] != null
+    const more = choices.filter(
+      (i) =>
+        choices.length > 4 &&
+        !on(i) &&
+        (minceType(i) ? ![2, 3].includes(i) : !picks[group]?.length && i !== 18)
+    )
+    const primary = choices.filter((i) => !more.includes(i))
     const heading =
       week <= current
         ? 'Förbered på söndag inför nästa vecka'
@@ -1965,16 +1968,23 @@ function mountApp(user, sync, resume) {
         ? 'Förbered sås eller tillbehör. Laga laxen på middagsdagen.'
         : 'Välj en eller flera. Lämna tomt för att laga på middagsdagen.') +
       '</p>' +
-      (choices.some(minceType) ? minceControls() + sharedControls() : '') +
+      (choices.some(minceType) ? sharedControls() : '') +
       (choices.filter((i) => looseMince.includes(i) && on(i)).length > 1
         ? '<p class="batch"><b>Bryn färsen en gång</b><br>Vi delar upp den före kryddningen. Köttbullar och biffar formas separat.</p>'
         : '') +
-      poolControls(choices) +
-      choices
+      weightPanel(group, choices) +
+      [...primary, ...more]
         .map((i) => {
           const title = prepTitle(i)
-          const portions = byPortion(i)
+
           return (
+            (i === more[0]
+              ? '<details class="morePrep" data-fold="more-' +
+                group +
+                '"><summary>Fler förberedelser (' +
+                more.length +
+                ')</summary>'
+              : '') +
             '<div class="prepOption"><div class="row"><label><input type="checkbox" data-roast="' +
             i +
             '" ' +
@@ -1982,18 +1992,11 @@ function mountApp(user, sync, resume) {
             '>' +
             title +
             '</label>' +
-            (on(i) && !portions
-              ? '<input type="number" inputmode="numeric" min="1" max="30000" data-weight="' +
-                i +
-                '" aria-label="' +
-                title +
-                ' i gram" value="' +
-                Number(draftWeights[i]) +
-                '"> g'
-              : '') +
             '</div>' +
             (on(i)
-              ? '<details class="prepHow"><summary>Så gör du</summary><p class="sub" data-prep-list="' +
+              ? '<details class="prepHow" data-fold="how-' +
+                i +
+                '"><summary>Så gör du</summary><p class="sub" data-prep-list="' +
                 i +
                 '">' +
                 prepList(i, draftWeights[i], { shared: sharedOptions() }) +
@@ -2012,13 +2015,7 @@ function mountApp(user, sync, resume) {
           )
         })
         .join('') +
-      (choices.some(on)
-        ? '<p class="sub" data-yield="' +
-          group +
-          '" aria-live="polite">' +
-          yieldText(group) +
-          '</p>'
-        : '') +
+      (more.length ? '</details>' : '') +
       '<label class="sameDay"><input type="checkbox" data-sameday="' +
       group +
       '" ' +
@@ -2026,49 +2023,33 @@ function mountApp(user, sync, resume) {
       '>Tillaga på middagsdagen</label></div>'
     )
   }
-  function updateYield() {
-    for (const node of el.querySelectorAll('[data-prep-list]')) {
-      const i = +node.dataset.prepList
-      node.innerHTML = prepList(i, draftWeights[i], { shared: sharedOptions() })
-    }
-    for (const node of el.querySelectorAll('[data-yield]'))
-      node.innerHTML = yieldText(node.dataset.yield)
-  }
-  function yieldText(group) {
-    if (!draftWeights) return ''
-    const mince = [2, 3, 4, 5, 6, 7, 16, 17].reduce(
-      (n, i) => n + (draftWeights[i] || 0),
-      0
-    )
-    const result =
-      group === 'Nötkött' && mince && !el.querySelector('[data-mince]')?.value
-        ? ['Nötfärs totalt · ' + fmt(mince, 'g')]
-        : []
-    for (const [i, q] of draftWeights.entries()) {
-      if (q == null || prepGroup(i) !== group) continue
-      if (minceType(i) && el.querySelector('[data-mince]')?.value) continue
-      if (
-        pools.some(
-          ([, indices], key) =>
-            indices.includes(i) && poolDraft(key).value.trim()
+  function weightPanel(group, choices) {
+    const active = choices.filter((i) => draftWeights?.[i] != null)
+    if (!active.length) return ''
+    return (
+      '<details class="weightPanel" data-fold="weights-' +
+      group +
+      '"><summary><span data-estimate></span> <b>Ändra</b></summary>' +
+      '<p class="sub">Tomt fält ger en uppskattning utifrån portioner och valda dagar.</p>' +
+      (active.some(minceType) ? minceControls() : '') +
+      poolControls(choices) +
+      active
+        .filter((i) => !byPortion(i))
+        .map(
+          (i) =>
+            '<label class="weightLine">' +
+            prepTitle(i) +
+            '<input type="number" inputmode="numeric" min="1" max="30000" data-weight="' +
+            i +
+            '" aria-label="' +
+            prepTitle(i) +
+            ' i gram" value="' +
+            Number(draftWeights[i]) +
+            '"> g</label>'
         )
-      )
-        continue
-      const matches = prepChoices(i, pickedRecipes()).length
-      const n = byPortion(i)
-        ? 1
-        : Math.min(Math.floor(q / (125 * people)), matches)
-      result.push(
-        prepTitle(i) +
-          ' · ' +
-          (n
-            ? n + ' ' + (n === 1 ? 'middag' : 'middagar')
-            : 'ingen hel middag') +
-          ' för ' +
-          people
-      )
-    }
-    return result.join('<br>')
+        .join('') +
+      '</details><p data-problem role="status"></p>'
+    )
   }
   function prepChoices(i, ids) {
     return (
@@ -2106,6 +2087,7 @@ function mountApp(user, sync, resume) {
     const total = minceTypes.length ? minceTotal() : null
     const all = !!(mince.all && types.includes(3))
     const auto = total != null || all
+    const suggested = (i) => mince.suggest?.[i] && !sunday?.done?.[i]
     const left = draftWeights.map((q, i) =>
         sunday?.done?.[i] && q != null ? Math.min(q, sunday.done[i]) : q
       ),
@@ -2192,10 +2174,25 @@ function mountApp(user, sync, resume) {
       })
       for (const i of selected) poolByIndex[i] = part
     })
+    // Unedited amounts grow with the assigned dinners, including guest portions.
+    for (const i of types)
+      if (suggested(i) && !(auto && minceType(i)) && !poolByIndex[i]) {
+        left[i] = 30000
+        if (i === 3 && !all) choices[i] = choices[i].slice(0, 3)
+      }
     const queue = types.slice().sort((a, b) => left[a] - left[b])
     if (auto || Object.keys(groups).length)
       open.sort((a, b) => dateCount(dateAt(a)) - dateCount(dateAt(b)))
+    // Give each selected preparation one dinner, then use explicit amounts
+    // before growing the automatically estimated batches.
+    const queuePriority = (i) =>
+      !used[i]
+        ? 0
+        : poolByIndex[i] || (auto && minceType(i)) || !suggested(i)
+          ? 1
+          : 2
     while (queue.length && open.length > freshDays) {
+      queue.sort((a, b) => queuePriority(a) - queuePriority(b))
       const i = queue.shift()
       const shared = auto && minceType(i)
       const pool = poolByIndex[i]
@@ -2254,6 +2251,9 @@ function mountApp(user, sync, resume) {
           '. Välj fler dagar eller öka mängden till minst 125 g per person.'
       )
     const weights = draftWeights.slice()
+    for (const i of types)
+      if (suggested(i) && !(auto && minceType(i)) && !poolByIndex[i])
+        weights[i] = 30000 - left[i]
     let split = null
     if (auto) {
       const servings = {}
@@ -2694,6 +2694,7 @@ function mountApp(user, sync, resume) {
     ).filter(
       (x) => x.left && (!x.expiry || (x.expiry >= week && x.expiry >= today()))
     )
+    if (!rows.length) return btn('left', '＋ Lägg till rester', 'mini')
     return (
       '<div class="batch"><h2>Har du rester kvar?</h2><p class="sub">' +
       (rows.length
@@ -3751,13 +3752,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       return updatePool(e.target.dataset.pool, { value: e.target.value })
     if (e.target.hasAttribute('data-mince')) {
       mince.value = e.target.value
-      updateYield()
       showAllocation()
       return
     }
     if (e.target.dataset.weight !== undefined) {
-      draftWeights[+e.target.dataset.weight] = Number(e.target.value)
-      updateYield()
+      const i = +e.target.dataset.weight
+      mince.suggest = { ...mince.suggest, [i]: !e.target.value }
+      draftWeights[i] = e.target.value ? Number(e.target.value) : people * 125
       showAllocation()
       return
     }
@@ -5050,9 +5051,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         `<small>${weekTitle(week)}</small><h1>Planera veckan</h1>${dayPicker()}<label>Portioner<select>${Array.from({ length: 8 }, (_, k) => `<option ${people === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label>
         <div class="votes"><button data-action="smart" aria-pressed="${mode === 'smart'}">Smart</button><button data-action="fresh" aria-pressed="${mode === 'fresh'}">Fresh</button></div>
         ${ingredientPicker()}${leftoverChoices()}
-        ${mode === 'smart' ? '<label class="batch"><input type="checkbox" data-sides ' + (sideEnabled ? 'checked' : '') + '> Anpassa tillbehör efter mina rester</label>' : ''}
-        <p class="sub">Vi planerar bara de markerade dagarna.</p>
-        <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['newDinners', 'Nya recept'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><p class="sub">Vi frågar innan samma rätt planeras flera gånger.</p><p role="alert"></p>` +
+        ${mode === 'smart' && stock.some((x) => x.left) ? '<label class="batch"><input type="checkbox" data-sides ' + (sideEnabled ? 'checked' : '') + '> Anpassa tillbehör efter mina rester</label>' : ''}
+        <details data-fold="sources"><summary>Receptkällor · ${scope ? 'Eget urval' : checked.filter(Boolean).length === sources.length ? 'Alla' : 'Eget urval'}</summary>
+        <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['newDinners', 'Nya recept'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><p class="sub">Vi frågar innan samma rätt planeras flera gånger.</p></details><p role="alert"></p>` +
         btn(
           'generate',
           plan.length ? 'Ersätt veckomenyn' : 'Skapa veckomeny',
@@ -5347,6 +5348,12 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               ].includes(page)
             ? 'book'
             : page
+    const expandedOptions =
+      page === 'plan'
+        ? [...el.querySelectorAll('details[data-fold][open]')].map(
+            (x) => x.dataset.fold
+          )
+        : []
     el.innerHTML = `<article class="A" data-screen="${page}"><div class="top">${btn('home', 'Matknyt', 'brand')}${profileMenu()}</div><div class="content">${temporary ? 'Sparas bara under besöket.' : ''}${html}</div><nav ${page === 'prefs' ? 'style=display:none' : ''}>${['Hem', 'Vecka', 'Recept', 'Skafferi', 'Inköp'].map((l, k) => btn(tabs[k], `<svg viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>${l}`, tabs[k] === navPage ? 'active' : '')).join('')}</nav></article>`
     if (shared) {
       el.querySelector('.top').insertAdjacentHTML(
@@ -5355,7 +5362,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       )
     }
     sync?.paint()
-    if (page === 'plan') showAllocation()
+    if (page === 'plan') {
+      for (const field of el.querySelectorAll('details[data-fold]'))
+        if (expandedOptions.includes(field.dataset.fold)) field.open = true
+      showAllocation()
+    }
     if (recipeKey) {
       const toggle = el.querySelector('[data-awake]')
       if (toggle) {
@@ -5414,7 +5425,6 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (a.dataset.ball !== undefined) {
       if (a.checked) ballExcluded.delete(+a.dataset.ball)
       else ballExcluded.add(+a.dataset.ball)
-      updateYield()
       showAllocation()
       return
     }
@@ -5425,7 +5435,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         )
       )
       if (a.dataset.sameday === 'Nötkött')
-        mince = { value: '', unit: 'kg', all: false, stretch: false }
+        mince = {
+          ...mince,
+          value: '',
+          unit: 'kg',
+          all: false,
+          stretch: false,
+          mix: false,
+          sauce: false,
+          skipBeef: [],
+        }
       mince.pools = keptPools
       if (draftWeights)
         draftWeights = draftWeights.map((q, i) =>
@@ -5458,24 +5477,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       }
       if (i !== 3 || !a.checked) mince.all = false
       draftWeights ??= roastNames.map(() => null)
-      draftWeights[i] = a.checked
-        ? people *
-          (i === 3
-            ? 375
-            : i === 18 && requested().length === 1
-              ? 125 *
-                Math.max(
-                  1,
-                  Math.min(
-                    5,
-                    pickedDays.filter(Boolean).length,
-                    prepChoices(i, pickedRecipes()).length
-                  )
-                )
-              : i >= 4
-                ? 125
-                : 300)
-        : null
+      mince.suggest = { ...mince.suggest, [i]: a.checked }
+      draftWeights[i] = a.checked ? people * 125 : null
       reconcileChoices()
       prepDay = 'Söndag'
       draw()
@@ -5547,15 +5550,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       reconcileChoices()
       draw()
     } else if (a.tagName === 'SELECT') {
-      const old = people
       people = +a.value
-      if (draftWeights)
-        draftWeights = draftWeights.map((q, i) =>
-          q != null &&
-          (byPortion(i) || q === old * (i === 3 ? 375 : i >= 4 ? 125 : 300))
-            ? people * (i === 3 ? 375 : i >= 4 ? 125 : 300)
-            : q
-        )
       if (page === 'plan' && draftWeights) draw()
     }
   }
@@ -6579,54 +6574,48 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       activeSources = checked.slice()
       undo = null
 
-      const chicken = (k) =>
-        dinnerCatalog[k]?.group === 'Kyckling' ||
-        recipes[k][4].startsWith('Kyckling')
-      // Rotate the eligible catalog by week.
-      {
-        const order = [
-          24, 6, 12, 19, 1, 7, 22, 14, 9, 16, 20, 2, 23, 10, 15, 4, 8, 21, 17,
-          5, 11, 3, 13, 18,
-        ]
-        const offset =
-          (Math.floor(Date.parse(week) / 604800000) * 7) % order.length
-        // Distribute the five variations through the ordinary weekly rotation.
-        for (const [j, id] of catalogIds
-          .filter((k) => meatIndex(k) === 3)
-          .entries())
-          order.splice(j * 5, 0, id - 100000)
-        const rotation = order
-          .slice(offset)
-          .concat(order.slice(0, offset))
-          .map((n) => 100000 + n)
-          .filter((id) => recipes[id])
-        const recent = new Set(weeks[shift(week, -7)]?.plan || [])
-        const originals = ids.filter((k) => !dinnerCatalog[k])
-        const mixed = catalogIds
-          .filter((id) => !rotation.includes(id))
-          .reverse()
-          .concat(
-            rotation
-              .flatMap((id, j) => [id, originals[j]])
-              .concat(originals.slice(rotation.length))
-          )
-        ids = mixed
-          .filter((id) => ids.includes(id))
-          .sort((a, b) => Number(recent.has(a)) - Number(recent.has(b)))
+      // Shuffle the entire eligible set reproducibly so newly added IDs never
+      // jump ahead of the rest of the catalog when a score is tied.
+      let seed = Math.floor(Date.parse(week) / 604800000)
+      for (let i = ids.length - 1; i > 0; i--) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+        const n = Math.floor((seed / 4294967296) * (i + 1))
+        ;[ids[i], ids[n]] = [ids[n], ids[i]]
       }
-      ids.sort(
-        (a, b) =>
-          ratings[b] - ratings[a] || Number(!!custom(b)) - Number(!!custom(a))
-      )
+      const recent = new Set(weeks[shift(week, -7)]?.plan || [])
       const remaining = supplies(stockForWeek())
-
-      // Prefer other mains for free days, but keep alternate recipes in scope
-      // when the preferred subset is smaller than the number of open days.
-      const freshMain = (k) =>
-        !sunday ||
-        (meatIndex(k) < 0 &&
-          !['Kyckling', 'Nötkött'].includes(publishedDishes[k]?.group))
-
+      const mainGroup = (k) => publishedDishes[k]?.group || 'Egna recept'
+      // Reserved Sunday slots are already in usedMeals. Only rank unfilled days.
+      function dinnerScore(k, j, trial) {
+        const group = mainGroup(k)
+        const times = usedMeals.filter((id) => mainGroup(id) === group).length
+        const adjacent = [generated.at(-1), sunday?.slots[j + 1]].some(
+          (id) => id != null && mainGroup(id) === group
+        )
+        const minutes = Number(trial?.side?.minutes || recipes[k][2])
+        const weekday = j < 5
+        const timeCost = !weekday
+          ? 0
+          : minutes > 60
+            ? 16
+            : minutes > 35
+              ? 7
+              : minutes >= 15
+                ? 0
+                : 1
+        const coverage = trial
+          ? trial.coverage / Math.max(1, trial.items.length)
+          : 0
+        return (
+          (ratings[k] || 0) * 3 +
+          (custom(k) ? 2 : 0) +
+          coverage * 2 -
+          timeCost -
+          5 * times -
+          (adjacent ? 6 : 0) -
+          (recent.has(k) ? 3 : 0)
+        )
+      }
       const generated = []
       const previous = plan
       // Price each planned batch against the new menu while scoring the other days.
@@ -6658,46 +6647,35 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           )
           if (away.length) pool = away
         }
-        if (sunday && pool.some(freshMain)) pool = pool.filter(freshMain)
-        if (mode === 'smart') {
-          // Compare candidates against identical stock. Only the chosen meal consumes it.
-
-          let best = null,
-            index = 0
-          pool.forEach((k, j) => {
-            const trial = allocate(
-              k,
-              dateCount(date),
-              new Map(remaining),
-              recipes,
-              needs,
-              date
-            )
-            if (
-              !best ||
-              trial.earliest < best.earliest ||
-              (trial.earliest === best.earliest &&
-                (trial.urgency > best.urgency ||
-                  (trial.urgency === best.urgency &&
-                    (trial.score > best.score ||
-                      (trial.score === best.score &&
-                        trial.coverage > best.coverage)))))
-            ) {
-              best = trial
-              index = j
-            }
-          })
-          const meal = pool[index]
-          usedMeals.push(meal)
-          generated.push(meal)
-          pending.delete(preferenceKey(meal))
+        // Preserve Smart's expiry and leftover priorities. Ordinary pantry
+        // coverage can break close ties without dominating the full week.
+        const ranked = pool.map((k) => {
+          const trial =
+            mode === 'smart'
+              ? allocate(
+                  k,
+                  dateCount(date),
+                  new Map(remaining),
+                  recipes,
+                  needs,
+                  date
+                )
+              : null
+          return { k, trial, score: dinnerScore(k, j, trial) }
+        })
+        ranked.sort((a, b) => {
+          if (a.trial && b.trial) {
+            const priority =
+              a.trial.earliest.localeCompare(b.trial.earliest) ||
+              b.trial.urgency - a.trial.urgency ||
+              b.trial.score - a.trial.score
+            if (priority) return priority
+          }
+          return b.score - a.score
+        })
+        const meal = ranked[0].k
+        if (mode === 'smart')
           allocate(meal, dateCount(date), remaining, recipes, needs, date)
-          return meal
-        }
-        const meal = generated.length
-          ? (pool.find((k) => chicken(k) !== chicken(generated.at(-1))) ??
-            pool[0])
-          : pool[0]
         usedMeals.push(meal)
         pending.delete(preferenceKey(meal))
         generated.push(meal)

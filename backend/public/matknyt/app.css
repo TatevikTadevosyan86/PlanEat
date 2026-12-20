@@ -2312,8 +2312,22 @@ article.A .profileList {
 
 .A .minceTotal {margin:14px 0; padding:12px; background:#f4f6ef; border-radius:12px}
 .A .minceTotal label {padding:0; margin:4px 0; background:none}
-.A .minceTotal .row {gap:8px}
-.A .minceTotal input[data-mince] {width:100%; min-width:0; flex:1; font-size:16px; padding:10px; border:1px solid var(--line);border-radius:10px}
+.A .minceTotal .row {display:grid; grid-template-columns:minmax(0,1fr) 70px;gap:8px}
+.A .minceTotal .row input,.A .minceTotal .row select,.A .inlinePrep input[data-weight] {
+  box-sizing:border-box; width:100%; min-width:0; min-height:48px; margin:0;
+  color:var(--pine); background:white; font-size:18px; font-weight:600; font-variant-numeric:tabular-nums;
+  padding:10px; border:1px solid #90ab9e; border-radius:10px;
+}
+.A .weightPanel {margin:10px 0; padding:10px; border-radius:12px;background:#eff5ef}
+.A .weightPanel summary {padding:4px 0; font-size:15px;line-height:1.55}
+.A .weightPanel summary b {display:inline-block;text-decoration:underline;margin-left:4px}
+.A .weightPanel .minceTotal {margin:6px 0; padding:0;background:transparent}
+.A .weightPanel label.weightLine {display:grid; grid-template-columns:minmax(0,1fr) 100px auto;align-items:center;gap:6px;padding:4px 0;margin:0;background:transparent;font-size:14px;overflow-wrap:anywhere}
+.A .weightPanel label.weightLine[hidden],.A [data-problem]:empty {display:none}
+.A .inlinePrep [data-problem] {font-size:14px;color:#903b20}
+.A .inlinePrep .ballOptions {padding:8px 10px;margin:6px 0 10px}
+.A .inlinePrep .ballOptions summary {padding:4px 0}
+.A .minceTotal input::placeholder {color:#587064; opacity:1}
 .A .minceTotal [hidden] {display:none}
 .A .minceTotal [data-allocation]:not(:empty) {padding-top:8px; font-size:14px}
 .A .inlinePrep [data-weight]:disabled {color:var(--pine); opacity:1; background:var(--sage); border-color:transparent; -webkit-text-fill-color:var(--pine)}
