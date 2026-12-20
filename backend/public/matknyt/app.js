@@ -1,5 +1,5 @@
-const appBuild = '63b1da7bd99f88a8'
-const appVersion = '1.8.0'
+const appBuild = '043064e43fe1e13b'
+const appVersion = '1.8.1'
 const base = [
   [
     'Kycklingtacos',
@@ -1168,8 +1168,7 @@ function mountApp(user, sync, resume) {
     scheduled = prefs?.scheduled || prepDay
 
   let day = 2,
-    activeSources = checked.slice(),
-    undo = null
+    activeSources = checked.slice()
   let scope = '',
     activeScope = ''
   let current = monday(),
@@ -1381,7 +1380,6 @@ function mountApp(user, sync, resume) {
     confirmed = data.confirmed?.slice() || []
     carry = confirmed.slice()
     resetDays()
-    undo = null
   }
   function invalidate(test) {
     const clean = (date, meals) => {
@@ -1830,6 +1828,8 @@ function mountApp(user, sync, resume) {
     const amount = (i) =>
       portions.filter((r) => r.i === i).reduce((s, r) => s + r.raw, 0)
     const total = portions.reduce((s, r) => s + r.raw, 0)
+    const spare = sunday.split && sunday.mince?.value
+      ? Math.max(0, sunday.split.used + sunday.split.spare - total) : 0
     const kinds = [...new Set(portions.map((r) => r.i))]
     const browned = looseMince.filter((i) => amount(i))
     const brown = browned.reduce((sum, i) => sum + amount(i), 0)
@@ -1848,9 +1848,9 @@ function mountApp(user, sync, resume) {
         .map((i) => prepTitle(i) + ' · ' + fmt(amount(i), 'g'))
         .join('<br>') +
       '</p>' +
-      (sunday.split?.spare
+      (spare
         ? '<p>' +
-          fmt(sunday.split.spare, 'g') +
+          fmt(spare, 'g') +
           ' blir över. Frys in separat.</p>'
         : '') +
       '<ol><li>Väg upp råvarorna innan du börjar.</li>' +
@@ -2332,6 +2332,8 @@ function mountApp(user, sync, resume) {
     const planned = { ...w.sunday.split?.servings }
     for (const part of Object.values(w.sunday.pools || {}))
       Object.assign(planned, part.servings)
+    // Prefer exact dates. Fall back to the old ID-only format for previously moved meals.
+    const dated = Object.entries(slots).every(([j,k]) => w.plan[j] === k)
     const reserved = Object.values(slots)
     const limits = weights.map((q, i) => Math.min(q, w.sunday.done?.[i] || q))
     const rows = []
@@ -2339,7 +2341,7 @@ function mountApp(user, sync, resume) {
       if (k == null) continue
       const i = meatIndex(k),
         idx = reserved.indexOf(k)
-      if (i < 0 || idx < 0) continue
+      if (i < 0 || idx < 0 || (dated && slots[j] !== k)) continue
       const date = shift(start, j),
         n = dateCount(date, w.people)
       const needed =
@@ -2561,6 +2563,7 @@ function mountApp(user, sync, resume) {
         q: x.q - (deductions.get(x.id) || 0) / factors[x.unit],
       }))
       .filter((x) => x.q > 1e-8)
+    dinnerUndo = null
     sunday = { ...sunday, done: { ...sunday.done, [i]: amount } }
     cookUndo = null
     save()
@@ -2568,6 +2571,8 @@ function mountApp(user, sync, resume) {
   }
   function sundayGuide() {
     const rows = sundayRows(week, { plan, sunday, people })
+    const assigned = i => rows.filter(r=>r.i===i).reduce((sum,r)=>sum+r.raw,0)
+    const assignedTotal = part => part.selected.reduce((sum,i)=>sum+assigned(i),0)
     return (
       '<small>' +
       weekTitle(week) +
@@ -2575,18 +2580,19 @@ function mountApp(user, sync, resume) {
       prettyDate(shift(week, -1)) +
       ' · Dela upp maten efter antal portioner. Kyl snabbt. Vikter avser råvaror före tillagning.</p>' +
       Object.values(sunday.pools || {})
+        .filter(part=>part.selected.some(assigned))
         .map(
           (part) =>
             '<div class="batch"><h2>' +
             escapeText(part.name) +
             ' · ' +
-            fmt(part.grams, 'g') +
+            fmt(assignedTotal(part), 'g') +
             '</h2>' +
-            part.selected
-              .map((i) => prepTitle(i) + ' · ' + fmt(sunday.weights[i], 'g'))
+            part.selected.filter(assigned)
+              .map((i) => prepTitle(i) + ' · ' + fmt(assigned(i), 'g'))
               .join('<br>') +
-            (part.spare
-              ? '<p>' + fmt(part.spare, 'g') + ' kvar utanför menyn.</p>'
+            (part.grams > assignedTotal(part)
+              ? '<p>' + fmt(part.grams-assignedTotal(part), 'g') + ' kvar utanför menyn.</p>'
               : '') +
             '</div>'
         )
@@ -2594,7 +2600,8 @@ function mountApp(user, sync, resume) {
       minceOverview(rows) +
       roastNames
         .map((name, i) => {
-          if (!sunday.weights[i]) return ''
+          if (!assigned(i) && !sunday.done?.[i]) return ''
+          if (!assigned(i)) return '<div class="batch"><b>' + escapeText(prepTitle(i)) + ' · ✓ Förberett</b><p>Ingår inte längre i menyn. Spara det som finns kvar som rester i Skafferi.</p></div>'
           const group = rows.filter((r) => r.i === i),
             amount = group.reduce((s, r) => s + r.raw, 0)
           return (
@@ -2917,7 +2924,9 @@ function mountApp(user, sync, resume) {
       )
       .join('')
     return (
-      '<div class="inlineChoices"><b>Nya rätter från receptbanken</b>' +
+      '<div class="inlineChoices">' +
+      (!home && canMove() ? btn('moveDay' + day, 'Flytta till en annan dag', 'moveLink') : '') +
+      '<b>Nya rätter från receptbanken</b>' +
       (options ? '<div class="stockform"><input type="search" data-find-meal aria-label="Sök bland förslag" placeholder="Sök recept eller råvara"></div>'+options+'<p data-empty-meals hidden>Inga träffar bland förslagen.</p>' :
         '<p class="sub">Inga fler recept matchar dina val utanför veckomenyn.</p>' +
           btn('plan', 'Se receptkällor')) +
@@ -3511,6 +3520,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       if (target) {
         if (n === people) delete specialMeals[target]
         else specialMeals[target] = n
+        resizeSuggestedBatches()
+        reconcileShopping()
+        dinnerUndo = null
         save()
       } else previewCount = n
       box.close()
@@ -3749,7 +3761,6 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     refreshRecipes()
     ratings[id] ??= 0
     if (blocked(id)) invalidate((k) => k === id)
-    undo = null
     save()
     return ''
   }
@@ -4766,7 +4777,6 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         total: fields.total.valueAsNumber,
       }
       carry = confirmed.slice()
-      undo = null
       dinnerUndo = null
       const keys = shopping(
         plan,
@@ -5231,7 +5241,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         '<div class="row weekHead"><h2>Middagar</h2>' +
         btn('plan', 'Ändra plan') +
         '</div>' +
-        (sunday ||
+        ((sunday && (sundayRows(week,{plan,sunday,people}).length || Object.keys(sunday.done || {}).length)) ||
         plan.some(
           (k, j) => k != null && batches[j] > 0 && active.includes(mainOf(k))
         )
@@ -5247,14 +5257,12 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         (confirmed.length && !usage.flat().length
           ? '<p class="sub">Inga valda rester passar veckans recept och mängdenheter.</p>'
           : '') +
-        '<p class="sub">Dra bilden till en annan dag för att byta plats.</p>' +
-        (undo ? btn('undo', '↶ Ångra senaste ändringen') : '') +
         plan
           .map((k, j) =>
             k == null
               ? dateAt(j) < today()
                 ? ''
-                : '<div class="row skippedDay"><b>' +
+                : '<div class="row skippedDay" data-empty-day="' + j + '"><b>' +
                   days[j] +
                   '</b><span>Ingen middag</span></div>'
               : dateAt(j) < today() && !isCooked(j)
@@ -5266,7 +5274,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
                       'dinnerDay' + j,
                       sidePlans[j]
                     )
-                  : `<div class="row" data-day="${j}">${line(k, days[j] + (sundayFor(k, dateAt(j)) ? ' · Söndagsplan' : '') + (weekCounts()[j] !== people ? ' · ' + fmt(weekCounts()[j], 'portion') : ''), 'dinnerDay' + j, sidePlans[j])}<button class="edit" title="${expanded && day === j ? 'Stäng' : 'Välj en ny rätt från receptbanken'}" aria-expanded="${expanded && day === j}" aria-label="${expanded && day === j ? 'Stäng' : 'Välj en ny rätt från receptbanken för'} ${days[j]}" data-action="edit${j}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${expanded && day === j ? 'M6 6L18 18M6 18L18 6' : 'M20 10a8 8 0 1 0 0 5M20 4v6h-6'}"/></svg></button></div>${usage[j].length ? `<p class="sub" style="margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pale)">${usage[j].every((x) => x.left) ? 'Använd rester' : 'Använd hemma'} · ${usage[j].map((x) => fmt(x.amount, x.unit) + ' ' + escapeText(x.name.toLowerCase()) + (x.date ? ' (' + expiryLabel(x.date) + ')' : '')).join(', ')}</p>` : ''}${expanded && day === j ? choicesPanel() : ''}`
+                  : `<div class="row" data-day="${j}">${line(k, days[j] + (sundayFor(k, dateAt(j)) ? ' · Söndagsplan' : '') + (weekCounts()[j] !== people ? ' · ' + fmt(weekCounts()[j], 'portion') : ''), 'dinnerDay' + j, sidePlans[j])}<button class="edit" title="${expanded && day === j ? 'Stäng' : 'Flytta eller byt middag'}" aria-expanded="${expanded && day === j}" aria-label="${expanded && day === j ? 'Stäng' : 'Flytta eller byt middag för'} ${days[j]}" data-action="edit${j}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${expanded && day === j ? 'M6 6L18 18M6 18L18 6' : 'M20 10a8 8 0 1 0 0 5M20 4v6h-6'}"/></svg></button></div>${usage[j].length ? `<p class="sub" style="margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pale)">${usage[j].every((x) => x.left) ? 'Använd rester' : 'Använd hemma'} · ${usage[j].map((x) => fmt(x.amount, x.unit) + ' ' + escapeText(x.name.toLowerCase()) + (x.date ? ' (' + expiryLabel(x.date) + ')' : '')).join(', ')}</p>` : ''}${expanded && day === j ? choicesPanel() : ''}`
           )
           .join('')
     else if (page === 'book') html = library()
@@ -5693,74 +5701,199 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       if (page === 'plan' && draftWeights) draw()
     }
   }
-  let drag = null,
+  // Move dinner choices, never the number of guests or the cooking history of a date.
+  function menuSnapshot() {
+    return { plan: plan.slice(), sunday, originalsOnly: { ...originalsOnly },
+      bought: new Set(bought), confirmed: confirmed.slice() }
+  }
+  function restoreMenu(previous) {
+    ;({ plan, sunday, originalsOnly, bought, confirmed } = previous)
+    carry = confirmed.slice()
+  }
+  function reconcileShopping() {
+    const required = shopping(plan, weekCounts(), stockForWeek(), [], recipes,
+      needs, week, [], cooked)
+    const keys = required.map(x => x.name + '-' + x.unit + '-' + x.q)
+    bought = new Set(keys.filter(key => bought.has(key)))
+  }
+  function reviseDinner(from, replacement, to = null) {
+    const old = menuSnapshot()
+    const moving = to !== null
+    if (moving) {
+      ;[plan[from], plan[to]] = [plan[to], plan[from]]
+    } else plan[from] = replacement
+    for (const j of moving ? [from, to] : [from]) {
+      const other = j === from ? to : from
+      delete originalsOnly[dateAt(j)]
+      if (moving && plan[j] != null && old.originalsOnly[dateAt(other)] === plan[j])
+        originalsOnly[dateAt(j)] = plan[j]
+    }
+    if (sunday) {
+      // Older versions kept the original slot dates after a drag. Match those
+      // recipe IDs once, preferring exact dates for repeated dinners.
+      const slots = {}
+      const unmatched = []
+      for (const [j, k] of Object.entries(sunday.slots)) {
+        if (k == null) continue
+        if (old.plan[j] === k) slots[j] = k
+        else unmatched.push(k)
+      }
+      for (const k of unmatched) {
+        const j = old.plan.findIndex((id, i) => id === k && slots[i] == null)
+        if (j >= 0) slots[j] = k
+      }
+      if (moving) {
+        const first = slots[from], second = slots[to]
+        delete slots[from]
+        delete slots[to]
+        if (first != null) slots[to] = first
+        if (second != null) slots[from] = second
+      } else {
+        const i = meatIndex(replacement)
+        const compatible = i >= 0 && sunday.weights[i] != null &&
+          prepChoices(i, [replacement]).includes(replacement)
+        delete slots[from]
+        if (compatible) slots[from] = replacement
+      }
+      sunday = { ...sunday, slots }
+      resizeSuggestedBatches()
+    }
+    return old
+  }
+  function resizeSuggestedBatches() {
+    if (!sunday) return
+    const weights = sunday.weights.slice()
+    const pooled = { ...sunday.split?.servings }
+    for (const part of Object.values(sunday.pools || {}))
+      Object.assign(pooled, part.servings)
+    for (const [i, weight] of weights.entries()) {
+      if (weight == null || !sunday.mince?.suggest?.[i] || pooled[i] || sunday.done?.[i]) continue
+      const count = Object.entries(sunday.slots).reduce((n,[j,k]) =>
+        n + (plan[j] === k && meatIndex(k) === i ? dateCount(dateAt(+j)) : 0), 0)
+      weights[i] = Math.min(30000, count * 125)
+    }
+    sunday = { ...sunday, weights }
+  }
+
+  function moveDinner(from, to) {
+    if (previewWeek || page !== 'week' || from === to || plan[from] == null ||
+        !editableDay(from) || !editableDay(to) || !days[to]) return
+    reviseDinner(from, null, to)
     expanded = false
-  el.onpointerdown = (e) => {
-    if (previewWeek) return
+    day = to
+    reconcileShopping()
+    save()
+    draw()
+    const handle = el.querySelector('[data-action="dinnerDay' + to + '"]')
+    handle?.focus({ preventScroll: true })
+    handle?.closest('[data-day]').scrollIntoView({ block: 'nearest' })
+  }
+  function pickDestination(from) {
+    if (previewWeek || page !== 'week' || plan[from] == null || !editableDay(from)) return
+    const box = document.createElement('dialog')
+    box.className = 'groupSheet moveSheet'
+    box.setAttribute('aria-labelledby','moveHeading')
+    box.innerHTML = '<h2 id="moveHeading">Flytta till en annan dag</h2><p>' +
+      escapeText(recipes[plan[from]][0]) + ' · ' + days[from] +
+      '</p><p class="sub">Om dagen redan har en middag byter rätterna plats.</p>'
+    for (const [j,k] of plan.entries()) {
+      if (from === j || !editableDay(j)) continue
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.dataset.destination = j
+      button.innerHTML = '<b>' + days[j] + '</b><span>' +
+        (k == null ? 'Ingen middag' : escapeText(recipes[k][0])) + '</span>'
+      button.onclick = () => { box.close(); moveDinner(from,j) }
+      box.append(button)
+    }
+    const close = document.createElement('button')
+    close.className = 'link'
+    close.textContent = 'Avbryt'
+    close.onclick = () => box.close()
+    box.append(close)
+    box.onclose = () => box.remove()
+    document.body.append(box)
+    box.showModal()
+  }
+  const canMove = () => !previewWeek && plan.filter((_, j) => editableDay(j)).length > 1
+  let drag = null, expanded = false
+  function aimDrag() {
+    const { x, y } = drag
+    const bottom = el.querySelector('nav')?.getBoundingClientRect().top || innerHeight
+    const over = document.elementFromPoint(x,y)
+    const target = over?.closest('[data-day],[data-empty-day]')
+    const row = target && el.contains(target) && target !== drag.row ? target : null
+    if (drag.to !== row) {
+      drag.to?.classList.remove('target')
+      drag.to = row
+      row?.classList.add('target')
+    }
+    const edge = Math.min(innerHeight, bottom)
+    return y < 72 ? -Math.ceil((72-y)/6) :
+      y > edge-72 ? Math.min(16, Math.ceil((y-edge+72)/6)) : 0
+  }
+  function scrollDrag() {
+    if (!drag?.ghost) return
+    const speed = aimDrag()
+    drag.frame = null
+    if (!speed) return
+    const before = window.scrollY
+    window.scrollBy(0,speed)
+    if (window.scrollY !== before) drag.frame = requestAnimationFrame(scrollDrag)
+  }
+  el.onpointerdown = e => {
     const grip = e.target.closest('[data-day] img,[data-day] .cover')
-    if (!grip || e.button !== 0 || drag) return
+    if (!grip || e.button !== 0 || drag || !canMove()) return
     const row = grip.closest('[data-day]')
     grip.draggable = false
     grip.setPointerCapture(e.pointerId)
-    drag = {
-      id: e.pointerId,
-      row,
-      start: e.clientY,
-      from: +row.dataset.day,
-    }
+    drag = { id:e.pointerId, row, start:e.clientY, from:+row.dataset.day }
   }
-  el.onpointermove = (e) => {
+  el.onpointermove = e => {
     if (!drag || drag.id !== e.pointerId) return
     if (!drag.ghost) {
-      if (Math.abs(e.clientY - drag.start) < 6) return
+      if (Math.abs(e.clientY-drag.start)<6) return
       drag.ghost = document.createElement('div')
       drag.ghost.className = 'ghost'
       drag.ghost.textContent = recipes[plan[drag.from]][0]
       document.body.append(drag.ghost)
       drag.row.classList.add('dragging')
     }
-    drag.ghost.style.left = e.clientX + 'px'
-    drag.ghost.style.top = e.clientY + 'px'
-    if (e.clientY < 45 || e.clientY > innerHeight - 45)
-      window.scrollBy(0, e.clientY < 45 ? -18 : 18)
-    drag.to?.classList.remove('target')
-    const row = document
-      .elementFromPoint(e.clientX, e.clientY)
-      ?.closest('[data-day]')
-    drag.to = row && el.contains(row) ? row : null
-    drag.to?.classList.add('target')
+    drag.x = e.clientX
+    drag.y = e.clientY
+    drag.ghost.style.left = Math.max(12, Math.min(innerWidth - drag.ghost.offsetWidth - 12, drag.x-24)) + 'px'
+    drag.ghost.style.top = Math.max(8, drag.y-drag.ghost.offsetHeight-12) + 'px'
+    if (aimDrag() && !drag.frame) drag.frame = requestAnimationFrame(scrollDrag)
   }
-  el.onpointerup =
-    el.onpointercancel =
-    el.onlostpointercapture =
-      (e) => {
-        if (!drag || drag.id !== e.pointerId) return
-        const { ghost, row, to, from } = drag
-        drag = null
-        if (!ghost) return
-        row.classList.remove('dragging')
-        ghost.remove()
-        to?.classList.remove('target')
-        const stop = (ev) => {
-          if (!ev.target.closest('[data-day]')) return
-          ev.stopPropagation()
-          ev.preventDefault()
-        }
-        el.addEventListener('click', stop, { capture: true, once: true })
-        setTimeout(() => el.removeEventListener('click', stop, true), 350)
-        if (e.type === 'pointerup' && to && to !== row) {
-          const dest = +to.dataset.day
-          undo = plan.slice()
-          ;[plan[from], plan[dest]] = [plan[dest], plan[from]]
-          expanded = false
-          save()
-          draw()
-        }
-      }
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
+    if (!drag || drag.id !== e.pointerId) return
+    if (drag.ghost && e.type==='pointerup') {
+      drag.x=e.clientX
+      drag.y=e.clientY
+      aimDrag()
+    }
+    const {ghost,row,to,from,frame} = drag
+    drag = null
+    if (frame) cancelAnimationFrame(frame)
+    if (!ghost) return
+    row.classList.remove('dragging')
+    ghost.remove()
+    to?.classList.remove('target')
+    if (e.type !== 'pointerup') return
+    const stop = ev => {
+      if (ev.target.closest('[data-day]') !== row) return
+      ev.stopPropagation()
+      ev.preventDefault()
+    }
+    el.addEventListener('click',stop,{capture:true,once:true})
+    setTimeout(()=>el.removeEventListener('click',stop,true),350)
+    if (to) moveDinner(from, Number(to.dataset.day ?? to.dataset.emptyDay))
+  }
   el.onclick = (e) => {
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if (/^moveDay[0-6]$/.test(a)) return pickDestination(+a.slice(-1))
     if (a === 'lessAmount' || a === 'moreAmount') {
       const row = e.target.closest('.amountControl')
       const input = row.querySelector('input')
@@ -5838,7 +5971,6 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             'allergy',
             'avoid',
             'household',
-            'undo',
             'restoreDinner',
           ].includes(a) ||
           /^(edit|set|openSunday|todayRecipe)/.test(a))
@@ -6074,37 +6206,17 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (page === 'home' && (dinnerIdeas.has(a) || a === 'restoreDinner')) {
       if (a === 'restoreDinner') {
         if (!dinnerUndo || dinnerUndo.date !== today()) return
-        plan = dinnerUndo.plan
-        confirmed = dinnerUndo.confirmed
-        bought = dinnerUndo.bought
+        restoreMenu(dinnerUndo)
         dinnerUndo = null
       } else {
         const { recipe, item, date } = dinnerIdeas.get(a)
         if (date !== today() || !eligible(activeSources).includes(recipe))
           return
-        dinnerUndo = {
-          date,
-          plan: plan.slice(),
-          confirmed: confirmed.slice(),
-          bought: new Set(bought),
-        }
-        plan[weekday()] = recipe
+        dinnerUndo = { date, ...reviseDinner(weekday(),recipe) }
         if (item?.left && !confirmed.includes(item.id)) confirmed.push(item.id)
-        const keys = shopping(
-          plan,
-          weekCounts(),
-          stockForWeek(),
-          [],
-          recipes,
-          needs,
-          week,
-          [],
-          cooked
-        ).map((x) => x.name + '-' + x.unit + '-' + x.q)
-        bought = new Set(keys.filter((key) => bought.has(key)))
+        reconcileShopping()
       }
       carry = confirmed.slice()
-      undo = null
       save()
       draw()
       el.querySelector('.hero')?.scrollIntoView({ block: 'nearest' })
@@ -6380,11 +6492,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         if (ids.includes(id)) toggleId(ids, id)
       personal[id - base.length] = null
       refreshRecipes()
-      undo = null
       save()
       a = 'book'
     }
-    const inline = page === 'week' && /^(set|undo)/.test(a)
+    const inline = page === 'week' && /^set\d+$/.test(a)
     if (!a.startsWith('edit')) expanded = false
     if (a === 'new' || a === 'left' || a.startsWith('item')) {
       fromPlanner = page === 'plan' && a === 'left'
@@ -6493,7 +6604,6 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         return
       }
       invalidate(clashes)
-      undo = null
       save()
       a = prefsFrom
     }
@@ -6527,16 +6637,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       draw()
       return
     }
-    if (a === 'undo') {
-      plan = undo
-      undo = null
-      a = 'week'
-    }
     if (a.startsWith('set')) {
-      undo = plan.slice()
+      if (!editableDay(day)) return
       const k = Number(a.match(/\d+$/)[0])
       if (!alternatives().includes(k)) return
-      plan[day] = k
+      reviseDinner(day, k)
       a = 'week'
     }
     if (a === 'plan' && page !== 'plan') {
@@ -6752,7 +6857,6 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       bought.clear()
       activeScope = scope
       activeSources = checked.slice()
-      undo = null
 
       // Shuffle the entire eligible set reproducibly so newly added IDs never
       // jump ahead of the rest of the catalog when a score is tied.
@@ -6877,19 +6981,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     )
       loadWeek(week)
     if (a === 'week' && plan.length) {
-      const current = shopping(
-        plan,
-        weekCounts(),
-        stockForWeek(),
-        [],
-        recipes,
-        needs,
-        week,
-        [],
-        cooked
-      )
-      const currentKeys = current.map((x) => x.name + '-' + x.unit + '-' + x.q)
-      bought = new Set(currentKeys.filter((key) => bought.has(key)))
+      reconcileShopping()
       save()
     }
     if (previewWeek && a === 'back' && ['week', 'shop'].includes(prev))
@@ -6909,7 +7001,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       prev = ['receive', 'imported'].includes(page) ? 'book' : page
     page = a === 'back' ? prev : a
     draw()
-    if (inline) el.querySelector('[data-action="edit' + day + '"]').focus()
+    if (inline) el.querySelector('[data-action="edit' + day + '"]')?.focus()
     else if (el.getBoundingClientRect().top < 0) el.scrollIntoView()
   }
   let last = today()
