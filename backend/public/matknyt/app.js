@@ -1,5 +1,5 @@
-const appBuild = '387a1c451e00773e'
-const appVersion = '1.7.0'
+const appBuild = '4d96a0fadc430364'
+const appVersion = '1.7.3'
 const base = [
   [
     'Kycklingtacos',
@@ -1459,7 +1459,9 @@ function mountApp(user, sync, resume) {
       '<details class="ballOptions" data-fold="batch-' +
       i +
       '"><summary>' +
-      (beef ? 'Ett långkok, flera middagar' : 'En plåt, flera middagar') +
+      (ids.length === 1
+        ? 'Visa receptet'
+        : 'Välj bland ' + ids.length + ' recept') +
       '</summary><p class="sub">' +
       (beef
         ? 'Koka grytbitarna en gång och spara skyn. Välj vilka rätter du vill ha under veckan.'
@@ -1672,43 +1674,43 @@ function mountApp(user, sync, resume) {
     ['Grytbitar av nöt', [18]],
   ]
   const poolDraft = (key) => mince.pools?.[key] || { value: '', unit: 'kg' }
-  function poolControls(choices) {
-    return pools
-      .map(([name, indices], key) => {
-        if (
-          !indices.some((i) => choices.includes(i) && draftWeights?.[i] != null)
+  function amountCard(key) {
+    const meat = key === -1
+    const name = meat ? 'Nötfärs' : pools[key][0]
+    const entry = meat ? mince : poolDraft(key)
+    const id = meat ? 'minceAmount' : 'pool' + key
+    return `<div class="minceTotal">
+      <div class="amountHead"><label for="${id}">${name}</label><span data-dinners></span></div>
+      <div class="row amountControl"><button type="button" data-action="lessAmount" aria-label="Minska ${name} med 100 gram">−</button><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="9" id="${id}" aria-describedby="${id}Help" ${meat ? 'data-mince' : 'data-pool="' + key + '"'} value="${escapeText(entry.value)}">
+      <select aria-label="Enhet för ${name}" ${meat ? 'data-mince-unit' : 'data-pool-unit="' + key + '"'}>${['kg', 'g'].map((u) => option(u, entry.unit, u)).join('')}</select><button type="button" data-action="moreAmount" aria-label="Öka ${name} med 100 gram">+</button></div>
+      <div class="amountHint" id="${id}Help"><span class="enteredAmount"></span><button type="button" class="resetAmount" data-action="resetAmount" hidden>Använd förslag</button></div>
+      <div ${meat ? 'data-allocation' : 'data-pool-result="' + key + '"'} role="status"></div>
+      ${meat ? '<label data-small-portions hidden><input type="checkbox" data-stretch ' + (mince.stretch ? 'checked' : '') + '>Tillåt mindre portioner än 125 g</label>' : ''}
+    </div>`
+  }
+  function changeUnit(select) {
+    const key = select.dataset.poolUnit
+    const entry = key === undefined ? mince : poolDraft(key)
+    let value = entry.value
+    if (value.trim()) {
+      try {
+        const grams = minceTotal(entry)
+        value = String(grams / (select.value === 'kg' ? 1000 : 1)).replace(
+          '.',
+          ','
         )
-          return ''
-        const entry = poolDraft(key)
-        return (
-          '<div class="minceTotal"><label for="pool' +
-          key +
-          '">' +
-          name +
-          ' totalt (valfritt)</label><div class="row"><input id="pool' +
-          key +
-          '" data-pool="' +
-          key +
-          '" inputmode="decimal" maxlength="9" placeholder="Ange mängd" value="' +
-          escapeText(entry.value) +
-          '"><select aria-label="Enhet för ' +
-          name +
-          '" data-pool-unit="' +
-          key +
-          '">' +
-          ['kg', 'g'].map((u) => option(u, entry.unit, u)).join('') +
-          '</select></div><p class="sub">' +
-          (key === 5
-            ? 'Laxen lagas på middagsdagen.'
-            : key === 6
-              ? 'Ange torr vikt.'
-              : 'Ange rå vikt för alla valda rätter.') +
-          '</p><div data-pool-result="' +
-          key +
-          '" role="status"></div></div>'
-        )
-      })
-      .join('')
+      } catch {
+        // Let the user correct a unit selected by mistake (e.g. 2500 kg).
+      }
+    }
+    const input = select
+      .closest('.minceTotal')
+      .querySelector('input[inputmode]')
+    input.value = value
+    if (key !== undefined) return updatePool(key, { value, unit: select.value })
+    mince.value = value
+    mince.unit = select.value
+    showAllocation()
   }
   function updatePool(key, patch) {
     mince.pools = { ...mince.pools, [key]: { ...poolDraft(key), ...patch } }
@@ -1729,19 +1731,6 @@ function mountApp(user, sync, resume) {
     )
       throw Error('Ange högst 30 kg ' + name.toLowerCase() + ' i hela gram.')
     return Math.round(grams)
-  }
-  function minceControls() {
-    return (
-      '<div class="minceTotal"><label for="minceAmount">Nötfärs totalt (valfritt)</label><div class="row"><input id="minceAmount" data-mince inputmode="decimal" maxlength="9" placeholder="T.ex. 2" value="' +
-      escapeText(mince.value) +
-      '"><select data-mince-unit aria-label="Enhet för nötfärs">' +
-      ['kg', 'g'].map((u) => option(u, mince.unit, u)).join('') +
-      '</select></div><p class="sub">Ange rå vikt så fördelar vi färsen. Lämna tomt för att ange gram per rätt.</p><label data-small-portions ' +
-      (!mince.value.trim() ? 'hidden' : '') +
-      '><input type="checkbox" data-stretch ' +
-      (mince.stretch ? 'checked' : '') +
-      '>Tillåt mindre portioner än 125 g</label><div data-allocation role="status"></div></div>'
-    )
   }
   function showAllocation() {
     if (!el.querySelector('.inlinePrep')) return
@@ -1784,50 +1773,53 @@ function mountApp(user, sync, resume) {
         const label = panel.querySelector('[data-prep-list="' + i + '"]')
         if (label) label.innerHTML = result ? prepList(i, amount, result) : ''
       }
-      const summary = panel.querySelector('[data-estimate]')
       const note = panel.querySelector('[data-problem]')
       if (note) note.textContent = problem
-      if (summary) {
-        const dinners = Object.values(result?.slots || {}).filter((k) =>
-          indices.includes(meatIndex(k))
-        ).length
-        summary.textContent = problem
-          ? 'Kontrollera mängder'
-          : !indices.length
-            ? 'Ange totalvikt'
-            : Array.from(totals, ([name, q]) => name + ' ' + fmt(q, 'g')).join(
-                ' · '
-              ) +
-              ' · ' +
-              dinners +
-              (dinners === 1 ? ' middag' : ' middagar')
-      }
+      const manual = panel.querySelector('.manualWeights')
+      if (manual)
+        manual.hidden =
+          manual.querySelectorAll('label:not([hidden])').length < 2 &&
+          !indices.some((i) => mince.suggest?.[i] === false)
       for (const input of panel.querySelectorAll('[data-pool],[data-mince]')) {
         const key = input.dataset.pool
         const entry = key === undefined ? mince : poolDraft(key)
         const name = key === undefined ? 'Nötfärs' : pools[key][0]
         const q = totals.get(name)
-        input.placeholder =
+        const card = input.closest('.minceTotal')
+        const members = indices.filter((i) =>
+          key === undefined ? minceType(i) : pools[key][1].includes(i)
+        )
+        const dinners = Object.values(result?.slots || {}).filter((k) =>
+          members.includes(meatIndex(k))
+        ).length
+        card.querySelector('[data-dinners]').textContent = dinners
+          ? dinners + (dinners === 1 ? ' middag' : ' middagar')
+          : ''
+        const manual = members.some((i) => mince.suggest?.[i] === false)
+        const entered = entry.value.trim()
+        const formatted =
           q && !problem
             ? fmt(q / (entry.unit === 'kg' ? 1000 : 1), '').trim()
-            : 'Ange mängd'
-        const status =
-          key === undefined
-            ? panel.querySelector('[data-allocation]')
-            : panel.querySelector('[data-pool-result="' + key + '"]')
+            : ''
+        input.placeholder = formatted || 'Ange mängd'
+        card.querySelector('.enteredAmount').textContent = entered
+          ? 'Angivet · ' + entered + ' ' + entry.unit
+          : formatted
+            ? (manual ? 'Egen fördelning' : 'Förslag') +
+              ' · ' +
+              formatted +
+              ' ' +
+              entry.unit
+            : 'Ange totalvikt'
+        card.querySelector('.resetAmount').hidden = !entered && !manual
         const part = key === undefined ? result?.split : result?.pools?.[key]
-        status.textContent =
-          problem ||
-          (part
-            ? part.dinners +
-              (part.dinners === 1 ? ' middag' : ' middagar') +
-              (part.people
-                ? ' · ' +
-                  fmt(Math.round(part.used / part.people), 'g') +
-                  ' per person'
-                : '') +
-              (part.spare ? ' · ' + fmt(part.spare, 'g') + ' över' : '')
-            : '')
+        const status = card.querySelector('[role=status]')
+        status.textContent = part?.spare
+          ? 'I menyn ' + fmt(q, 'g') + ' · ' + fmt(part.spare, 'g') + ' över'
+          : part?.people
+            ? fmt(Math.round(part.used / part.people), 'g') +
+              ' per person och middag'
+            : ''
       }
     }
   }
@@ -1946,9 +1938,12 @@ function mountApp(user, sync, resume) {
     const on = (i) => draftWeights?.[i] != null
     const more = choices.filter(
       (i) =>
-        choices.length > 4 &&
         !on(i) &&
-        (minceType(i) ? ![2, 3].includes(i) : !picks[group]?.length && i !== 18)
+        ((group === 'Kyckling' && choices.some(on)) ||
+          (choices.length > 4 &&
+            (minceType(i)
+              ? ![2, 3].includes(i)
+              : !picks[group]?.length && i !== 18)))
     )
     const primary = choices.filter((i) => !more.includes(i))
     const heading =
@@ -1966,20 +1961,20 @@ function mountApp(user, sync, resume) {
       '</b><p class="sub">' +
       (group === 'Fisk'
         ? 'Förbered sås eller tillbehör. Laga laxen på middagsdagen.'
-        : 'Välj en eller flera. Lämna tomt för att laga på middagsdagen.') +
+        : 'Välj vad du vill göra i förväg.') +
       '</p>' +
       (choices.some(minceType) ? sharedControls() : '') +
       (choices.filter((i) => looseMince.includes(i) && on(i)).length > 1
         ? '<p class="batch"><b>Bryn färsen en gång</b><br>Vi delar upp den före kryddningen. Köttbullar och biffar formas separat.</p>'
         : '') +
-      weightPanel(group, choices) +
       [...primary, ...more]
         .map((i) => {
           const title = prepTitle(i)
 
           return (
             (i === more[0]
-              ? '<details class="morePrep" data-fold="more-' +
+              ? weightPanel(group, choices) +
+                '<details class="morePrep" data-fold="more-' +
                 group +
                 '"><summary>Fler förberedelser (' +
                 more.length +
@@ -2015,24 +2010,32 @@ function mountApp(user, sync, resume) {
           )
         })
         .join('') +
-      (more.length ? '</details>' : '') +
+      (more.length ? '</details>' : weightPanel(group, choices)) +
       '<label class="sameDay"><input type="checkbox" data-sameday="' +
       group +
       '" ' +
       (!choices.some(on) ? 'checked' : '') +
-      '>Tillaga på middagsdagen</label></div>'
+      '>' +
+      (choices.some(on)
+        ? 'Laga allt på middagsdagen i stället'
+        : 'Laga på middagsdagen') +
+      '</label></div>'
     )
   }
   function weightPanel(group, choices) {
     const active = choices.filter((i) => draftWeights?.[i] != null)
     if (!active.length) return ''
     return (
-      '<details class="weightPanel" data-fold="weights-' +
+      '<div class="weightPanel"><div class="amountTitle">Hur mycket vill du förbereda?</div>' +
+      (active.some(minceType) ? amountCard(-1) : '') +
+      pools
+        .map(([, ids], key) =>
+          active.some((i) => ids.includes(i)) ? amountCard(key) : ''
+        )
+        .join('') +
+      '<details class="manualWeights" data-fold="weights-' +
       group +
-      '"><summary><span data-estimate></span> <b>Ändra</b></summary>' +
-      '<p class="sub">Tomt fält ger en uppskattning utifrån portioner och valda dagar.</p>' +
-      (active.some(minceType) ? minceControls() : '') +
-      poolControls(choices) +
+      '"><summary>Fördela själv per rätt</summary>' +
       active
         .filter((i) => !byPortion(i))
         .map(
@@ -2048,7 +2051,7 @@ function mountApp(user, sync, resume) {
             '"> g</label>'
         )
         .join('') +
-      '</details><p data-problem role="status"></p>'
+      '</details><p data-problem role="status"></p></div>'
     )
   }
   function prepChoices(i, ids) {
@@ -3747,7 +3750,26 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     save()
     return ''
   }
+  // Keep the active quantity above the software keyboard even after a
+  // validation message changes the height of the preparation panel.
+  function revealQuantity() {
+    const field = document.activeElement
+    if (!field?.matches('.weightPanel input[inputmode]')) return
+    const box = field.getBoundingClientRect()
+    const viewport = window.visualViewport
+    const top = viewport?.offsetTop || 0
+    const bottom = top + (viewport?.height || innerHeight)
+    if (box.top < top + 54 || box.bottom > bottom - 80)
+      window.scrollBy(
+        0,
+        box.top - top - Math.max(60, (bottom - top - box.height) / 2)
+      )
+  }
+  window.visualViewport?.addEventListener('resize', revealQuantity)
+  el.addEventListener('focusin', () => requestAnimationFrame(revealQuantity))
   el.oninput = (e) => {
+    if (e.target.matches('.weightPanel input[inputmode]'))
+      requestAnimationFrame(revealQuantity)
     if (e.target.dataset.pool !== undefined)
       return updatePool(e.target.dataset.pool, { value: e.target.value })
     if (e.target.hasAttribute('data-mince')) {
@@ -5047,8 +5069,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         '"></label>' +
         btn('saveReminder', 'Spara', 'cta')
     } else if (page === 'plan') {
+      const dinnerCount = pickedDays.filter(
+        (yes, j) => yes && editableDay(j)
+      ).length
       html =
-        `<small>${weekTitle(week)}</small><h1>Planera veckan</h1>${dayPicker()}<label>Portioner<select>${Array.from({ length: 8 }, (_, k) => `<option ${people === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label>
+        `<label class="planPeople">Portioner<select>${Array.from({ length: 8 }, (_, k) => `<option ${people === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label><small>${weekTitle(week)}</small><h1>Planera veckan</h1>${dayPicker()}
         <div class="votes"><button data-action="smart" aria-pressed="${mode === 'smart'}">Smart</button><button data-action="fresh" aria-pressed="${mode === 'fresh'}">Fresh</button></div>
         ${ingredientPicker()}${leftoverChoices()}
         ${mode === 'smart' && stock.some((x) => x.left) ? '<label class="batch"><input type="checkbox" data-sides ' + (sideEnabled ? 'checked' : '') + '> Anpassa tillbehör efter mina rester</label>' : ''}
@@ -5056,7 +5081,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['newDinners', 'Nya recept'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><p class="sub">Vi frågar innan samma rätt planeras flera gånger.</p></details><p role="alert"></p>` +
         btn(
           'generate',
-          plan.length ? 'Ersätt veckomenyn' : 'Skapa veckomeny',
+          plan.length
+            ? 'Ersätt veckomenyn'
+            : 'Skapa veckomeny · ' +
+                dinnerCount +
+                (dinnerCount === 1 ? ' middag' : ' middagar'),
           'cta'
         ) +
         btn('week', 'Tillbaka till veckan')
@@ -5378,16 +5407,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   let prev = 'home'
   el.onchange = (e) => {
     let a = e.target
-    if (a.dataset.poolUnit !== undefined)
-      return updatePool(a.dataset.poolUnit, { unit: a.value })
+    if (a.dataset.poolUnit !== undefined || a.hasAttribute('data-mince-unit'))
+      return changeUnit(a)
     if (a.dataset.shared) {
       mince[a.dataset.shared] = a.checked
       draw()
-      return
-    }
-    if (a.hasAttribute('data-mince-unit')) {
-      mince.unit = a.value
-      showAllocation()
       return
     }
     if (a.hasAttribute('data-stretch')) {
@@ -5622,6 +5646,47 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if (a === 'lessAmount' || a === 'moreAmount') {
+      const row = e.target.closest('.amountControl')
+      const input = row.querySelector('input')
+      const scale = row.querySelector('select').value === 'kg' ? 1000 : 1
+      const value = (input.value || input.placeholder).replace(/\s/g, '').replace(',', '.')
+      const grams = Math.round(Number(value) * scale)
+      const next = grams + (a === 'moreAmount' ? 100 : -100)
+      if (!Number.isFinite(next) || next < 1 || next > 30000) {
+        input.focus()
+        return
+      }
+      input.value = String(next / scale).replace('.', ',')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      return
+    }
+    if (a === 'resetAmount') {
+      const input = e.target
+        .closest('.minceTotal')
+        .querySelector('input[inputmode]')
+      const key = input.dataset.pool
+      const members =
+        key === undefined
+          ? roastNames.map((_, i) => i).filter(minceType)
+          : pools[key][1]
+      mince.suggest = { ...mince.suggest }
+      for (const i of members)
+        if (draftWeights?.[i] != null && !sunday?.done?.[i]) {
+          mince.suggest[i] = true
+          draftWeights[i] = people * 125
+        }
+      if (key === undefined) {
+        mince.value = ''
+        mince.stretch = false
+      } else
+        mince.pools = {
+          ...mince.pools,
+          [key]: { ...poolDraft(key), value: '' },
+        }
+      draw()
+      return
+    }
     if (
       a === 'toggleSide' &&
       detailDate &&

@@ -73,7 +73,7 @@ section > p {
 article {
   --ink: #164c3b;
   --pale: #e3efdf;
-  --paper: #fffefa;
+  --paper: #ffffff;
   background: var(--paper);
   border-radius: 34px;
   overflow: hidden;
@@ -346,7 +346,7 @@ label {
   padding: 14px;
   margin: 8px 0;
 }
-input {
+input[type="checkbox"], input[type="radio"] {
   width: 19px;
   height: 19px;
   accent-color: var(--ink);
@@ -1499,10 +1499,10 @@ header .previewControl[aria-pressed='true'] {
 /* Shared Nordic scale for the phone and its dialogs */
 :root {
   --pine: #124b39;
-  --sage: #e5efe5;
-  --cream: #fffefa;
-  --line: #d5dfd6;
-  --muted: #476759;
+  --sage: #fff5e7;
+  --cream: #ffffff;
+  --line: #e6e3db;
+  --muted: #53645e;
   --apricot: #ffdfbd;
   --brown: #643514;
   --danger: #953525;
@@ -1512,7 +1512,7 @@ header .previewControl[aria-pressed='true'] {
 }
 article.A,
 dialog {
-  --ink: var(--pine);
+  --ink: #172f2b;
   --paper: var(--cream);
   --pale: var(--sage);
   font: 400 15px/1.45 var(--ui);
@@ -1788,7 +1788,7 @@ dialog fieldset {
   border-color: var(--line);
 }
 .A .shelf input[type='search'] {
-  background: #f3f6f1;
+  background: #faf9f6;
   margin: 0 0 4px;
 }
 .A .ingredient {
@@ -1966,7 +1966,7 @@ dialog button:hover {
 }
 
 body {
-  background: #fffefa;
+  background: #ffffff;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
     env(safe-area-inset-left);
   -webkit-tap-highlight-color: transparent;
@@ -1989,7 +1989,7 @@ main article.A {
 main article.A nav {
   position: sticky;
   bottom: 0;
-  background: #fffefa;
+  background: #ffffff;
   z-index: 5;
   padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
@@ -2305,7 +2305,7 @@ article.A .profileList {
 .A .inlinePrep .prepOption, .A .inlinePrep .sameDay {border-top:1px solid #e3ebe5;}
 .A .inlinePrep .row {gap:6px; margin:0;}
 .A .inlinePrep .row label,.A .inlinePrep label.sameDay {padding:10px 0; min-height:46px; background:transparent; margin:0; flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; border-radius:0;}
-.A .inlinePrep [data-weight] {width:74px; font-size:16px; padding:8px; border:1px solid #90ab9e; border-radius:10px;}
+
 .A .inlinePrep .prepHow summary {padding:6px 0 10px 30px;}
 .A .inlinePrep [data-yield] {padding:10px 12px; border-radius:10px; background:var(--sage); font-variant-numeric:tabular-nums;}
 .A .inlinePrep input[type=checkbox]{flex-shrink:0}
@@ -2327,8 +2327,94 @@ article.A .profileList {
 .A .inlinePrep [data-problem] {font-size:14px;color:#903b20}
 .A .inlinePrep .ballOptions {padding:8px 10px;margin:6px 0 10px}
 .A .inlinePrep .ballOptions summary {padding:4px 0}
-.A .minceTotal input::placeholder {color:#587064; opacity:1}
+.A .weightPanel .row input[inputmode], .A .weightPanel input[data-weight] {
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: light;
+  height: 52px;
+  padding: 0 10px;
+  line-height: normal;
+  text-indent: 0;
+  text-align: left;
+  font: 600 19px/normal var(--ui);
+  color: #103f31;
+  -webkit-text-fill-color: #103f31;
+  caret-color: #103f31;
+  opacity: 1;
+  background: #fff;
+  scroll-margin-block: 72px 112px;
+}
+.A .weightPanel input[inputmode]:focus { outline: 2px solid #20664d; outline-offset: 1px; }
+.A .weightPanel input[inputmode]::placeholder {color:#587064; -webkit-text-fill-color:#587064; opacity:1}
+.A .weightPanel .amountHead,.A .weightPanel .amountHint {display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.A .amountTitle {font-size:16px;font-weight:700;line-height:1.35;margin-bottom:8px}
+.A .amountHead label {font-size:15px;min-height:0;font-weight:600;line-height:1.4}
+.A .amountHead [data-dinners] {font-size:13px;font-weight:600;color:var(--pine)}
+.A .weightPanel .minceTotal + .minceTotal {border-top:1px solid #cddcd2;padding-top:8px}
+.A .weightPanel .amountHint {min-height:36px;font-size:14px;color:#355347}
+.A .weightPanel .resetAmount {padding:4px 0;margin:0;width:auto;min-height:36px;font-size:14px;background:none;border:0;text-decoration:underline;color:var(--pine)}
+.A .weightPanel .enteredAmount {font-weight:600;white-space:nowrap; font-variant-numeric:tabular-nums;}
+.A .weightPanel [role=status] {font-size:14px}
+.A .weightPanel .manualWeights[hidden] {display:none}
+.A .weightPanel .manualWeights {margin-top:4px}
+.A .inlinePrep .prepOption:has([data-roast]:checked) > .row label {font-weight:700;color:var(--pine)}
+.A .inlinePrep [data-small-portions] {font-size:14px;min-height:34px}
+.A .weightPanel .row select {padding:6px}
+.A .weightPanel .minceTotal:last-of-type {margin-bottom:0}
+.A .weightPanel .enteredAmount:empty {display:none}
 .A .minceTotal [hidden] {display:none}
 .A .minceTotal [data-allocation]:not(:empty) {padding-top:8px; font-size:14px}
 .A .inlinePrep [data-weight]:disabled {color:var(--pine); opacity:1; background:var(--sage); border-color:transparent; -webkit-text-fill-color:var(--pine)}
 .A .everyBall {padding:10px; font-size:14px}
+
+/* Ljust & enkelt */
+article.A, dialog { --soft: #f6f5f1; --peach: #ffecd7; }
+.A .top, .A .content, .A .intro, .A .shelf { background-color:white }
+.A .brand {color:var(--pine)}
+.A .cta, dialog .cta {background-color:var(--pine);color:white;min-height:52px}
+.A nav .active { background:transparent; font-weight:700 }
+.A nav .active svg {background:var(--peach);border-radius:20px;box-shadow:0 0 0 3px var(--peach), 9px 0 var(--peach), -9px 0 var(--peach)}
+.A .votes button[aria-pressed=true], .A .chips label:has(:checked), .A .edit[aria-expanded=true] {
+  background:var(--peach);color:var(--ink);border-color:#e4ad75;font-weight:650;
+}
+.A .votes {background:var(--soft)}
+.A .dayGrid button {background:white;color:var(--ink);border:0;padding:4px 0}
+.A .dayGrid b {display:grid;place-items:center;aspect-ratio:1;width:min(100%,40px);border-radius:50%;font-weight:500;background:var(--soft)}
+.A .dayGrid [aria-pressed=true] b {background:var(--apricot);font-weight:700}
+.A .dayPicker {margin:8px 0}
+.A .dayPicker .votes {margin:6px 0}
+.A .inlinePrep {border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;margin:0 0 12px}
+.A .inlinePrep .weightPanel {background:white;padding:0;margin:8px 0}
+.A .weightPanel .amountHead {margin-bottom:4px}
+.A .minceTotal .amountControl {
+  display:grid;grid-template-columns:44px minmax(0,1fr) 60px 44px;
+  align-items:center;border:1px solid #c8cec8;padding:4px;gap:2px;border-radius:14px;
+}
+.A .amountControl button {background:var(--soft);border-radius:10px;height:44px;width:44px;font-size:22px;color:var(--pine);margin:0;padding:0}
+.A .weightPanel .amountControl input[inputmode], .A .weightPanel .amountControl select {
+  border:none;text-align:center;padding:0 2px;height:44px;min-height:44px;margin:0;
+}
+.A .weightPanel .amountControl input[inputmode] {font-size:20px;font-weight:700}
+.A .weightPanel .amountControl input::placeholder {color:var(--ink);-webkit-text-fill-color:var(--ink)}
+.A .amountControl:focus-within {border-color:var(--pine)}
+.A .weightPanel .amountHint {font-size:13px;color:var(--muted)}
+.A .aisle .grocery, .A .tomorrow, .A .inventory {background:white;border-radius:0;border-bottom:1px solid var(--line);padding-inline:0}
+.A .expiringSoon, .A .trialCard, .A .emptyCard, .A .profileIntro {background:#fff5e7}
+.A .modecard, .A .socialChoice {background:white;border:1px solid var(--line)}
+.A [data-action=generate] {background:var(--pine);color:white}
+.A [data-action=generate]::after {content:' →';font-size:18px}
+.A .votes {background:transparent}
+.A .votes button:not([aria-pressed=true]) {border-color:#d6d7ce;background:white}
+.A .grocery label {background:transparent;padding-inline:0}
+.A .cta.leftoverAction {background:var(--apricot);color:var(--brown)}
+.A[data-screen=stock] .cta[data-action=shop] {background:white;color:var(--pine);border:1px solid var(--pine)}
+.A .content .planPeople {
+  float:right;display:flex;gap:4px;align-items:center;font-size:13px;
+  padding:0 6px 0 10px;margin:0 0 4px 4px;border-radius:20px;width:auto;background:#fff5e7;
+}
+.A .planPeople select {padding:0 2px;width:auto;min-width:36px;border:0;background:transparent;margin:0;font-size:16px;min-height:44px}
+.A .planPeople ~ h1 {font-size:clamp(21px,6.6vw,28px);margin-bottom:10px}
+.A .planPeople ~ .dayPicker {clear:both}
+@media (max-width:365px) {
+  .A .planPeople ~ h1 {clear:both}
+}
