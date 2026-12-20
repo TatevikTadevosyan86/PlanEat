@@ -89,6 +89,9 @@
     .then(() => navigator.serviceWorker.ready)
     .then((reg) => {
       registration = reg
+      if(!navigator.connection?.saveData) setTimeout(()=>{
+        if(navigator.onLine) reg.active?.postMessage('matknyt:previews')
+      },12000)
       askVersion()
       offlineReady = true
       paintStatus()

@@ -10,6 +10,7 @@
     <title>Receptbibliotek · Matknyt</title>
     <link rel="icon" href="../Matknyt-icon.svg" />
     <link rel="stylesheet" href="style.css" />
+    <script defer src="../photos.js"></script>
     <script defer src="admin.js"></script>
   </head>
   <body>
@@ -58,6 +59,20 @@
         </form>
       </section>
       <section id="workspace" hidden>
+        <details class="panel">
+          <summary>Råvaror · hantera ingredienser</summary>
+          <datalist id="foodList"></datalist>
+          <form id="foodAdmin">
+            <label>Råvara<select name="entry"></select></label>
+            <label>Namn<input name="food" required maxlength="60"></label>
+            <label>Alternativa namn, separera med komma<input name="aliases" maxlength="980"></label>
+            <label>Kategori<select name="category"><option>Frukt &amp; grönt</option><option>Kött &amp; fisk</option><option>Mejeri &amp; ägg</option><option>Bröd</option><option>Skafferi</option><option>Övrigt</option></select></label>
+            <label>Standardenhet<select name="unit"><option>g</option><option>ml</option><option>st</option></select></label>
+            <label><input type="checkbox" name="cooked"> Tillagad</label>
+            <button type="submit">Spara råvara</button>
+            <output aria-live="polite"></output>
+          </form>
+        </details>
         <div class="toolbar">
           <h1>Recept <span id="count"></span></h1>
           <button id="import">Importera</button

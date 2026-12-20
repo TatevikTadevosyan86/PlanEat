@@ -1,3 +1,40 @@
+const foodKey = text => text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')
+const foodIndex = new Map()
+const foodRows = []
+function useFoods(entries) {
+  foodIndex.clear()
+  foodRows.length=0
+  for (const item of entries) {
+    const keys = [item.name,...item.aliases].map(foodKey)
+    foodRows.push({...item,keys})
+    for(const key of keys) foodIndex.set(key,item)
+  }
+}
+function canonicalFood(text) {
+  return foodIndex.get(foodKey(text))?.name || text.trim()
+}
+function foodMatch(text) {
+  const key=foodKey(text)
+  const exact=foodIndex.get(key)
+
+  const starts=[], contains=[], near=[]
+  for(const item of foodRows){
+    if(exact?.name===item.name) starts.unshift(item)
+    else if(item.keys.some(k=>k.startsWith(key))) starts.push(item)
+    else if(item.keys.some(k=>k.includes(key))) contains.push(item)
+    else if(key.length>=4 && item.keys.some(k=>oneEdit(key,k))) near.push(item)
+  }
+  return [...starts,...contains,...near]
+}
+function oneEdit(a,b){
+  if(Math.abs(a.length-b.length)>1) return false
+  let i=0
+  while(i<a.length && a[i]===b[i]) i++
+  if(a.length===b.length)
+    return a.slice(i+1)===b.slice(i+1) ||
+      (a[i]===b[i+1] && a[i+1]===b[i] && a.slice(i+2)===b.slice(i+2))
+  return a.slice(i+Number(a.length>b.length))===b.slice(i+Number(b.length>a.length))
+}
 // The bundled set remains available offline. A successful fetch always wins.
 const publishedDishes = {}
 const catalogHost = window.capacitorExports?.Capacitor.isNativePlatform()
@@ -5,7 +42,8 @@ const catalogHost = window.capacitorExports?.Capacitor.isNativePlatform()
   : ''
 async function loadCatalogue() {
   const key = 'matknyt.public.catalog.v1'
-  let rows
+  let rows, foods
+  const foodCache='matknyt.public.foods.v1'
   try {
     if (location.protocol === 'file:' || !navigator.onLine) throw Error()
     const path = '/api/catalog'
@@ -22,16 +60,20 @@ async function loadCatalogue() {
     const data = catalogHost ? response.data : await response.json()
     if (!Array.isArray(data?.recipes) || data.recipes.length < 35) throw Error()
     rows = data.recipes
+    foods=data.foods?.entries
     try {
       localStorage.setItem(key, JSON.stringify(rows))
+      if(foods) localStorage.setItem(foodCache,JSON.stringify(foods))
     } catch {}
   } catch {
     try {
       rows = JSON.parse(localStorage.getItem(key))
+      foods=JSON.parse(localStorage.getItem(foodCache))
     } catch {}
   }
   if (!Array.isArray(rows)) rows = offlineRecipes
-  const food = new Set()
+  useFoods(Array.isArray(foods) && foods.length ? foods : bundledFoods)
+  const food = new Set(foodRows.map(x=>x.name))
   for (const d of rows) {
     publishedDishes[d.id] = d
     if (d.id < base.length) {
@@ -47,6 +89,15 @@ async function loadCatalogue() {
     d.items.forEach((x) => food.add(x.name))
     d.meatballs?.sides.forEach((x) => food.add(x.name))
   }
+  for(const name of food){
+    if(!foodIndex.has(foodKey(name))){
+      const unit=rows.flatMap(d=>d.items).find(x=>x.name===name)?.unit || 'g'
+      const item={name,unit,aliases:[],keys:[foodKey(name)]}
+      foodRows.push(item)
+      foodIndex.set(foodKey(name),item)
+    }
+  }
+  foodRows.sort((a,b)=>a.name.localeCompare(b.name,'sv'))
   baseFoods.splice(
     0,
     baseFoods.length,
@@ -54,13 +105,14 @@ async function loadCatalogue() {
   )
   baseFoods.sort((a, b) => a.localeCompare(b, 'sv'))
 }
-function recipePhoto(d) {
+function recipePhoto(d, small = false) {
   if (!d?.photo) return ''
-  const url = d.photo.startsWith('/')
+  const optimized = recipeImages[d.photo]
+  const url = optimized ? optimized[small ? 0 : 1] : d.photo.startsWith('/')
     ? catalogHost + d.photo
     : 'images/' + d.photo
   return (
-    '<img loading="lazy" src="' +
+    '<img decoding="async" ' + (small ? 'loading="lazy"' : 'fetchpriority="high"') + ' src="' +
     escapeText(url) +
     '" alt="' +
     escapeText(d.title) +

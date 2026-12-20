@@ -26,6 +26,11 @@ const Photo = mongoose.model(
   'MatknytPhoto',
   new mongoose.Schema({ data: Buffer, type: String })
 )
+const foodSeed = require('../foods-seed.json')
+const Foods = mongoose.model('MatknytFoods', new mongoose.Schema({
+  _id:String, revision:Number, entries:[mongoose.Schema.Types.Mixed]
+}, { versionKey:false }))
+const foodKey = name => name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')
 const router = express.Router()
 const scope = 'sv'
 const allergens = [
@@ -159,6 +164,7 @@ function clean(r, id, old = {}) {
   }
 }
 async function initialize() {
+  await Foods.updateOne({_id:scope},{$setOnInsert:{revision:1, entries:foodSeed}},{upsert:true})
   await Catalog.updateOne(
     { _id: scope },
     { $setOnInsert: { revision: 1, recipes: seed } },
@@ -273,7 +279,8 @@ router.get('/photo/:id', async (req, res) => {
 })
 router.get('/', async (req, res) => {
   const { revision, recipes } = await current()
-  res.set('Cache-Control', 'no-cache').json({ revision, recipes })
+  const foods = await Foods.findById(scope).lean()
+  res.set('Cache-Control', 'no-cache').json({ revision, recipes, foods })
 })
 router.use(auth, async (req, res, next) => {
   res.set('Cache-Control', 'no-store')
@@ -321,8 +328,35 @@ router.get('/admin', async (req, res) => {
     groups,
     allergens,
     units,
+    foods: await Foods.findById(scope).lean(),
     generation: !!process.env.OPENAI_API_KEY,
   })
+})
+// Names and IDs stay stable so previously saved family inventories still match.
+router.post('/foods', express.json({limit:'5kb'}), async (req,res)=>{
+  const body=req.body || {}
+  const doc=await Foods.findById(scope).lean()
+  if(body.revision!==doc.revision) fail('Listan ändrades. Ladda om sidan.',409)
+  const old=doc.entries.find(x=>x.id===body.id)
+  if(body.id && !old) fail('Råvaran finns inte.',404)
+  const name=old?.name || str(body.name,60)
+  if(!['g','ml','st'].includes(body.unit) || !Number.isInteger(body.category) ||
+    body.category<0 || body.category>5 || !Array.isArray(body.aliases) || body.aliases.length>16)
+    fail('Kontrollera kategori, enhet och alternativa namn.')
+  const aliases=[...new Set(body.aliases.map(x=>str(x,60)))]
+  const keys=new Set(doc.entries.filter(x=>x!==old).flatMap(x=>[x.name,...x.aliases]).map(foodKey))
+  if([name,...aliases].some(x=>/[,;\n\r"<>]/.test(x) || keys.has(foodKey(x))))
+    fail('Namnet används redan eller innehåller ogiltiga tecken.')
+  const entry={id:old?.id || crypto.randomUUID(),name,unit:body.unit,
+    category:body.category,cooked:old?.cooked ?? (body.cooked===true),aliases,
+    icon:old?.icon || 'basket'}
+  if(old) Object.assign(old,entry)
+  else doc.entries.push(entry)
+  if(doc.entries.length>3000) fail('Råvarulistan är full.')
+  const result=await Foods.updateOne({_id:scope,revision:doc.revision},
+    {$set:{entries:doc.entries},$inc:{revision:1}})
+  if(!result.modifiedCount) fail('Listan ändrades. Ladda om sidan.',409)
+  res.json({revision:doc.revision+1,entries:doc.entries})
 })
 async function publish(doc) {
   if (Buffer.byteLength(JSON.stringify(doc.recipes)) > 10000000)

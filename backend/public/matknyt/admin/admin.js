@@ -101,7 +101,7 @@ function picture(r) {
   if (r.photo)
     return (
       '<img loading="lazy" alt="" src="' +
-      escape(r.photo.startsWith('/') ? r.photo : '../images/' + r.photo) +
+      escape(r.photo.startsWith('/') ? r.photo : '../' + (recipeImages[r.photo]?.[0] || 'images/' + r.photo)) +
       '">'
     )
   const icons =
@@ -159,7 +159,7 @@ function ingredient(item = {}) {
   const row = document.createElement('div')
   row.className = 'ingredientRow'
   row.innerHTML =
-    '<input aria-label="Råvara" required maxlength="60" placeholder="Råvara"><input type="number" step="any" min="0.001" required aria-label="Mängd" placeholder="Antal"><select aria-label="Enhet">' +
+    '<input list="foodList" aria-label="Råvara" required maxlength="60" placeholder="Råvara"><input type="number" step="any" min="0.001" required aria-label="Mängd" placeholder="Antal"><select aria-label="Enhet">' +
     options(catalog.units, item.measure || item.unit) +
     '</select><button type="button" aria-label="Ta bort ingrediens">×</button>'
   row.innerHTML +=
@@ -247,6 +247,7 @@ function edit(id) {
 }
 async function load(id) {
   catalog = await api('catalog/admin')
+  renderFoods()
   $('gate').hidden = true
   $('workspace').hidden = false
   $('count').textContent = catalog.recipes.length
@@ -469,3 +470,33 @@ $('file').onchange = (e) =>
     await image(canvas.toDataURL('image/jpeg', 0.86).split(',')[1])
   })
 if (token) task(access)
+
+function renderFoods(){
+ const form=$('foodAdmin'), f=form.elements
+ const rows=[...catalog.foods.entries].sort((a,b)=>a.name.localeCompare(b.name,'sv'))
+ $('foodList').replaceChildren(...rows.map(x=>new Option(x.name,x.name)))
+ f.entry.replaceChildren(new Option('Ny råvara',''),...rows.map(x=>new Option(x.name,x.id)))
+ f.entry.onchange=()=>{
+   const row=rows.find(x=>x.id===f.entry.value)
+   f.food.value=row?.name || ''
+   f.food.readOnly=!!row
+   f.cooked.disabled=!!row
+   f.cooked.checked=!!row?.cooked
+   f.aliases.value=row?.aliases.join(', ') || ''
+   f.unit.value=row?.unit || 'g'
+   f.category.selectedIndex=row?.category ?? 4
+   form.querySelector('output').textContent=''
+ }
+ f.entry.onchange()
+ form.onsubmit=async e=>{
+   e.preventDefault()
+   const status=form.querySelector('output')
+   try {
+     catalog.foods=await api('catalog/foods',{revision:catalog.foods.revision,id:f.entry.value,
+       name:f.food.value,cooked:f.cooked.checked,category:f.category.selectedIndex,
+       unit:f.unit.value, aliases:f.aliases.value.split(',').map(x=>x.trim()).filter(Boolean)})
+     renderFoods()
+     status.textContent='Råvaran har sparats.'
+   } catch(err){status.textContent=err.message}
+ }
+}

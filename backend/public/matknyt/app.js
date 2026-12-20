@@ -1,5 +1,5 @@
-const appBuild = '4d96a0fadc430364'
-const appVersion = '1.7.3'
+const appBuild = '63b1da7bd99f88a8'
+const appVersion = '1.8.0'
 const base = [
   [
     'Kycklingtacos',
@@ -159,7 +159,7 @@ function supplies(stock) {
   for (const item of stock) {
     const name = (
       (item.left && cookedSide(item.name)) ||
-      item.name
+      canonicalFood(item.name)
     ).toLowerCase()
     if (
       item.left &&
@@ -198,7 +198,7 @@ function allocate(
     earliest = '',
     urgency = 0
   function take(name, unit, wanted, cookedOnly = false, useDate = date) {
-    const id = name.toLowerCase() + '|' + unit
+    const id = canonicalFood(name).toLowerCase() + '|' + unit
     let amount = 0,
       ready = 0
     // Copy only the affected lots so trial scores never mutate actual stock.
@@ -350,9 +350,10 @@ function shopping(
     batches.push(items[0].remaining)
     usage.push(used)
     for (const x of items) {
-      const id = x.name + '|' + x.unit
+      const name=canonicalFood(x.name)
+      const id = name + '|' + x.unit
       const row = required.get(id) || {
-        name: x.name,
+        name,
         unit: x.unit,
         total: 0,
         have: 0,
@@ -592,7 +593,7 @@ function mountApp(user, sync, resume) {
             prefs?.allergy.some((a) => ['Vete', 'Ägg'].includes(a))
           ) &&
           ![o.use, ...sideDB.ingredients[o.use].aliases].some((n) =>
-            prefs?.avoid.some((a) => a.toLowerCase() === n.toLowerCase())
+            prefs?.avoid.some((a) => canonicalFood(a).toLowerCase() === canonicalFood(n).toLowerCase())
           )
       ),
     }
@@ -692,12 +693,12 @@ function mountApp(user, sync, resume) {
         : (dinnerCatalog[k]?.allergens || tags[k]).some((x) =>
             prefs?.allergy.includes(x)
           )) ||
-      recipes[k][4].split(', ').some((x) => prefs?.avoid.includes(x)))
+      recipes[k][4].split(', ').some((x) => prefs?.avoid.some(n=>canonicalFood(n)===canonicalFood(x))))
   const chips = (arr, name) =>
     arr
       .map(
         (x, k) =>
-          `<label><input type="checkbox" name="${name}" value="${k}" ${prefs?.[name].includes(x) ? 'checked' : ''}>${x}</label>`
+          `<label><input type="checkbox" name="${name}" value="${k}" ${prefs?.[name].includes(x) ? 'checked' : ''}>${escapeText(x)}</label>`
       )
       .join('')
   const icon = (path) =>
@@ -719,9 +720,9 @@ function mountApp(user, sync, resume) {
       '</button>'
     )
   }
-  const img = (i) =>
+  const img = (i, small = false) =>
     publishedDishes[i]?.photo
-      ? recipePhoto(publishedDishes[i])
+      ? recipePhoto(publishedDishes[i], small)
       : dinnerCatalog[i]
         ? '<div aria-hidden="true" class="cover recipeArt tone' +
           (i % 4) +
@@ -738,7 +739,7 @@ function mountApp(user, sync, resume) {
             .join('') +
           '</div>'
         : posts[custom(i)?.post]
-          ? img(posts[custom(i).post].photo)
+          ? img(posts[custom(i).post].photo, small)
           : custom(i)
             ? '<div class="cover">' + escapeText(custom(i).title[0]) + '</div>'
             : i === 6
@@ -755,7 +756,7 @@ function mountApp(user, sync, resume) {
   const line = (i, d, action = 'recipe' + i, side = null) =>
     btn(
       action,
-      `${img(i)}<div><small>${d}${side ? ' · Anpassat' : ''}</small><br><b>${side?.title || recipes[i][0]}</b></div>${side?.minutes || plannedMinutes(i, action)} min <strong>›</strong>`,
+      `${img(i,true)}<div><small>${d}${side ? ' · Anpassat' : ''}</small><br><b>${side?.title || recipes[i][0]}</b></div>${side?.minutes || plannedMinutes(i, action)} min <strong>›</strong>`,
       'line'
     )
 
@@ -2904,6 +2905,11 @@ function mountApp(user, sync, resume) {
         (!active.length || mainOf(k) < 0 || active.includes(mainOf(k)))
     )
   }
+  function recipeMatches(k,query){
+    const text=foodKey(query)
+    return !text || foodKey(recipes[k][0]+' '+recipes[k][4]).includes(text) ||
+      recipes[k][4].split(', ').some(n=>foodKey(canonicalFood(n)).includes(foodKey(canonicalFood(query))))
+  }
   function choicesPanel(home = false) {
     const options = alternatives()
       .map((k) =>
@@ -2912,7 +2918,7 @@ function mountApp(user, sync, resume) {
       .join('')
     return (
       '<div class="inlineChoices"><b>Nya rätter från receptbanken</b>' +
-      (options ||
+      (options ? '<div class="stockform"><input type="search" data-find-meal aria-label="Sök bland förslag" placeholder="Sök recept eller råvara"></div>'+options+'<p data-empty-meals hidden>Inga träffar bland förslagen.</p>' :
         '<p class="sub">Inga fler recept matchar dina val utanför veckomenyn.</p>' +
           btn('plan', 'Se receptkällor')) +
       '</div>'
@@ -3319,13 +3325,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   }
   function card(k, note = '') {
     const r = recipes[k]
-    return `<div class="dish">${btn('recipe' + k, img(k) + (custom(k)?.video ? '<em>▶ Video</em>' : '') + '<b>' + escapeText(r[0]) + '</b><span>' + [r[2] === '–' ? '' : r[2] + ' min', note].filter(Boolean).join(' · ') + '</span>', 'tile')}${heart(k)}</div>`
+    return `<div class="dish">${btn('recipe' + k, img(k,true) + (custom(k)?.video ? '<em>▶ Video</em>' : '') + '<b>' + escapeText(r[0]) + '</b><span>' + [r[2] === '–' ? '' : r[2] + ' min', note].filter(Boolean).join(' · ') + '</span>', 'tile')}${heart(k)}</div>`
   }
   function libraryResults() {
-    const match = (k) =>
-      (recipes[k][0] + ' ' + recipes[k][4])
-        .toLowerCase()
-        .includes(term.trim().toLowerCase())
+    const match = k=>recipeMatches(k,term)
     const grid = (ids) =>
       ids.length
         ? '<div class="cards">' + ids.map((k) => card(k)).join('') + '</div>'
@@ -3422,7 +3425,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             .map((g, j) =>
               btn(
                 'groupView' + j,
-                (g.ids.length ? img(g.ids[0]) : '<div class="cover">＋</div>') +
+                (g.ids.length ? img(g.ids[0],true) : '<div class="cover">＋</div>') +
                   '<b>' +
                   escapeText(g.name) +
                   '</b><small>' +
@@ -3665,7 +3668,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   const option = (x, value, label = x) =>
     `<option value="${x}" ${x === value ? 'selected' : ''}>${label}</option>`
   function ingredientRow(x = {}) {
-    return `<div class="ingredient"><input aria-label="Ingrediens" placeholder="Råvara" maxlength="60" value="${escapeText(x.name || '')}"><input aria-label="Mängd" placeholder="Antal" inputmode="decimal" value="${x.q || ''}"><select aria-label="Enhet">${cookbook.units.map((u) => option(u, x.unit || 'g')).join('')}</select><button data-action="discard" aria-label="Ta bort ingrediens">×</button></div>`
+    return `<div class="ingredient"><input autocomplete="off" aria-label="Ingrediens" placeholder="Råvara" maxlength="60" value="${escapeText(canonicalFood(x.name || ''))}"><input aria-label="Mängd" placeholder="Antal" inputmode="decimal" value="${x.q || ''}"><select aria-label="Enhet">${cookbook.units.map((u) => option(u, x.unit || 'g')).join('')}</select><button data-action="discard" aria-label="Ta bort ingrediens">×</button></div>`
   }
   function editor() {
     return (
@@ -3690,7 +3693,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       minutes = +field('minutes')
     const items = Array.from(el.querySelectorAll('.ingredient'), (row) => {
       const [food, q, u] = row.children
-      const name = food.value.trim().toLowerCase()
+      const name = canonicalFood(food.value)
       return {
         name: name.charAt(0).toUpperCase() + name.slice(1),
         q: Number(q.value.replace(',', '.')),
@@ -3767,7 +3770,114 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   }
   window.visualViewport?.addEventListener('resize', revealQuantity)
   el.addEventListener('focusin', () => requestAnimationFrame(revealQuantity))
+  // One picker for recipe rows, pantry lots, leftovers and shopping extras.
+  const foodSelector = '[name=food], [name=product], .ingredient input[aria-label="Ingrediens"]'
+  let activeFood, suggestionBox
+  function closeFood(){
+    activeFood?.setAttribute('aria-expanded','false')
+    suggestionBox?.remove()
+    suggestionBox = activeFood = null
+  }
+  function showFoods(input, category = -1){
+    closeFood()
+    activeFood=input
+    input.setAttribute('aria-expanded','true')
+    input.setAttribute('aria-controls','foodOptions')
+    const box=document.createElement('div')
+    suggestionBox=box
+    box.id='foodOptions'
+    box.className='foodOptions'
+    const anchor=input.closest('.ingredient,label') || input
+    anchor.after(box)
+    const left=input.name==='food' && addingLeft
+    const search=input.value.trim()
+    const matches=foodMatch(search)
+    if(left && search){
+      for(const recipe of Object.values(recipes)){
+        if(recipe && foodKey(recipe[0]).includes(foodKey(search)))
+          matches.push({name:recipe[0],unit:'portion'})
+      }
+    }
+    const recent=[...new Set(stock.slice().reverse().map(x=>canonicalFood(x.name)))].slice(0,5)
+    let rows=matches
+    if(category>=0) rows=matches.filter(x=>productInfo(x.name)[0]===category)
+    else if(!search){
+      const preferred=left ? matches.filter(x=>x.cooked && (sideNames.includes(x.name)||cookedTypes.includes(x.name))) :
+        (recent.length ? recent : ['Kycklingfilé','Nötfärs','Mjölk','Ägg','Ris']).map(n=>foodIndex.get(foodKey(n))).filter(Boolean)
+      rows=preferred
+    }
+    const add=(name,fn,cls)=>{
+      const b=document.createElement('button')
+      b.type='button'
+      b.className=cls
+      b.textContent=name
+      b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()}
+      box.append(b)
+      return b
+    }
+    const select=item=>{
+      input.value=item.name
+      const row=input.closest('.ingredient')
+      const unit=row?.querySelector('select') || (input.name==='food' && el.querySelector('[name=unit]'))
+      const amount=row?.children[1] || el.querySelector('[name=amount]')
+      if(unit && !amount?.value && [...unit.options].some(o=>o.value===item.unit)) unit.value=item.unit
+      if(left && el.querySelector('[data-cooked]')) {
+        const c=el.querySelector('[data-cooked]')
+        c.value=[...c.options].some(o=>o.value===item.name)?item.name:''
+      }
+      closeFood()
+      amount?.focus()
+    }
+    add('Stäng',closeFood,'foodClose')
+    const heading=document.createElement('b')
+    heading.textContent=category>=0 ? departments[category][0] : search ? 'Förslag' : left ? 'Tillagade rester' : recent.length ? 'Senast använda' : 'Vanliga råvaror'
+    box.append(heading)
+    if(!search && category<0){
+      const categories=document.createElement('div')
+      categories.className='foodGroups'
+      box.append(categories)
+      departments.forEach(([label],i)=>categories.append(add(label,()=>showFoods(input,i),'foodGroup')))
+    }
+    if(category>=0) add('← Alla kategorier',()=>showFoods(input),'foodBack')
+    const list=document.createElement('div')
+    list.className='foodHits'
+    box.append(list)
+    for(const item of rows.slice(0,category>=0?rows.length:20)){
+      const b=add(item.name,()=>select(item),'foodHit')
+      b.insertAdjacentHTML('afterbegin',foodIcon(productInfo(item.name)[1]))
+      list.append(b)
+    }
+    if(search && !foodIndex.has(foodKey(search)))
+      add('Använd eget namn: '+search,()=>{closeFood();input.blur()},'foodCustom')
+  }
+  el.addEventListener('focusin',e=>{
+    if(e.target.matches(foodSelector)) showFoods(e.target)
+    else if(!suggestionBox?.contains(e.target)) closeFood()
+  })
+  el.addEventListener('pointerdown',e=>{
+    if(e.target!==activeFood && !suggestionBox?.contains(e.target)) closeFood()
+  },true)
+  el.addEventListener('keydown',e=>{
+    if(!suggestionBox) return
+    if(e.key==='Escape') closeFood()
+    else if(e.key==='ArrowDown' && e.target===activeFood){
+      e.preventDefault()
+      suggestionBox.querySelector('.foodHit')?.focus()
+    }
+  })
+  function filterAvoid(text){
+    const hits=new Set(foodMatch(text).map(x=>x.name))
+    let visible=0
+    for(const input of el.querySelectorAll('input[name=avoid]')){
+      const name=foods[input.value]
+      const match=text ? hits.has(name)||foodKey(name).includes(foodKey(text)) : visible<12
+      input.parentNode.hidden=!(match||input.checked)
+      if(match) visible++
+    }
+  }
   el.oninput = (e) => {
+    if(e.target.matches(foodSelector)) return showFoods(e.target)
+    if(e.target.matches('[data-avoid-filter]')) return filterAvoid(e.target.value.trim())
     if (e.target.matches('.weightPanel input[inputmode]'))
       requestAnimationFrame(revealQuantity)
     if (e.target.dataset.pool !== undefined)
@@ -3782,6 +3892,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       mince.suggest = { ...mince.suggest, [i]: !e.target.value }
       draftWeights[i] = e.target.value ? Number(e.target.value) : people * 125
       showAllocation()
+      return
+    }
+    if(e.target.matches('[data-find-meal]')){
+      const panel=e.target.closest('.inlineChoices')
+      let count=0
+      for(const row of panel.querySelectorAll('button.line')){
+        row.hidden=!recipeMatches(Number(row.dataset.action.match(/\d+$/)[0]),e.target.value)
+        if(!row.hidden) count++
+      }
+      panel.querySelector('[data-empty-meals]').hidden=count>0
       return
     }
     if (e.target.type !== 'search') return
@@ -3911,7 +4031,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       .filter(({ x }) => x.left === left)
       .sort((a, b) => byDate(a.x.expiry, b.x.expiry))
       .forEach((row) => {
-        const key = row.x.name.toLowerCase() + '|' + baseUnit(row.x.unit)
+        const key = canonicalFood(row.x.name).toLowerCase() + '|' + baseUnit(row.x.unit)
         if (!groups.has(key)) groups.set(key, [])
         groups.get(key).push(row)
       })
@@ -4050,6 +4170,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     ['Övrigt', []],
   ]
   function productInfo(name) {
+    const item=foodIndex.get(foodKey(name))
+    if(item?.icon) return [item.category,item.icon]
     const n = name.trim().toLowerCase()
     if (
       /krydd|salt|peppar|curry|spiskummin|paprikapulver|kanel|timjan|lagerblad|oregano|malen koriander/.test(
@@ -4318,7 +4440,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (!e.target.matches('.extraForm')) return
     e.preventDefault()
     const form = e.target.elements,
-      name = form.product.value.trim()
+      name = canonicalFood(form.product.value)
     if (!name) {
       form.product.focus()
       return
@@ -4961,7 +5083,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           ? '<p>Vilka allergener vill du undvika?</p><div class="chips">' +
             chips(allergens, 'allergy') +
             '</div><p class="sub">Allergenuppgifterna är ofullständiga. Använd inte filtret som en garanti. Kontrollera alltid innehållet själv.</p>'
-          : '<p>Vilka ingredienser vill du helst slippa i din meny?</p><div class="chips">' +
+          : '<p>Vilka ingredienser vill du helst slippa i din meny?</p><div class="stockform"><input data-avoid-filter aria-label="Sök råvara" placeholder="Sök bland alla råvaror"></div><div class="chips avoidFoods">' +
             chips(foods, 'avoid') +
             '</div>') +
         (prefs
@@ -4979,14 +5101,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           '<small>' +
           homeDate() +
           '</small><h1>Ny vecka, nya middagar!</h1>' +
-          img(2) +
+          img(2,true) +
           btn('plan', 'Skapa veckomeny', 'cta')
       else if (!plan.length)
         html =
           '<small>' +
           homeDate() +
           '</small><h1>Skapa din första veckomeny</h1>' +
-          img(2) +
+          img(2,true) +
           '<p>Välj hur du vill laga mat den här veckan. Du kan alltid byta senare.</p>' +
           modeCards() +
           btn('stock', 'Börja med det du har hemma →')
@@ -5226,16 +5348,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         (editing < 0 ? 'Lägg till ' : 'Ändra ') +
         (addingLeft ? 'rester' : 'ingrediens') +
         '</h1>' +
-        `<div class="stockform">${addingLeft && editing < 0 ? '<label>Vad har du kvar?<select data-cooked><option value="">Annan rest</option>' + [...sideNames, ...cookedTypes].map((n) => '<option>' + n + '</option>').join('') + '</select></label><p class="sub">Välj naturella rester utan sås. Ange tillagad vikt i gram, utan ben. Markera resten i Smart för att anpassa veckans rätter.</p>' : ''}<label>Namn<input list="foods" maxlength="60" name="food" placeholder="${addingLeft ? 'T.ex. Kycklingtacos' : 'T.ex. Ris'}" value="${escapeText(x.name)}"></label><datalist id="foods">${[
-          ...(addingLeft
-            ? Object.values(recipes)
-                .filter(Boolean)
-                .map((r) => escapeText(r[0]))
-            : []),
-          ...foods,
-        ]
-          .map((f) => '<option value="' + f + '"></option>')
-          .join('')}</datalist>
+        `<div class="stockform">${addingLeft && editing < 0 ? '<label>Vad har du kvar?<select data-cooked><option value="">Annan rest</option>' + [...sideNames, ...cookedTypes].map((n) => '<option>' + n + '</option>').join('') + '</select></label><p class="sub">Välj naturella rester utan sås. Ange tillagad vikt i gram, utan ben. Markera resten i Smart för att anpassa veckans rätter.</p>' : ''}<label>Namn<input autocomplete="off" maxlength="60" name="food" placeholder="${addingLeft ? 'T.ex. Kycklingtacos' : 'T.ex. Ris'}" value="${escapeText(x.name)}"></label>
           <div class="row"><label>Mängd<input inputmode="decimal" name="amount" placeholder="0" value="${x.q}"></label><label>Enhet<select name="unit">${Object.keys(
             factors
           )
@@ -5282,7 +5395,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               'Skapa en veckomeny så fyller vi listan med det som saknas hemma. Du kan också lägga till egna varor.'
             )
           : '') +
-        '<details><summary>＋ Lägg till vara</summary><form class="stockform extraForm"><label>Vara<input name="product" required maxlength="70" placeholder="Kaffe"></label><label>Mängd (valfritt)<input name="amount" maxlength="30" placeholder="2 paket"></label><button class="cta" type="submit">Lägg till</button></form></details>' +
+        '<details><summary>＋ Lägg till vara</summary><form class="stockform extraForm"><label>Vara<input name="product" autocomplete="off" required maxlength="70" placeholder="Kaffe"></label><label>Mängd (valfritt)<input name="amount" maxlength="30" placeholder="2 paket"></label><button class="cta" type="submit">Lägg till</button></form></details>' +
         (plan.length
           ? '<p class="sub">' +
             (days.filter((_, j) => plannedDay(j)).length === 1
@@ -5396,6 +5509,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         if (expandedOptions.includes(field.dataset.fold)) field.open = true
       showAllocation()
     }
+    if(el.querySelector('[data-avoid-filter]')) filterAvoid('')
     if (recipeKey) {
       const toggle = el.querySelector('[data-awake]')
       if (toggle) {
@@ -5512,6 +5626,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       sideEnabled = a.checked
       return
     }
+    if(a.matches(foodSelector)) return
     if (a.hasAttribute('data-cooked')) {
       el.querySelector('[name=food]').value = a.value
       el.querySelector('[name=unit]').value = a.value ? 'g' : 'portion'
@@ -6281,7 +6396,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       if (a === 'remove') stock.splice(editing, 1)
       else {
         const field = (n) => el.querySelector('[name="' + n + '"]').value.trim()
-        const name = field('food'),
+        const name = canonicalFood(field('food')),
           unit = field('unit'),
           raw = field('amount').replace(',', '.'),
           q = Number(raw)
