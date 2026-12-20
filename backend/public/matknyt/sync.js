@@ -204,6 +204,9 @@ async function createSync(user, request) {
   }
   if (!navigator.onLine && local)
     display('Offline · Ändringar sparas på enheten tills du är online.', true)
+  // A returning user already passed /me. Reconcile cached personal data
+  // through the normal conflict-aware path without blocking the first screen.
+  else if (local && meta?.revision && !user.family.active) void run()
   else await run(true)
   if (stale) return null
   window.addEventListener('online', () => run())

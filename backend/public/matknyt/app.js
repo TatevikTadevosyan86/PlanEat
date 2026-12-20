@@ -1,5 +1,5 @@
-const appBuild = '043064e43fe1e13b'
-const appVersion = '1.8.1'
+const appBuild = '67ae6bb985fcdb59'
+const appVersion = '1.8.2'
 const base = [
   [
     'Kycklingtacos',
@@ -154,6 +154,30 @@ function chooseSide(rule, inventory, date, people) {
   }
   return best
 }
+// Planning estimates for medium raw vegetables. Never guess a weight for
+// prepared leftovers or convert volume to mass using a generic factor.
+const produceWeights = new Map([['Morötter',80],['Lök',100],['Tomat',100],['Potatis',100]])
+function pieceWeight(item) {
+  return item.unit === 'st' && !item.left && produceWeights.get(canonicalFood(item.name))
+}
+function stockFactor(item) {
+  return pieceWeight(item) || factors[item.unit]
+}
+function ingredientWeight(item) {
+  const grams = pieceWeight(item)
+  return grams ? {...item, q:item.q*grams, unit:'g', gramsEach:grams} : item
+}
+function deductLot(item, amount) {
+  if (!amount) return item
+  const factor=stockFactor(item)
+  const q=item.q - amount/factor
+  if (pieceWeight(item) && !Number.isInteger(q))
+    return {...item, q:Math.round(q*factor*1000)/1000, unit:'g'}
+  return {...item,q}
+}
+const commonSeasonings = ['Salt', 'Svartpeppar', 'Peppar']
+const isStaple = name => commonSeasonings.some(x=>foodKey(x)===foodKey(name))
+const isWater = name => foodKey(name)==='vatten'
 function supplies(stock) {
   const inventory = new Map()
   for (const item of stock) {
@@ -167,14 +191,14 @@ function supplies(stock) {
       ['ris', 'pasta', 'nötfärs', 'fläskfärs'].includes(name)
     )
       continue
-    const key = name + '|' + baseUnit(item.unit)
+    const key = name + '|' + (pieceWeight(item) ? 'g' : baseUnit(item.unit))
     const lots = inventory.get(key) || []
     lots.push({
       stockId: item.id,
       from: item.from,
       date: item.expiry || '',
       left: item.left,
-      q: item.q * factors[item.unit],
+      q: item.q * stockFactor(item),
     })
     inventory.set(key, lots)
   }
@@ -241,7 +265,7 @@ function allocate(
     )
     return { amount, ready }
   }
-  let ingredients = needs(k, date)
+  let ingredients = needs(k, date).map(ingredientWeight)
   const portions = ingredients[0]?.batch
     ? 0
     : take(recipes[k][0], 'portion', people).amount
@@ -328,7 +352,8 @@ function shopping(
   week,
   usage = [],
   cooked = {},
-  sidePlans = []
+  sidePlans = [],
+  basics = []
 ) {
   const inventory = supplies(stock),
     required = new Map()
@@ -367,7 +392,12 @@ function shopping(
     .map((row) => {
       return { ...row, q: missingAmount(row.total, row.have, row.unit) }
     })
-    .filter((x) => x.q > 0)
+    .filter(x=>{
+      if(x.q<=0 || isWater(x.name)) return false
+      if(!isStaple(x.name)) return true
+      basics.push(x)
+      return false
+    })
 }
 function expiryBadge(date) {
   if (!date) return ''
@@ -1311,7 +1341,7 @@ function mountApp(user, sync, resume) {
         )
         for (const row of used) {
           const item = remaining.get(row.stockId)
-          item.q -= row.amount / factors[item.unit]
+          item.q -= row.amount / stockFactor(item)
         }
       })
     }
@@ -2558,10 +2588,7 @@ function mountApp(user, sync, resume) {
       return
     const deductions = new Map(used.map((x) => [x.stockId, x.amount]))
     stock = stock
-      .map((x) => ({
-        ...x,
-        q: x.q - (deductions.get(x.id) || 0) / factors[x.unit],
-      }))
+      .map(x => deductLot(x, deductions.get(x.id)))
       .filter((x) => x.q > 1e-8)
     dinnerUndo = null
     sunday = { ...sunday, done: { ...sunday.done, [i]: amount } }
@@ -3784,6 +3811,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   // One picker for recipe rows, pantry lots, leftovers and shopping extras.
   const foodSelector = '[name=food], [name=product], .ingredient input[aria-label="Ingrediens"]'
   let activeFood, suggestionBox
+  function showPieceEstimate(){
+    const note=el.querySelector('[data-piece-estimate]')
+    if(!note) return
+    const name=canonicalFood(el.querySelector('[name=food]').value)
+    const grams=produceWeights.get(name)
+    note.hidden=!grams
+    note.textContent=grams ? '1 st ≈ '+grams+' g. Ange gram eller kilo om du vet vikten.' : ''
+  }
   function closeFood(){
     activeFood?.setAttribute('aria-expanded','false')
     suggestionBox?.remove()
@@ -3837,6 +3872,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         c.value=[...c.options].some(o=>o.value===item.name)?item.name:''
       }
       closeFood()
+      showPieceEstimate()
       amount?.focus()
     }
     add('Stäng',closeFood,'foodClose')
@@ -3887,6 +3923,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     }
   }
   el.oninput = (e) => {
+    if(e.target.matches('[name=food]')) showPieceEstimate()
     if(e.target.matches(foodSelector)) return showFoods(e.target)
     if(e.target.matches('[data-avoid-filter]')) return filterAvoid(e.target.value.trim())
     if (e.target.matches('.weightPanel input[inputmode]'))
@@ -3933,13 +3970,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     draw()
   }
   function purchaseDialog({ product, qty, unit }) {
+    const perPiece = unit==='g' && produceWeights.get(canonicalFood(product))
     const units =
-      unit === 'g' ? ['g', 'kg'] : unit === 'ml' ? ['ml', 'dl', 'l'] : [unit]
+      perPiece ? ['g','kg','st'] : unit === 'g' ? ['g', 'kg'] : unit === 'ml' ? ['ml', 'dl', 'l'] : [unit]
     const box = document.createElement('dialog')
     const openedWeek = week
     box.innerHTML = `<form class="stockform"><small>${escapeText(product)}</small>
           <h2>Hur mycket köpte du?</h2>
-          <p>På listan · ${fmt(+qty, unit)}</p>
+          <p>På listan · ${fmt(+qty, unit)}${perPiece ? " · 1 st ≈ "+perPiece+" g" : ""}</p>
           <div class="row"><label>Mängd<input name="quantity" required inputmode="decimal" value="${qty}"></label>
           <label>Enhet<select name="measure">${units.map((u) => option(u, unit)).join('')}</select></label></div>
           <label>Utgångsdatum (valfritt)<input type="date" name="expiry"></label>
@@ -3956,16 +3994,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         !/^\d+(\.\d{1,3})?$/.test(raw) ||
         amount <= 0 ||
         amount > 1000000 ||
-        (unit === 'st' && !Number.isInteger(amount))
+        (measure.value === 'st' && !Number.isInteger(amount))
       ) {
         status.textContent =
-          unit === 'st'
+          measure.value === 'st'
             ? 'Ange ett positivt heltal.'
             : 'Ange en positiv mängd med högst tre decimaler.'
         return
       }
       const diff =
-        Math.round((amount * factors[measure.value] - Number(qty)) * 1000) /
+        Math.round((amount * (measure.value==='st' && perPiece || factors[measure.value]) - Number(qty)) * 1000) /
         1000
       if (expiry.value || week > current) {
         const after = shopping(
@@ -4013,7 +4051,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     quantity.onfocus = () => quantity.select()
     measure.onchange = () => {
       if (!edited) {
-        const n = Number(qty) / factors[measure.value]
+        const n = measure.value==='st' && perPiece ? Math.ceil(Number(qty)/perPiece) : Number(qty) / factors[measure.value]
         quantity.value =
           n > 0 && Number.isInteger(n * 1000) ? String(n).replace('.', ',') : ''
       }
@@ -4042,7 +4080,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       .filter(({ x }) => x.left === left)
       .sort((a, b) => byDate(a.x.expiry, b.x.expiry))
       .forEach((row) => {
-        const key = canonicalFood(row.x.name).toLowerCase() + '|' + baseUnit(row.x.unit)
+        const key = canonicalFood(row.x.name).toLowerCase() + '|' + (pieceWeight(row.x) ? 'g' : baseUnit(row.x.unit))
         if (!groups.has(key)) groups.set(key, [])
         groups.get(key).push(row)
       })
@@ -4059,8 +4097,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const valid = rows.filter(
         ({ x }) => (!x.expiry || x.expiry >= now) && (!x.from || x.from <= now)
       )
-      const total = valid.reduce((sum, { x }) => sum + x.q * factors[x.unit], 0)
-      const unit = baseUnit(x.unit)
+      const total = valid.reduce((sum, { x }) => sum + x.q * stockFactor(x), 0)
+      const unit = pieceWeight(x) ? 'g' : baseUnit(x.unit)
       const display =
         unit === 'g' && total >= 1000
           ? fmt(total / 1000, 'kg')
@@ -4181,7 +4219,12 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     ['Övrigt', []],
   ]
   function productInfo(name) {
-    const item=foodIndex.get(foodKey(name))
+    const key=foodKey(name)
+    const category=foodIndex.get(key)?.category
+    if (['rodbeta','rodbetor'].includes(key)) return [category??0,'beetroot']
+    if (['kikartor','kokta kikartor','kikarta'].includes(key)) return [category??4,'chickpeas']
+    if (['ost','skivad ost','ostskivor','ostskiva'].includes(key)) return [category??2,'sliced-cheese']
+    const item=foodIndex.get(key)
     if(item?.icon) return [item.category,item.icon]
     const n = name.trim().toLowerCase()
     if (
@@ -4283,12 +4326,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             unit,
             have,
             measure,
+            gramsEach,
             optional,
             replacement,
             batch,
           }) => {
             const missing = missingAmount(total, have, unit)
-            const status = missing
+            const status = isWater(name) ? 'Kranvatten' : missing && isStaple(name) ? 'Kolla hemma' : missing
               ? (have ? fmt(have, unit) + ' hemma · ' : '') +
                 '<span class="shortage">Saknas ' +
                 fmt(missing, unit) +
@@ -4313,7 +4357,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
                 ? '<br>Kan ersättas med ' + escapeText(replacement)
                 : '') +
               '</span></div><b>' +
-              (measure
+              (gramsEach ? fmt(total/gramsEach,'st')+'<br><small>≈ '+fmt(total,'g')+'</small>' : measure
                 ? fmt(total / (measure === 'msk' ? 15 : 5), measure)
                 : fmt(total, unit)) +
               '</b></div>'
@@ -4323,6 +4367,15 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         .join('') +
       '</div>'
     )
+  }
+  function basicsPanel(items) {
+    const missing=items.filter(x=>!extras.some(e=>foodKey(e.name)===foodKey(x.name)))
+    if(!missing.length) return ''
+    return '<div class="homeBasics"><b>Kolla hemma</b><div>' +
+      missing.map(x=>previewWeek ? escapeText(x.name) :
+        btn('addStaple'+commonSeasonings.findIndex(n=>foodKey(n)===foodKey(x.name)),
+          '＋ '+escapeText(x.name),'stapleButton')).join(previewWeek?' · ':'') +
+      '</div></div>'
   }
   function groceryRows(list) {
     const aisles = departments.map(() => [])
@@ -4750,10 +4803,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           (deductions.get(row.stockId) || 0) + row.amount
         )
       stock = stock
-        .map((item) => ({
-          ...item,
-          q: item.q - (deductions.get(item.id) || 0) / factors[item.unit],
-        }))
+        .map(item => deductLot(item, deductions.get(item.id)))
         .filter((x) => x.q > 1e-8)
       confirmed = confirmed.filter((id) => stock.some((x) => x.id === id))
       if (left) {
@@ -4822,7 +4872,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     const leftOver = (x) =>
       Math.max(
         0,
-        x.q * factors[x.unit] -
+        x.q * stockFactor(x) -
           (reservations.get(x.id) || []).reduce((sum, r) => sum + r.amount, 0)
       )
     const nextDate = shift(current, 7),
@@ -4831,7 +4881,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const inventory = supplies(
         stock
           .filter((x) => !x.left || next.confirmed.includes(x.id))
-          .map((x) => ({ ...x, q: leftOver(x) / factors[x.unit] }))
+          .map((x) => ({ ...x, q: leftOver(x) / stockFactor(x) }))
       )
       next.plan.forEach((k, j) => {
         const date = shift(nextDate, j)
@@ -4872,7 +4922,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         )
       }
       if (remaining > 0.0001) {
-        const inventory = supplies([{ ...x, q: remaining / factors[x.unit] }])
+        const inventory = supplies([{ ...x, q: remaining / stockFactor(x) }])
         const matches = candidates.filter(
           (k) =>
             allocate(k, dateCount(now), new Map(inventory), recipes, needs, now)
@@ -4885,7 +4935,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         if (bookings.length)
           body +=
             '<p class="sub">Kvar att använda · ' +
-            fmt(remaining / factors[x.unit], x.unit) +
+            fmt(remaining / stockFactor(x), x.unit) +
             '</p>'
         body +=
           idea === undefined
@@ -5054,6 +5104,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       tabs = ['home', 'week', 'book', 'stock', 'shop']
     const batches = [],
       sidePlans = [],
+      basics = [],
       usage = [],
       list = shopping(
         plan,
@@ -5065,7 +5116,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         week,
         usage,
         cooked,
-        sidePlans
+        sidePlans,
+        basics
       )
     for (const [j, k] of plan.entries())
       if (cooked[dateAt(j)]?.side)
@@ -5366,6 +5418,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
                 `<option value="${u}" ${x.unit === u ? 'selected' : ''}>${u === 'portion' ? 'portioner' : u}</option>`
             )
             .join('')}</select></label></div>
+          <p hidden class="sub" data-piece-estimate></p>
           <details ${x.expiry ? 'open' : ''}><summary>Utgångsdatum (valfritt)</summary>
           <input type="date" name="expiry" aria-label="Utgångsdatum" value="${x.expiry || ''}">
           <p class="sub">Smart prioriterar det som går ut först. Efter datumet räknas varan inte av från inköpslistan. Lämna tomt om du vill.</p></details></div>
@@ -5381,7 +5434,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         '<h1>Inköpslista</h1>' +
         weekNav() +
         previewBanner() +
-        (list.length ? groceryRows(list) : '<p>Du har allt för veckomenyn!</p>')
+        (list.length ? groceryRows(list) : '<p>Inga fler varor behövs.</p>') + basicsPanel(basics)
     } else if (page === 'shop' && !user) {
       html =
         '<h1>Inköpslista</h1><p>Skapa en veckomeny för att se vad du behöver handla.</p>' +
@@ -5426,8 +5479,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               : '')
           : '') +
         groceryRows(plan.length ? list : []) +
+        basicsPanel(basics) +
         (plan.length
-          ? (!list.length ? '<p>Du har allt för veckomenyn!</p>' : '') +
+          ? (!list.length && !basics.length && !extras.some(x=>!x.done) ? '<p>Du har allt för veckomenyn!</p>' : '') +
             btn('stock', 'Ändra i skafferiet')
           : btn('plan', 'Planera veckan')) +
         purchasedRows()
@@ -5512,6 +5566,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       )
     }
     sync?.paint()
+    showPieceEstimate()
     if (page === 'plan') {
       for (const field of el.querySelectorAll('details[data-fold]'))
         if (expandedOptions.includes(field.dataset.fold)) field.open = true
@@ -5893,6 +5948,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if (/^addStaple[0-2]$/.test(a) && page==='shop' && user) {
+      const name=commonSeasonings[Number(a.slice(-1))]
+      if(!extras.some(x=>foodKey(x.name)===foodKey(name))) extras.push({name,amount:'',done:false})
+      save()
+      draw()
+      return
+    }
     if (/^moveDay[0-6]$/.test(a)) return pickDestination(+a.slice(-1))
     if (a === 'lessAmount' || a === 'moreAmount') {
       const row = e.target.closest('.amountControl')
@@ -7087,4 +7149,6 @@ document.addEventListener('visibilitychange', checkCalendar)
 window.addEventListener('pageshow', checkCalendar)
 window.addEventListener('focus', checkCalendar)
 
-loadCatalogue().then(() => accounts.start(mountApp))
+// Fetch the public recipes while checking the session, before mounting any profile.
+const catalogueReady = loadCatalogue()
+accounts.start((...args) => catalogueReady.then(() => mountApp(...args)))

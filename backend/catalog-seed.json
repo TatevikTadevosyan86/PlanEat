@@ -1780,7 +1780,7 @@
     "photo": "recipes/dinner-100020.webp"
   },
   {
-    "title": "Hel kyckling med citron och vitlök",
+    "title": "Hel kyckling med citron, vitlök och rostad potatis",
     "minutes": 105,
     "group": "Kyckling",
     "icons": [
@@ -1798,7 +1798,7 @@
       },
       {
         "name": "Olja",
-        "q": 30,
+        "q": 45,
         "unit": "ml",
         "measure": "msk"
       },
@@ -1819,13 +1819,21 @@
         "q": 5,
         "unit": "ml",
         "measure": "tsk"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g",
+        "measure": null
       }
     ],
     "notes": "En hel kyckling på 1,4–1,6 kg. Även salt och svartpeppar.",
     "steps": [
-      "Torka kycklingen och gnid in den med olja, pressad vitlök, paprika, salt och peppar. Lägg citronen inuti.",
-      "Stek med bröstet uppåt i 200 °C i cirka 65–85 minuter. Kontrollera att temperaturen är 82 °C i lårets tjockaste del, nära benet utan att termometern vidrör det.",
-      "Låt vila i 10 minuter innan du skär upp kycklingen."
+      "Sätt ugnen på 200 °C. Skär potatisen i klyftor, blanda med en tredjedel av oljan och lägg på en egen plåt. Torka kycklingen och gnid in den med resten av oljan, pressad vitlök, paprika, salt och peppar. Lägg citronen inuti.",
+      "Sätt in kycklingen med bröstet uppåt. Beräkna totalt 65–85 minuter i ugnen.",
+      "När kycklingen har stått i ugnen i cirka 35 minuter, sätt in potatisplåten ovanför kycklingen. Rosta potatisen i 35–45 minuter tills den är mjuk och gyllene. Vänd efter halva tiden.",
+      "Kontrollera att temperaturen är 82 °C i lårets tjockaste del, nära benet utan att termometern vidrör det.",
+      "Låt kycklingen vila i 10 minuter. Skär upp och servera med den rostade potatisen."
     ],
     "servings": 4,
     "id": 100021,

@@ -170,6 +170,23 @@ async function initialize() {
     { $setOnInsert: { revision: 1, recipes: seed } },
     { upsert: true }
   )
+  // Update matching built-in artwork without replacing the owner's custom entries.
+  for(const entry of foodSeed.filter(x=>['beetroot','chickpeas','sliced-cheese'].includes(x.icon))){
+    await Foods.updateOne({_id:scope,entries:{$elemMatch:{id:entry.id,name:entry.name,icon:{$ne:entry.icon}}}},
+      {$set:{'entries.$.icon':entry.icon},$inc:{revision:1}})
+  }
+  // Update only the unedited original, keeping photo selections and other metadata.
+  const roast = seed.find(d => d.id === 100021)
+  await Catalog.updateOne({
+    _id: scope, recipes: { $elemMatch: {
+      id: roast.id, title: 'Hel kyckling med citron och vitlök',
+      edited: { $ne: true }, 'items.name': { $ne: 'Potatis' }
+    } }
+  }, {
+    $set: { 'recipes.$.title': roast.title, 'recipes.$.items': roast.items,
+      'recipes.$.steps': roast.steps },
+    $inc: { revision: 1 }
+  })
   // Add each preparation recipe independently without overwriting an admin's catalog.
   const roses = seed.find((d) => d.id === 100003)
   await Catalog.updateOne(

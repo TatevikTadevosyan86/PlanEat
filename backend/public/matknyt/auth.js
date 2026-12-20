@@ -109,7 +109,7 @@ const accounts = (() => {
         main.querySelector('button').onclick = () => start(mount)
         main.querySelector('button:last-child').onclick = logout
       }
-      return
+      if (!user) return
     }
     user.family = familyAccess(user, (suffix, method, data) =>
       request('/api/sync/family' + suffix, method, data, token)

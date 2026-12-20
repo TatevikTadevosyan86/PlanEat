@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Skivad ost">
+<path fill="#CF8423" d="M4 23L29 14L45 26V32L19 43L4 33Z"/>
+<path fill="#FFE192" d="M4 25L30 15L45 29L19 40L4 30Z"/>
+<path fill="#E8A337" d="M3 19L29 10L45 21V26L19 37L3 25Z"/>
+<path fill="#FFCD63" d="M3 19L29 9L45 23L19 34Z"/>
+<path fill="#EDA534" d="M4 15L30 6L45 16V20L19 31L4 19Z"/>
+<path fill="#FFE18A" d="M4 15Q4 14 7 13L28 5Q30 4 32 6L45 16L19 27Z"/>
+<g fill="#EFA43A"><ellipse cx="16" cy="15" rx="4" ry="2.4"/><ellipse cx="31" cy="12" rx="3.3" ry="2"/><ellipse cx="25" cy="20" rx="2.6" ry="1.6"/></g>
+</svg>

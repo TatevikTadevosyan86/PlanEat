@@ -4,8 +4,13 @@ const foodRows = []
 function useFoods(entries) {
   foodIndex.clear()
   foodRows.length=0
+  const reserved = new Set(entries.flatMap(item=>[item.name,...item.aliases]).map(foodKey))
+  const defaults = new Map(bundledFoods.map(item=>[item.id,item]))
   for (const item of entries) {
-    const keys = [item.name,...item.aliases].map(foodKey)
+    const original=defaults.get(item.id)
+    const aliases=original?.name===item.name && ['sliced-cheese','chickpeas','beetroot'].includes(original.icon)
+      ? original.aliases.filter(a=>!reserved.has(foodKey(a))) : []
+    const keys = [item.name,...item.aliases,...aliases].map(foodKey)
     foodRows.push({...item,keys})
     for(const key of keys) foodIndex.set(key,item)
   }

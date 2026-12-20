@@ -253,9 +253,11 @@
     "name": "Kikärtor",
     "unit": "g",
     "category": 4,
-    "icon": "beans",
+    "icon": "chickpeas",
     "cooked": false,
-    "aliases": []
+    "aliases": [
+      "kikärta"
+    ]
   },
   {
     "id": "sv-28",
@@ -1058,7 +1060,7 @@
     "name": "Kokta kikärtor",
     "unit": "g",
     "category": 4,
-    "icon": "beans",
+    "icon": "chickpeas",
     "cooked": true,
     "aliases": []
   },
@@ -1076,9 +1078,11 @@
     "name": "Rödbetor",
     "unit": "g",
     "category": 0,
-    "icon": "basket",
+    "icon": "beetroot",
     "cooked": false,
-    "aliases": []
+    "aliases": [
+      "rödbeta"
+    ]
   },
   {
     "id": "sv-119",
@@ -2224,9 +2228,13 @@
     "name": "Ost",
     "unit": "g",
     "category": 2,
-    "icon": "cheese",
+    "icon": "sliced-cheese",
     "cooked": false,
-    "aliases": []
+    "aliases": [
+      "skivad ost",
+      "ostskivor",
+      "ostskiva"
+    ]
   },
   {
     "id": "sv-246",

@@ -2454,3 +2454,8 @@ dialog.moveSheet {padding:20px;max-height:85dvh;overflow:auto}
 }
 
 .A .inlineChoices .moveLink {display:block;width:100%;text-align:left;color:var(--pine);font-weight:600;min-height:44px;border-bottom:1px solid var(--line);margin-bottom:12px}
+
+.A .homeBasics {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:14px 0;padding:10px 12px;border-radius:14px;background:#fff5e7;gap:6px}
+.A .homeBasics div {display:flex;flex-wrap:wrap;gap:6px}
+.A .stapleButton {min-height:42px;padding:8px 10px;border:1px solid #e8ceb0;border-radius:12px;background:white;color:var(--pine);font-weight:600;font-size:14px}
+.A .recipeStock b small {font-size:12px;white-space:nowrap;letter-spacing:0;text-transform:none;color:var(--muted)}
