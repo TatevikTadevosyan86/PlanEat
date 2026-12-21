@@ -199,6 +199,64 @@
         "Ris",
         "Kokt ris"
       ]
+    },
+    "100058": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Korvstroganoff",
+      "alternatives": [
+        "Kokt ris",
+        "Kokt potatis",
+        "Potatis",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100060": {
+      "side": "Potatis",
+      "sideStep": 0,
+      "baseTitle": "Ugnstorsk i citronsås",
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt ris",
+        "Ris"
+      ]
+    },
+    "100063": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Fläskfilé i svampsås",
+      "alternatives": [
+        "Kokt ris",
+        "Kokt potatis",
+        "Potatis",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100064": {
+      "side": "Basmatiris",
+      "sideStep": 0,
+      "baseTitle": "Palak halloumi",
+      "alternatives": [
+        "Kokt ris",
+        "Kokt potatis",
+        "Potatis",
+        "Jasminris",
+        "Ris"
+      ]
+    },
+    "100067": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Flygande Jakob",
+      "alternatives": [
+        "Kokt ris",
+        "Kokt potatis",
+        "Potatis",
+        "Jasminris",
+        "Basmatiris"
+      ]
     }
   },
   "pantry": {

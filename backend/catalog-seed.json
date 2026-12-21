@@ -5238,5 +5238,649 @@
     "allergens": [],
     "photo": "recipes/dinner-100057.webp",
     "notes": "Resttips – Dra isär köttet med två gafflar och blanda med såsen till nästa dags pasta."
+  },
+  {
+    "id": 100058,
+    "title": "Korvstroganoff med ris",
+    "group": "Fläskkött",
+    "minutes": 25,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Falukorv",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Matlagningsgrädde",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Dijonsenap",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Frysta ärtor",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 1,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt anvisningen på paketet.",
+      "Dra av skinnet och skär falukorven i stavar. Hacka löken. Bryn korven i olja och låt löken steka med tills den mjuknat.",
+      "Fräs tomatpurén med korven i en minut. Rör ner grädde, vatten och senap. Sjud i fem minuter och peppra.",
+      "Koka ärtorna enligt förpackningen och servera dem till stroganoffen."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Senap"
+    ],
+    "photo": "recipes/dinner-100058.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100059,
+    "title": "Stekt falukorv med potatismos och rivna morötter",
+    "group": "Fläskkött",
+    "minutes": 30,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Falukorv",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 900,
+        "unit": "g"
+      },
+      {
+        "name": "Mjölk",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Senap",
+        "q": 40,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 3,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 1,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Skala och koka potatisen mjuk i lättsaltat vatten. Häll av vattnet.",
+      "Riv morötterna grovt. Ta av korvskinnet och skär falukorven i centimetertjocka skivor. Stek i en tredjedel av smöret tills båda sidor fått färg.",
+      "Värm mjölken. Stöt potatisen med resten av smöret och späd med mjölken till ett luftigt mos. Smaka av med salt och peppar.",
+      "Lägg upp mos, korv och morötter och servera med senap."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Senap"
+    ],
+    "photo": "recipes/dinner-100059.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100060,
+    "title": "Ugnstorsk i citronsås med kokt potatis",
+    "group": "Fisk",
+    "minutes": 30,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Torskrygg",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Dill",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Matlagningsgrädde",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Frysta ärtor",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 3,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 1,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Sätt potatisen på kokning i lättsaltat vatten och fortsätt med fisken under tiden. Häll av när potatisen är mjuk, efter cirka 20 minuter.",
+      "Värm ugnen till 200 °C. Lägg tinad torsk i en ugnsform, salta och peppra.",
+      "Riv citronskalet fint och hacka dillen. Blanda grädden med skalet och halva dillen och häll runt fisken. Baka tills fisken är genomlagad och delar sig i skivor, cirka 15–20 minuter.",
+      "Koka ärtorna enligt paketet. Smaka av såsen med pressad citron och strö över resten av dillen. Servera med ärtorna."
+    ],
+    "allergens": [
+      "Fisk",
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100060.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100061,
+    "title": "Ryggbiff med klyftpotatis och vitlökssmör",
+    "group": "Nötkött",
+    "minutes": 40,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Ryggbiff",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 900,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Persilja",
+        "q": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Haricots verts",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Värm ugnen till 225 °C. Skär potatisen i klyftor, vänd med halva oljan och lite salt. Rosta på plåt i cirka 30 minuter. Vänd efter halva tiden.",
+      "Rör ihop mjukt smör, pressad vitlök och hackad persilja.",
+      "Torka av biffarna och krydda med salt och peppar. Stek i resten av oljan i het panna, cirka 2–4 minuter per sida beroende på tjocklek och önskad stekgrad. Låt vila fem minuter.",
+      "Koka bönorna enligt förpackningen. Skär biffen tvärs över fibrerna och servera med bönor, klyftpotatis och vitlökssmör."
+    ],
+    "allergens": [
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100061.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100062,
+    "title": "Pizza Margherita med färsk basilika",
+    "group": "Vegetariskt",
+    "minutes": 30,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Pizzadeg",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Passerade tomater",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Mozzarella",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Olivolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Basilika",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 2,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Värm ugnen med en plåt i till den temperatur som anges på pizzadegen. Låt mozzarellan rinna av och riv i mindre bitar.",
+      "Dela den färdiga degen i två delar för fyra portioner. Forma tunna bottnar med lite tjockare kant.",
+      "Salta tomaterna lätt. Bred ett tunt lager på bottnarna och fördela osten.",
+      "Grädda en pizza i taget på den heta plåten enligt anvisningen på degen tills botten fått färg. Ringla över olivolja och lägg på basilikabladen."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100062.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100063,
+    "title": "Fläskfilé i svampsås med ris",
+    "group": "Fläskkött",
+    "minutes": 30,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Fläskfilé",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Champinjoner",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Smör",
+        "q": 25,
+        "unit": "g"
+      },
+      {
+        "name": "Matlagningsgrädde",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Torkad timjan",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Haricots verts",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 3,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 1,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt anvisningen på paketet.",
+      "Putsa fläskfilén och skär i två centimeter tjocka skivor. Salta, peppra och bryn i halva smöret. Lyft ur pannan.",
+      "Skiva svampen och hacka löken. Stek svampen tills vätskan försvunnit. Tillsätt resten av smöret och löken och stek mjuk.",
+      "Häll i grädde och timjan. Lägg tillbaka köttet och sjud tills det är genomstekt och såsen tjocknat. Koka bönorna enligt förpackningen och servera till."
+    ],
+    "allergens": [
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100063.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100064,
+    "title": "Palak halloumi med basmatiris",
+    "group": "Vegetariskt",
+    "minutes": 25,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Halloumi",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Basmatiris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Fryst spenat",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Tomat",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Garam masala",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Matlagningsgrädde",
+        "q": 150,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt anvisningen på paketet.",
+      "Tärna halloumin. Stek gyllene i halva oljan och lägg åt sidan.",
+      "Hacka lök och vitlök och riv ingefäran. Fräs allt i resten av oljan med garam masala tills löken är mjuk.",
+      "Tärna tomaterna. Sjud två tredjedelar med spenaten och grädden tills spenaten är tillagad enligt förpackningen. Mixa såsen lätt.",
+      "Vänd ner osten, värm kort och toppa med resten av tomaterna."
+    ],
+    "allergens": [
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100064.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100065,
+    "title": "Broccolipasta med kyckling och färskost",
+    "group": "Kyckling",
+    "minutes": 25,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklingfilé",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Pasta",
+        "q": 320,
+        "unit": "g"
+      },
+      {
+        "name": "Broccoli",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Färskost",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Salt",
+        "q": 3,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 1,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Dela broccolin i små buketter och skiva den skalade stammen tunt. Koka penne enligt paketet och låt broccolin följa med de sista tre minuterna. Spara lite kokvatten innan du häller av.",
+      "Skär kycklingen i små bitar. Salta, peppra och stek i oljan tills kycklingen är genomstekt.",
+      "Pressa i vitlöken och fräs kort. Rör ner färskosten och späd med kokvatten tills såsen är krämig.",
+      "Blanda såsen med pasta och broccoli. Smaka av med finrivet citronskal och några droppar citronsaft."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100065.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100066,
+    "title": "Chorizogryta med vita bönor och färskost",
+    "group": "Fläskkött",
+    "minutes": 25,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Chorizo",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Vita bönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Färskost",
+        "q": 125,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Persilja",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Bröd",
+        "q": 240,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Använd kokta vita bönor, väg dem avrunna och skölj dem. Hacka lök och vitlök. Skiva chorizon.",
+      "Stek korven i oljan tills den är genomstekt. Låt löken och vitlöken fräsa med ett par minuter.",
+      "Häll över tomaterna och låt puttra i åtta minuter. Rör i färskost och bönor och sjud tills allt är varmt.",
+      "Strö över hackad persilja. Rosta brödet och skär i skivor att doppa i grytan."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100066.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100067,
+    "title": "Flygande Jakob med ris",
+    "group": "Kyckling",
+    "minutes": 35,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklingfilé",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Bacon",
+        "q": 140,
+        "unit": "g"
+      },
+      {
+        "name": "Banan",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vispgrädde",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Chilisås",
+        "q": 80,
+        "unit": "ml"
+      },
+      {
+        "name": "Jordnötter",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt anvisningen på paketet.",
+      "Värm ugnen till 225 °C. Skär baconet i strimlor, stek knaprigt och låt rinna av.",
+      "Skär kycklingen i bitar och stek i oljan tills den är genomstekt. Fördela i en ugnsform och täck med skivad banan.",
+      "Vispa grädden lätt och vänd ner mild tomatbaserad chilisås. Bred ut över kycklingen och gratinera i cirka 12–15 minuter tills ytan är gyllene.",
+      "Avsluta med bacon och rostade jordnötter."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Jordnötter"
+    ],
+    "photo": "recipes/dinner-100067.webp",
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
   }
 ]

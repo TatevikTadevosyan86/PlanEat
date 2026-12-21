@@ -170,6 +170,12 @@ async function initialize() {
     { $setOnInsert: { revision: 1, recipes: seed } },
     { upsert: true }
   )
+  // Add only missing ingredients. Respect locally managed names and aliases.
+  const additions185 = foodSeed.filter(x=>['sv-396','sv-397','sv-398','sv-399'].includes(x.id))
+  await Foods.bulkWrite(additions185.map(entry=>({updateOne:{
+    filter:{_id:scope,'entries.id':{$ne:entry.id},'entries.name':{$ne:entry.name},'entries.aliases':{$ne:entry.name}},
+    update:{$push:{entries:entry},$inc:{revision:1}}
+  }})))
   // Update matching built-in artwork without replacing the owner's custom entries.
   for(const entry of foodSeed.filter(x=>['beetroot','chickpeas','sliced-cheese'].includes(x.icon))){
     await Foods.updateOne({_id:scope,entries:{$elemMatch:{id:entry.id,name:entry.name,icon:{$ne:entry.icon}}}},
@@ -239,7 +245,7 @@ async function initialize() {
     }
   )
   const prepRecipes = seed.filter(
-    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id)
+    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100067)
   )
   await Catalog.bulkWrite(
     prepRecipes.map((d) => ({

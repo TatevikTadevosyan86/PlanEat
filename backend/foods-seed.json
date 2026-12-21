@@ -3594,5 +3594,41 @@
     "icon": "leftovers",
     "cooked": true,
     "aliases": []
+  },
+  {
+    "id": "sv-396",
+    "name": "Pizzadeg",
+    "unit": "g",
+    "category": 4,
+    "icon": "flour",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-397",
+    "name": "Passerade tomater",
+    "unit": "g",
+    "category": 4,
+    "icon": "tomato",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-398",
+    "name": "Torkad timjan",
+    "unit": "ml",
+    "category": 4,
+    "icon": "spice",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-399",
+    "name": "Fryst spenat",
+    "unit": "g",
+    "category": 0,
+    "icon": "greens",
+    "cooked": false,
+    "aliases": []
   }
 ]

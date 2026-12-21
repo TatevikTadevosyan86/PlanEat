@@ -1,5 +1,5 @@
-const appBuild = 'e67abf940cbab23a'
-const appVersion = '1.8.4'
+const appBuild = '8b0d9f0de62fafba'
+const appVersion = '1.8.5'
 const base = [
   [
     'Kycklingtacos',
@@ -718,6 +718,7 @@ function mountApp(user, sync, resume) {
   const blocked = (k) =>
     k != null &&
     (prefs?.avoid.includes(groups[mainOf(k)]) ||
+      (prefs?.avoid.includes('Fläskkött') && /bacon|falukorv|chorizo/i.test(recipes[k][4])) ||
       prefs?.avoid.includes((publishedDishes[k] || dinnerCatalog[k])?.group) ||
       (dinnerCatalog[k]?.group === 'Kyckling' &&
         prefs?.avoid.includes('Kyckling')) ||
@@ -1074,6 +1075,8 @@ function mountApp(user, sync, resume) {
         : d.group === 'Vegetariskt'
           ? names.find((n) =>
               [
+                'Halloumi',
+                'Pizzadeg',
                 'Röda linser',
                 'Kidneybönor',
                 'Broccoli',
@@ -3299,7 +3302,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       true,
       !!dinnerCatalog[k],
       dinnerCatalog[k]?.group === 'Kyckling' || /kyckling/i.test(recipes[k][4]),
-      dinnerCatalog[k]?.group === 'Nötkött' ||
+      ['Nötkött','Fläskkött'].includes(dinnerCatalog[k]?.group) ||
         /nötfärs|fläsk/i.test(recipes[k][4]),
       dinnerCatalog[k]?.group === 'Fisk',
       dinnerCatalog[k]?.group === 'Vegetariskt' || [3, 4, 9].includes(k),
@@ -3632,7 +3635,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       !d?.photo ||
       d.photo !== 'recipes/dinner-' + d.id + '.webp' ||
       d.id < 100027 ||
-      d.id > 100057
+      d.id > 100067
     )
       return ''
     const label = d.source?.startsWith('https://www.ica.se/recept/')
