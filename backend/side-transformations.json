@@ -6,7 +6,9 @@
         "ris",
         "kokt jasminris",
         "kokt basmatiris"
-      ]
+      ],
+      "label": "ris",
+      "step": "Värm det redan kokta riset med lite vatten under lock. Rör om tills riset är rykande varmt och servera direkt."
     },
     "Kokt potatis": {
       "grams": 175,
@@ -14,7 +16,9 @@
         "potatis",
         "kokta potatisar",
         "kokta potatis"
-      ]
+      ],
+      "label": "varm potatis",
+      "step": "Skär den kokta potatisen i bitar. Värm under lock med en skvätt vatten tills potatisen är genomvarm och servera."
     },
     "Kokt pasta": {
       "grams": 150,
@@ -22,7 +26,13 @@
         "pasta",
         "kokt spaghetti",
         "kokt fusilli"
-      ]
+      ],
+      "label": "pasta",
+      "allergens": [
+        "Vete",
+        "Ägg"
+      ],
+      "step": "Vänd ner den redan kokta pastan i såsen och värm under omrörning tills allt är genomvarmt."
     }
   },
   "recipes": {
@@ -53,6 +63,32 @@
         }
       ]
     },
+    "100012": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Biff stroganoff",
+      "alternatives": [
+        "Kokt ris",
+        "Kokt potatis",
+        "Kokt pasta",
+        "Potatis",
+        "Pasta",
+        "Basmatiris",
+        "Jasminris"
+      ]
+    },
+    "100013": {
+      "side": "Potatis",
+      "sideStep": 2,
+      "baseTitle": "Ugnsstekt rostbiff",
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt ris",
+        "Ris",
+        "Basmatiris",
+        "Couscous"
+      ]
+    },
     "100019": {
       "side": "Potatis",
       "main": [
@@ -72,6 +108,46 @@
           "minutes": 25,
           "step": "Skiva den kokta potatisen. Stek i oljan tills skivorna är gyllene och genomvarma. Pressa över citron och servera med laxen."
         }
+      ]
+    },
+    "100020": {
+      "side": "Potatis",
+      "sideStep": 0,
+      "baseTitle": "Lax i krämig dillsås",
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt ris",
+        "Ris",
+        "Jasminris",
+        "Basmatiris",
+        "Couscous"
+      ]
+    },
+    "100023": {
+      "side": "Pasta",
+      "sideStep": 0,
+      "baseTitle": "Krämig kyckling och champinjoner",
+      "alternatives": [
+        "Kokt pasta",
+        "Kokt ris",
+        "Kokt potatis",
+        "Potatis",
+        "Ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100024": {
+      "side": "Basmatiris",
+      "sideStep": 0,
+      "baseTitle": "Krämig kycklingcurry",
+      "alternatives": [
+        "Kokt ris",
+        "Kokt potatis",
+        "Ris",
+        "Jasminris",
+        "Couscous",
+        "Potatis"
       ]
     },
     "100028": {
@@ -100,6 +176,68 @@
           "step": "Tärna den kokta potatisen och låt den bli genomvarm i tomatsåsen. Toppa med persilja."
         }
       ]
+    },
+    "100056": {
+      "side": "Potatis",
+      "baseTitle": "Fläskkarré i krämig äppel- och dijonsås",
+      "sideStep": 0,
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt ris",
+        "Ris",
+        "Basmatiris"
+      ]
+    },
+    "100057": {
+      "side": "Potatis",
+      "baseTitle": "Långkokt nötkött med ben, morötter och tomat",
+      "sideStep": 4,
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt pasta",
+        "Pasta",
+        "Ris",
+        "Kokt ris"
+      ]
+    }
+  },
+  "pantry": {
+    "Ris": {
+      "grams": 70,
+      "label": "ris",
+      "step": "Koka riset enligt anvisningen på förpackningen. Låt det vila under lock medan du gör klart resten."
+    },
+    "Basmatiris": {
+      "grams": 70,
+      "label": "basmatiris",
+      "step": "Koka basmatiriset enligt anvisningen på förpackningen. Låt det vila under lock till servering."
+    },
+    "Jasminris": {
+      "grams": 70,
+      "label": "jasminris",
+      "step": "Koka jasminriset enligt anvisningen på förpackningen och håll det varmt under lock."
+    },
+    "Potatis": {
+      "grams": 200,
+      "label": "kokt potatis",
+      "step": "Skala potatisen, dela den i jämnstora bitar och koka i lättsaltat vatten tills den är mjuk, cirka 15–20 minuter. Häll av vattnet."
+    },
+    "Pasta": {
+      "grams": 80,
+      "label": "pasta",
+      "allergens": [
+        "Vete",
+        "Ägg"
+      ],
+      "step": "Koka pastan i saltat vatten enligt tiden på förpackningen. Häll av vattnet när pastan är klar."
+    },
+    "Couscous": {
+      "grams": 70,
+      "label": "couscous",
+      "allergens": [
+        "Vete"
+      ],
+      "step": "Tillaga couscous enligt anvisningen på förpackningen. Fluffa upp kornen med en gaffel före servering."
     }
   }
 }

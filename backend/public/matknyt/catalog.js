@@ -1134,7 +1134,7 @@ const offlineRecipes = [
     "photo": "recipes/dinner-100011.webp"
   },
   {
-    "title": "Biff stroganoff",
+    "title": "Biff stroganoff med ris",
     "minutes": 25,
     "group": "Nötkött",
     "icons": [
@@ -1182,10 +1182,23 @@ const offlineRecipes = [
         "q": 100,
         "unit": "ml",
         "measure": null
+      },
+      {
+        "name": "Olja",
+        "q": 15,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g",
+        "measure": null
       }
     ],
-    "notes": "Även olja, salt och svartpeppar. Servera gärna med ris eller potatismos.",
+    "notes": "Smaka av med salt och svartpeppar.",
     "steps": [
+      "Koka riset enligt anvisningen på förpackningen. Låt det vila under lock medan du gör klart resten.",
       "Strimla biffen tunt tvärs över fibrerna. Bryn snabbt i olja på hög värme i omgångar och lägg åt sidan.",
       "Stek skivad lök i samma panna. Rör ner tomatpuré, senap, buljong och crème fraîche. Sjud 3–5 minuter.",
       "Lägg tillbaka köttet med stekskyn. Värm 1–2 minuter och smaka av."
@@ -1197,14 +1210,15 @@ const offlineRecipes = [
       "name": "Ugnsstekt nötkött",
       "grams": 100,
       "steps": [
+        "Koka riset enligt anvisningen på förpackningen. Låt det vila under lock medan du gör klart resten.",
         "Skär det ugnsstekta nötköttet tunt tvärs över fibrerna.",
-        "Stek skivad lök i en panna. Rör ner tomatpuré, senap, buljong och crème fraîche. Sjud 3–5 minuter.",
+        "Stek skivad lök i oljan. Rör ner tomatpuré, senap, buljong och crème fraîche. Sjud 3–5 minuter.",
         "Lägg ner strimlorna och värm försiktigt tills allt är genomvarmt."
       ]
     }
   },
   {
-    "title": "Ugnsstekt rostbiff",
+    "title": "Ugnsstekt rostbiff med kokt potatis",
     "minutes": 135,
     "group": "Nötkött",
     "icons": [
@@ -1225,13 +1239,26 @@ const offlineRecipes = [
         "q": 15,
         "unit": "ml",
         "measure": "msk"
+      },
+      {
+        "name": "Haricots verts",
+        "q": 300,
+        "unit": "g",
+        "measure": null
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g",
+        "measure": null
       }
     ],
-    "notes": "En hel bit på 800 g–1 kg. Även salt och svartpeppar.",
+    "notes": "Använd en hel bit rostbiff. Smaka av med salt och svartpeppar.",
     "steps": [
       "Krydda köttet. Bryn runt om i olja om du vill ha en stekyta.",
       "Stek i 125 °C med termometern i den tjockaste delen. Originalreceptet anger 60 °C för rosa kärna eller 70 °C för genomstekt. En bit på 1 kg tar cirka 1½–2 timmar beroende på form och stekgrad.",
-      "Låt vila 10–15 minuter. Skär i tunna skivor tvärs över fibrerna."
+      "När cirka 20 minuter återstår av stektiden, börja med potatisen. Skala potatisen, dela den i jämnstora bitar och koka i lättsaltat vatten tills den är mjuk, cirka 15–20 minuter. Häll av vattnet.",
+      "Låt rostbiffen vila i 10–15 minuter. Koka under tiden haricots verts enligt anvisningen på förpackningen. Häll av och servera bönorna med tunt skivad rostbiff och tillbehöret."
     ],
     "servings": 4,
     "id": 100013,
@@ -1732,8 +1759,8 @@ const offlineRecipes = [
     "photo": "recipes/dinner-100019.webp"
   },
   {
-    "title": "Lax i krämig dillsås",
-    "minutes": 25,
+    "title": "Lax i krämig dillsås med kokt potatis",
+    "minutes": 30,
     "group": "Fisk",
     "icons": [
       "salmon",
@@ -1769,10 +1796,23 @@ const offlineRecipes = [
         "q": 15,
         "unit": "ml",
         "measure": "msk"
+      },
+      {
+        "name": "Dill",
+        "q": 15,
+        "unit": "g",
+        "measure": null
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g",
+        "measure": null
       }
     ],
-    "notes": "Även dill, salt och svartpeppar. Servera gärna med kokt potatis.",
+    "notes": "Smaka av med salt och svartpeppar.",
     "steps": [
+      "Skala potatisen, dela den i jämnstora bitar och koka i lättsaltat vatten tills den är mjuk, cirka 15–20 minuter. Häll av vattnet.",
       "Lägg laxen i en ugnsform. Blanda matlagningsgrädde eller vispgrädde med senap, hackad dill, salt och peppar. Häll över laxen.",
       "Tillaga i 200 °C i 15–20 minuter beroende på filéernas tjocklek. Rör ner citronsaften i såsen före servering."
     ],
@@ -1917,7 +1957,7 @@ const offlineRecipes = [
     }
   },
   {
-    "title": "Krämig kyckling med champinjoner",
+    "title": "Krämig kyckling och champinjoner med pasta",
     "minutes": 30,
     "group": "Kyckling",
     "icons": [
@@ -1926,7 +1966,8 @@ const offlineRecipes = [
       "cream"
     ],
     "allergens": [
-      "Mjölk"
+      "Mjölk",
+      "Vete"
     ],
     "items": [
       {
@@ -1964,10 +2005,23 @@ const offlineRecipes = [
         "q": 100,
         "unit": "ml",
         "measure": null
+      },
+      {
+        "name": "Olja",
+        "q": 15,
+        "unit": "ml",
+        "measure": "msk"
+      },
+      {
+        "name": "Pasta",
+        "q": 320,
+        "unit": "g",
+        "measure": null
       }
     ],
-    "notes": "Även olja, salt och svartpeppar. Servera med pasta, ris eller potatismos.",
+    "notes": "Smaka av med salt och svartpeppar.",
     "steps": [
+      "Koka pastan i saltat vatten enligt tiden på förpackningen. Häll av vattnet när pastan är klar.",
       "Skär kycklingen i bitar, bryn i lite olja och lägg åt sidan.",
       "Stek skivade champinjoner tills vätskan kokat bort. Tillsätt hackad lök och vitlök och fräs mjukt. Häll på grädde och buljong.",
       "Lägg tillbaka kycklingen och sjud 8–12 minuter tills den är genomstekt och såsen tjocknat. Smaka av."
@@ -1979,13 +2033,14 @@ const offlineRecipes = [
       "name": "Tillagad kyckling",
       "grams": 100,
       "steps": [
-        "Stek skivade champinjoner tills vätskan kokat bort. Tillsätt hackad lök och vitlök och fräs mjukt. Häll på grädde och buljong.",
+        "Koka pastan i saltat vatten enligt tiden på förpackningen. Häll av vattnet när pastan är klar.",
+        "Stek skivade champinjoner i oljan tills vätskan kokat bort. Tillsätt hackad lök och vitlök och fräs mjukt. Häll på grädde och buljong.",
         "Sjud såsen tills den tjocknar. Vänd ner bitar av tillagad kyckling och värm tills allt är genomvarmt."
       ]
     }
   },
   {
-    "title": "Krämig kycklingcurry",
+    "title": "Krämig kycklingcurry med basmatiris",
     "minutes": 30,
     "group": "Kyckling",
     "icons": [
@@ -2045,10 +2100,17 @@ const offlineRecipes = [
         "q": 1,
         "unit": "st",
         "optional": true
+      },
+      {
+        "name": "Basmatiris",
+        "q": 280,
+        "unit": "g",
+        "measure": null
       }
     ],
-    "notes": "Även salt och svartpeppar. Citron är valfritt. Servera gärna med basmatiris.",
+    "notes": "Smaka av med salt och svartpeppar. Citron är valfritt.",
     "steps": [
+      "Koka basmatiriset enligt anvisningen på förpackningen. Låt det vila under lock till servering.",
       "Skär kycklingen i munsbitar. Salta och peppra. Hetta upp olja, bryn kycklingen och lägg åt sidan.",
       "Stek hackad lök och eventuell strimlad paprika i samma panna i 4–5 minuter. Tillsätt finhackad vitlök och curry och fräs i 30 sekunder.",
       "Häll i matlagningsgrädde och buljong. Lägg tillbaka kycklingen med stekskyn. Sjud försiktigt i 8–12 minuter tills kycklingen är genomstekt och såsen täcker en sked.",
@@ -2061,6 +2123,7 @@ const offlineRecipes = [
       "name": "Tillagad kyckling",
       "grams": 100,
       "steps": [
+        "Koka basmatiriset enligt anvisningen på förpackningen. Låt det vila under lock till servering.",
         "Fräs lök och eventuell paprika i olja. Tillsätt vitlök och curry och fräs kort.",
         "Tillsätt grädde och buljong. Sjud tills såsen tjocknar.",
         "Vänd ner bitar av tillagad kyckling. Värm tills allt är genomvarmt och smaka av."
@@ -5013,6 +5076,169 @@ const offlineRecipes = [
         "Lägg de kokta grytbitarna ovanpå grönsakerna. Sjud under lock tills köttet är genomvarmt. Strö över hackad koriander och persilja."
       ]
     }
+  },
+  {
+    "id": 100056,
+    "title": "Fläskkarré i krämig äppel- och dijonsås",
+    "group": "Fläskkött",
+    "servings": 4,
+    "minutes": 30,
+    "items": [
+      {
+        "name": "Fläskkarré",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Äpple",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Schalottenlök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Smör",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Matlagningsgrädde",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 50,
+        "unit": "ml"
+      },
+      {
+        "name": "Dijonsenap",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Torkad timjan",
+        "q": 2.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 2,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 1,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka potatisen mjuk i lättsaltat vatten och häll av.",
+      "Finhacka schalottenlöken och skär ett syrligt äpple i tunna klyftor.",
+      "Salta och peppra en skiva karré per person. Bryn på båda sidor i smör och lyft ur pannan.",
+      "Fräs löken mjuk i samma panna. Lägg i äpplet och fräs i två minuter till.",
+      "Häll i vattnet och rör loss stekresterna. Blanda ner matlagningsgrädde, dijonsenap och timjan.",
+      "Lägg tillbaka karrén och sjud försiktigt tills köttet är genomstekt. Smaka av såsen."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Senap"
+    ],
+    "photo": "recipes/dinner-100056.webp",
+    "notes": "Välj gärna ett syrligt äpple."
+  },
+  {
+    "id": 100057,
+    "title": "Långkokt nötkött med ben, morötter och tomat",
+    "group": "Nötkött",
+    "servings": 4,
+    "minutes": 180,
+    "items": [
+      {
+        "name": "Nötkött med ben",
+        "q": 1200,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Köttbuljong",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Lagerblad",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Torkad timjan",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 2,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 1,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Använd nötlägg i skivor eller tjocka nötrevben. Hacka lök och vitlök och skär morötterna grovt.",
+      "Torka av köttet, salta och peppra. Bryn runt om i olja i en gryta och ta upp köttet.",
+      "Fräs löken mjuk. Tillsätt vitlök och tomatpuré och fräs i en minut.",
+      "Lägg tillbaka köttet med tomater, buljong, lagerblad och timjan. Sjud under lock i 2–3 timmar tills köttet lossnar från benen. Lägg i morötterna de sista 40 minuterna. Späd med vatten vid behov.",
+      "Koka potatisen mjuk under de sista 20 minuterna. Häll av och mosa den om du vill.",
+      "Ta bort ben och lagerblad. Dela köttet grovt och lägg tillbaka i såsen. Smaka av med salt och peppar."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100057.webp",
+    "notes": "Resttips – Dra isär köttet med två gafflar och blanda med såsen till nästa dags pasta."
   }
 ]
 const sideDB = {
@@ -5023,7 +5249,9 @@ const sideDB = {
         "ris",
         "kokt jasminris",
         "kokt basmatiris"
-      ]
+      ],
+      "label": "ris",
+      "step": "Värm det redan kokta riset med lite vatten under lock. Rör om tills riset är rykande varmt och servera direkt."
     },
     "Kokt potatis": {
       "grams": 175,
@@ -5031,7 +5259,9 @@ const sideDB = {
         "potatis",
         "kokta potatisar",
         "kokta potatis"
-      ]
+      ],
+      "label": "varm potatis",
+      "step": "Skär den kokta potatisen i bitar. Värm under lock med en skvätt vatten tills potatisen är genomvarm och servera."
     },
     "Kokt pasta": {
       "grams": 150,
@@ -5039,7 +5269,13 @@ const sideDB = {
         "pasta",
         "kokt spaghetti",
         "kokt fusilli"
-      ]
+      ],
+      "label": "pasta",
+      "allergens": [
+        "Vete",
+        "Ägg"
+      ],
+      "step": "Vänd ner den redan kokta pastan i såsen och värm under omrörning tills allt är genomvarmt."
     }
   },
   "recipes": {
@@ -5070,6 +5306,32 @@ const sideDB = {
         }
       ]
     },
+    "100012": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Biff stroganoff",
+      "alternatives": [
+        "Kokt ris",
+        "Kokt potatis",
+        "Kokt pasta",
+        "Potatis",
+        "Pasta",
+        "Basmatiris",
+        "Jasminris"
+      ]
+    },
+    "100013": {
+      "side": "Potatis",
+      "sideStep": 2,
+      "baseTitle": "Ugnsstekt rostbiff",
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt ris",
+        "Ris",
+        "Basmatiris",
+        "Couscous"
+      ]
+    },
     "100019": {
       "side": "Potatis",
       "main": [
@@ -5089,6 +5351,46 @@ const sideDB = {
           "minutes": 25,
           "step": "Skiva den kokta potatisen. Stek i oljan tills skivorna är gyllene och genomvarma. Pressa över citron och servera med laxen."
         }
+      ]
+    },
+    "100020": {
+      "side": "Potatis",
+      "sideStep": 0,
+      "baseTitle": "Lax i krämig dillsås",
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt ris",
+        "Ris",
+        "Jasminris",
+        "Basmatiris",
+        "Couscous"
+      ]
+    },
+    "100023": {
+      "side": "Pasta",
+      "sideStep": 0,
+      "baseTitle": "Krämig kyckling och champinjoner",
+      "alternatives": [
+        "Kokt pasta",
+        "Kokt ris",
+        "Kokt potatis",
+        "Potatis",
+        "Ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100024": {
+      "side": "Basmatiris",
+      "sideStep": 0,
+      "baseTitle": "Krämig kycklingcurry",
+      "alternatives": [
+        "Kokt ris",
+        "Kokt potatis",
+        "Ris",
+        "Jasminris",
+        "Couscous",
+        "Potatis"
       ]
     },
     "100028": {
@@ -5117,6 +5419,68 @@ const sideDB = {
           "step": "Tärna den kokta potatisen och låt den bli genomvarm i tomatsåsen. Toppa med persilja."
         }
       ]
+    },
+    "100056": {
+      "side": "Potatis",
+      "baseTitle": "Fläskkarré i krämig äppel- och dijonsås",
+      "sideStep": 0,
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt ris",
+        "Ris",
+        "Basmatiris"
+      ]
+    },
+    "100057": {
+      "side": "Potatis",
+      "baseTitle": "Långkokt nötkött med ben, morötter och tomat",
+      "sideStep": 4,
+      "alternatives": [
+        "Kokt potatis",
+        "Kokt pasta",
+        "Pasta",
+        "Ris",
+        "Kokt ris"
+      ]
+    }
+  },
+  "pantry": {
+    "Ris": {
+      "grams": 70,
+      "label": "ris",
+      "step": "Koka riset enligt anvisningen på förpackningen. Låt det vila under lock medan du gör klart resten."
+    },
+    "Basmatiris": {
+      "grams": 70,
+      "label": "basmatiris",
+      "step": "Koka basmatiriset enligt anvisningen på förpackningen. Låt det vila under lock till servering."
+    },
+    "Jasminris": {
+      "grams": 70,
+      "label": "jasminris",
+      "step": "Koka jasminriset enligt anvisningen på förpackningen och håll det varmt under lock."
+    },
+    "Potatis": {
+      "grams": 200,
+      "label": "kokt potatis",
+      "step": "Skala potatisen, dela den i jämnstora bitar och koka i lättsaltat vatten tills den är mjuk, cirka 15–20 minuter. Häll av vattnet."
+    },
+    "Pasta": {
+      "grams": 80,
+      "label": "pasta",
+      "allergens": [
+        "Vete",
+        "Ägg"
+      ],
+      "step": "Koka pastan i saltat vatten enligt tiden på förpackningen. Häll av vattnet när pastan är klar."
+    },
+    "Couscous": {
+      "grams": 70,
+      "label": "couscous",
+      "allergens": [
+        "Vete"
+      ],
+      "step": "Tillaga couscous enligt anvisningen på förpackningen. Fluffa upp kornen med en gaffel före servering."
     }
   }
 }

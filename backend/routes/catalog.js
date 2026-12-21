@@ -187,6 +187,18 @@ async function initialize() {
       'recipes.$.steps': roast.steps },
     $inc: { revision: 1 }
   })
+  // Backfill the five incomplete dinners once. Preserve editor changes and photos.
+  const sides = require('../side-transformations.json').recipes
+  for (const dish of seed.filter(d => d.id <= 100024 && sides[d.id]?.alternatives)) {
+    const fields = ['title','minutes','items','steps','notes','allergens']
+    if (dish.reuse) fields.push('reuse')
+    await Catalog.updateOne(
+      { _id: scope, recipes: { $elemMatch: {
+        id: dish.id, edited: { $ne: true }, 'items.name': { $ne: sides[dish.id].side }
+      } } },
+      { $set: Object.fromEntries(fields.map(key => ['recipes.$.' + key, dish[key]])), $inc: { revision: 1 } }
+    )
+  }
   // Add each preparation recipe independently without overwriting an admin's catalog.
   const roses = seed.find((d) => d.id === 100003)
   await Catalog.updateOne(
@@ -227,7 +239,7 @@ async function initialize() {
     }
   )
   const prepRecipes = seed.filter(
-    (d) => d.prep || d.meatballs || [100048, 100049].includes(d.id)
+    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id)
   )
   await Catalog.bulkWrite(
     prepRecipes.map((d) => ({

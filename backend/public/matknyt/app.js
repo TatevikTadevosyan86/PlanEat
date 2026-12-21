@@ -1,5 +1,5 @@
-const appBuild = '67ae6bb985fcdb59'
-const appVersion = '1.8.2'
+const appBuild = '5d9ab74e6a966ecf'
+const appVersion = '1.8.3'
 const base = [
   [
     'Kycklingtacos',
@@ -128,6 +128,15 @@ const baseNeeds = (k) =>
 const baseUnit = (u) => ({ kg: 'g', dl: 'ml', l: 'ml' })[u] || u
 const byDate = (a, b) => (a || '9999-12-31').localeCompare(b || '9999-12-31')
 const sideNames = Object.keys(sideDB.ingredients)
+const sideSpec = name => sideDB.ingredients[name] || sideDB.pantry[name]
+for (const rule of Object.values(sideDB.recipes)) {
+  if (!rule.alternatives) continue
+  rule.options = rule.alternatives.map(use => ({
+    use, pantry: !!sideDB.pantry[use],
+    title: rule.baseTitle + ' med ' + sideSpec(use).label,
+    step: sideSpec(use).step,
+  }))
+}
 function cookedSide(name) {
   const key = name.trim().toLowerCase()
   return sideNames.find(
@@ -138,19 +147,19 @@ function cookedSide(name) {
 // Test each side on the remaining lots without reserving any during scoring.
 function chooseSide(rule, inventory, date, people) {
   if (!rule || people <= 0 || date < today()) return null
+  function enough(name, pantry) {
+    const lots = (inventory.get(name.toLowerCase() + '|g') || []).filter(l =>
+      !!l.left !== pantry && l.q > 0 && (!l.from || l.from <= date) && (!l.date || l.date >= date))
+    return lots.reduce((sum,l) => sum + l.q, 0) >= sideSpec(name).grams * people ? lots[0] : null
+  }
+  const standard = rule.alternatives && enough(rule.side, true)
   let best = null
   for (const option of rule.options) {
-    const q = sideDB.ingredients[option.use].grams
-    const lots = (inventory.get(option.use.toLowerCase() + '|g') || []).filter(
-      (l) =>
-        l.left &&
-        l.q > 0 &&
-        (!l.from || l.from <= date) &&
-        (!l.date || l.date >= date)
-    )
-    if (lots.reduce((sum, l) => sum + l.q, 0) < q * people) continue
-    if (!best || byDate(lots[0].date, best.date) < 0)
-      best = { ...option, q, date: lots[0].date, original: rule.side }
+    const lot = enough(option.use, !!option.pantry)
+    if (!lot || (option.pantry && standard && byDate(standard.date, lot.date) <= 0)) continue
+    if (!best || (best.pantry && !option.pantry) ||
+        (!!best.pantry === !!option.pantry && byDate(lot.date,best.date) < 0))
+      best = { ...option, q: sideSpec(option.use).grams, date: lot.date, original: rule.side }
   }
   return best
 }
@@ -221,7 +230,7 @@ function allocate(
   let score = 0,
     earliest = '',
     urgency = 0
-  function take(name, unit, wanted, cookedOnly = false, useDate = date) {
+  function take(name, unit, wanted, cookedOnly = false, useDate = date, pantryOnly = false) {
     const id = canonicalFood(name).toLowerCase() + '|' + unit
     let amount = 0,
       ready = 0
@@ -231,7 +240,7 @@ function allocate(
       id,
       lots.map((lot) => {
         if (
-          (cookedOnly && !lot.left) ||
+          (cookedOnly && !lot.left) || (pantryOnly && lot.left) ||
           amount >= wanted ||
           !lot.q ||
           (lot.from && lot.from > useDate) ||
@@ -278,7 +287,7 @@ function allocate(
     ingredients = ingredients.map((x) =>
       x.name === rule.side ? { name: side.use, unit: 'g', q: side.q, side } : x
     )
-    score += 3
+    if (!side.pantry) score += 3
   }
   const items = ingredients
     .filter((x) => !x.optional)
@@ -319,8 +328,8 @@ function allocate(
         x.name,
         x.unit,
         total,
-        !!x.side,
-        x.batch && x.batch.prep > today() ? x.batch.prep : date
+        !!x.side && !x.side.pantry,
+        x.batch && x.batch.prep > today() ? x.batch.prep : date, !!x.side?.pantry
       )
       return { ...x, total, have: amount, remaining: total - ready }
     })
@@ -618,11 +627,8 @@ function mountApp(user, sync, resume) {
       ...rule,
       options: rule.options.filter(
         (o) =>
-          !(
-            o.use === 'Kokt pasta' &&
-            prefs?.allergy.some((a) => ['Vete', 'Ägg'].includes(a))
-          ) &&
-          ![o.use, ...sideDB.ingredients[o.use].aliases].some((n) =>
+          !prefs?.allergy.some(a => sideSpec(o.use).allergens?.includes(a)) &&
+          ![o.use, ...(sideSpec(o.use).aliases || []), ...(/ris$/i.test(o.use) ? ['Ris'] : [])].some((n) =>
             prefs?.avoid.some((a) => canonicalFood(a).toLowerCase() === canonicalFood(n).toLowerCase())
           )
       ),
@@ -816,7 +822,7 @@ function mountApp(user, sync, resume) {
       detailCount(),
       supplies(detailDate ? availableStock(detailDate, confirmed) : stock),
       recipes,
-      needs,
+      detailDate ? needs : (id, date) => needs(id, date),
       detailDate || today()
     )
   }
@@ -825,6 +831,12 @@ function mountApp(user, sync, resume) {
     const side = detailSide(k)
     if (!side) return sequence
     const rule = sideDB.recipes[k]
+    if (Number.isInteger(rule.sideStep)) {
+      const steps = sequence.slice()
+      steps.splice(rule.sideStep, 1)
+      steps.splice(side.pantry ? rule.sideStep : steps.length, 0, {text:side.step})
+      return steps
+    }
     const main = rule.main
       ? rule.main.map((text) => ({ text }))
       : sequence.slice(rule.dropFirst ? 1 : 0, rule.dropLast ? -1 : undefined)
@@ -3571,7 +3583,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       !d?.photo ||
       d.photo !== 'recipes/dinner-' + d.id + '.webp' ||
       d.id < 100027 ||
-      d.id > 100055
+      d.id > 100057
     )
       return ''
     const label = d.source?.startsWith('https://www.ica.se/recept/')
@@ -3604,7 +3616,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     const side = detailSide(k)
     if (!side)
       return originalsOnly[detailDate] === k
-        ? btn('toggleSide', 'Anpassa efter rester', 'mini')
+        ? btn('toggleSide', 'Anpassa efter skafferiet', 'mini')
         : ''
     return (
       '<div class="batch"><b>Anpassat efter ditt skafferi</b><p>' +
@@ -4204,7 +4216,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       ],
     ],
     [
-      'Skafferi',
+      'Torrvaror',
       [
         [/(?:^|\s|jasmin|basmati|fullkorn|mat|gröt)ris\b/, 'rice'],
         [/pasta|spaghetti|makaron|lasagne/, 'pasta'],
@@ -4261,7 +4273,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         items[pos] = {
           name: historical.use,
           unit: 'g',
-          total: people * sideDB.ingredients[historical.use].grams,
+          total: people * sideSpec(historical.use).grams,
           have: 0,
         }
     }
@@ -4422,7 +4434,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     const rows = stock.filter((x) => x.purchaseWeek === week)
     if (!rows.length) return ''
     return (
-      '<h2>Inköpt · i skafferiet</h2><p class="sub">Avmarkera för att ta bort återstående mängd från skafferiet.</p>' +
+      '<h2>Inköpt</h2><p class="sub">Avmarkera för att ta bort återstående mängd från skafferiet.</p>' +
       rows
         .map(
           (x) =>
@@ -5260,7 +5272,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         `<label class="planPeople">Portioner<select>${Array.from({ length: 8 }, (_, k) => `<option ${people === k + 1 ? 'selected' : ''}>${k + 1}</option>`).join('')}</select></label><small>${weekTitle(week)}</small><h1>Planera veckan</h1>${dayPicker()}
         <div class="votes"><button data-action="smart" aria-pressed="${mode === 'smart'}">Smart</button><button data-action="fresh" aria-pressed="${mode === 'fresh'}">Fresh</button></div>
         ${ingredientPicker()}${leftoverChoices()}
-        ${mode === 'smart' && stock.some((x) => x.left) ? '<label class="batch"><input type="checkbox" data-sides ' + (sideEnabled ? 'checked' : '') + '> Anpassa tillbehör efter mina rester</label>' : ''}
+        ${mode === 'smart' && stock.some(x => x.left || sideDB.pantry[canonicalFood(x.name)]) ? '<label class="batch"><input type="checkbox" data-sides ' + (sideEnabled ? 'checked' : '') + '> Anpassa tillbehör efter skafferi och rester</label>' : ''}
         <details data-fold="sources"><summary>Receptkällor · ${scope ? 'Eget urval' : checked.filter(Boolean).length === sources.length ? 'Alla' : 'Eget urval'}</summary>
         <fieldset><legend>Receptkällor</legend><select data-scope aria-label='Urval av recept'>${[['', 'Välj receptkällor'], ['newDinners', 'Nya recept'], ['mine', 'Mina recept'], ['fav', 'Endast favoriter'], ...collections.map((g, j) => [String(j), 'Samling · ' + escapeText(g.name)])].map(([key, label]) => option(key, scope, label)).join('')}</select><div ${scope ? 'hidden' : ''}>${sources.map((s, k) => `<label><input type="checkbox" data-source="${k}" ${checked[k] ? 'checked' : ''}>${s}</label>`).join('')}</div></fieldset><p class="sub">Vi frågar innan samma rätt planeras flera gånger.</p></details><p role="alert"></p>` +
         btn(
@@ -5326,7 +5338,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
                       'dinnerDay' + j,
                       sidePlans[j]
                     )
-                  : `<div class="row" data-day="${j}">${line(k, days[j] + (sundayFor(k, dateAt(j)) ? ' · Söndagsplan' : '') + (weekCounts()[j] !== people ? ' · ' + fmt(weekCounts()[j], 'portion') : ''), 'dinnerDay' + j, sidePlans[j])}<button class="edit" title="${expanded && day === j ? 'Stäng' : 'Flytta eller byt middag'}" aria-expanded="${expanded && day === j}" aria-label="${expanded && day === j ? 'Stäng' : 'Flytta eller byt middag för'} ${days[j]}" data-action="edit${j}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${expanded && day === j ? 'M6 6L18 18M6 18L18 6' : 'M20 10a8 8 0 1 0 0 5M20 4v6h-6'}"/></svg></button></div>${usage[j].length ? `<p class="sub" style="margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pale)">${usage[j].every((x) => x.left) ? 'Använd rester' : 'Använd hemma'} · ${usage[j].map((x) => fmt(x.amount, x.unit) + ' ' + escapeText(x.name.toLowerCase()) + (x.date ? ' (' + expiryLabel(x.date) + ')' : '')).join(', ')}</p>` : ''}${expanded && day === j ? choicesPanel() : ''}`
+                  : `<div class="row" data-day="${j}">${line(k, days[j] + (sundayFor(k, dateAt(j)) ? ' · Söndagsplan' : '') + (weekCounts()[j] !== people ? ' · ' + fmt(weekCounts()[j], 'portion') : ''), 'dinnerDay' + j, sidePlans[j])}<button class="edit" title="${expanded && day === j ? 'Stäng' : 'Flytta eller byt middag'}" aria-expanded="${expanded && day === j}" aria-label="${expanded && day === j ? 'Stäng' : 'Flytta eller byt middag för'} ${days[j]}" data-action="edit${j}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${expanded && day === j ? 'M6 6L18 18M6 18L18 6' : 'M20 10a8 8 0 1 0 0 5M20 4v6h-6'}"/></svg></button></div>${usage[j].length ? `<p class="sub dayUsage" style="margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pale)">${usage[j].every((x) => x.left) ? 'Använd rester' : 'Använd hemma'} · ${usage[j].map((x) => fmt(x.amount, x.unit) + ' ' + escapeText(x.name.toLowerCase()) + (x.date ? ' (' + expiryLabel(x.date) + ')' : '')).join(', ')}</p>` : ''}${expanded && day === j ? choicesPanel() : ''}`
           )
           .join('')
     else if (page === 'book') html = library()
@@ -5481,8 +5493,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         groceryRows(plan.length ? list : []) +
         basicsPanel(basics) +
         (plan.length
-          ? (!list.length && !basics.length && !extras.some(x=>!x.done) ? '<p>Du har allt för veckomenyn!</p>' : '') +
-            btn('stock', 'Ändra i skafferiet')
+          ? (!list.length && !basics.length && !extras.some(x=>!x.done) ? '<p>Du har allt för veckomenyn!</p>' : '')
           : btn('plan', 'Planera veckan')) +
         purchasedRows()
     } else {
@@ -5830,7 +5841,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     sunday = { ...sunday, weights }
   }
 
-  function moveDinner(from, to) {
+  function moveDinner(from, to, ghostMove = false) {
     if (previewWeek || page !== 'week' || from === to || plan[from] == null ||
         !editableDay(from) || !editableDay(to) || !days[to]) return
     reviseDinner(from, null, to)
@@ -5840,7 +5851,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     save()
     draw()
     const handle = el.querySelector('[data-action="dinnerDay' + to + '"]')
-    handle?.focus({ preventScroll: true })
+    if (!ghostMove) handle?.focus({ preventScroll: true })
     handle?.closest('[data-day]').scrollIntoView({ block: 'nearest' })
   }
   function pickDestination(from) {
@@ -5876,7 +5887,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     const { x, y } = drag
     const bottom = el.querySelector('nav')?.getBoundingClientRect().top || innerHeight
     const over = document.elementFromPoint(x,y)
-    const target = over?.closest('[data-day],[data-empty-day]')
+    const target = over?.closest('[data-day],[data-empty-day]') ||
+      over?.closest('.dayUsage')?.previousElementSibling?.closest('[data-day]')
     const row = target && el.contains(target) && target !== drag.row ? target : null
     if (drag.to !== row) {
       drag.to?.classList.remove('target')
@@ -5896,12 +5908,25 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     window.scrollBy(0,speed)
     if (window.scrollY !== before) drag.frame = requestAnimationFrame(scrollDrag)
   }
+  // A cancelled gesture or redraw can detach the original photo before pointerup.
+  function cancelDrag() {
+    if (!drag) return
+    cancelAnimationFrame(drag.frame)
+    drag.ghost?.remove()
+    drag.row.classList.remove('dragging')
+    drag.to?.classList.remove('target')
+    drag = null
+  }
+  window.addEventListener('blur', cancelDrag)
   el.onpointerdown = e => {
+    if (!e.isPrimary) return
+    cancelDrag()
     const grip = e.target.closest('[data-day] img,[data-day] .cover')
     if (!grip || e.button !== 0 || drag || !canMove()) return
     const row = grip.closest('[data-day]')
     grip.draggable = false
     grip.setPointerCapture(e.pointerId)
+    grip.onlostpointercapture = e => { if (drag?.row === row && drag.id === e.pointerId) cancelDrag() }
     drag = { id:e.pointerId, row, start:e.clientY, from:+row.dataset.day }
   }
   el.onpointermove = e => {
@@ -5920,7 +5945,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     drag.ghost.style.top = Math.max(8, drag.y-drag.ghost.offsetHeight-12) + 'px'
     if (aimDrag() && !drag.frame) drag.frame = requestAnimationFrame(scrollDrag)
   }
-  el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
+  el.onpointerup = el.onpointercancel = e => {
     if (!drag || drag.id !== e.pointerId) return
     if (drag.ghost && e.type==='pointerup') {
       drag.x=e.clientX
@@ -5942,7 +5967,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     }
     el.addEventListener('click',stop,{capture:true,once:true})
     setTimeout(()=>el.removeEventListener('click',stop,true),350)
-    if (to) moveDinner(from, Number(to.dataset.day ?? to.dataset.emptyDay))
+    if (to) moveDinner(from, Number(to.dataset.day ?? to.dataset.emptyDay), true)
   }
   el.onclick = (e) => {
     let a = e.target.closest('button')?.dataset.action
@@ -6006,6 +6031,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const k = Number(page.slice(6))
       if (originalsOnly[detailDate] === k) delete originalsOnly[detailDate]
       else originalsOnly[detailDate] = k
+      reconcileShopping()
       stepChecks.clear()
       save()
       draw()

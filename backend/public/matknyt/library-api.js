@@ -49,7 +49,7 @@ async function loadCatalogue() {
   const key = 'matknyt.public.catalog.v1'
   let rows, foods
   const foodCache='matknyt.public.foods.v1'
-  try {
+  async function refresh() {
     if (location.protocol === 'file:' || !navigator.onLine) throw Error()
     const path = '/api/catalog'
     const response = catalogHost
@@ -64,19 +64,36 @@ async function loadCatalogue() {
     if (response.status !== 200) throw Error()
     const data = catalogHost ? response.data : await response.json()
     if (!Array.isArray(data?.recipes) || data.recipes.length < 35) throw Error()
-    rows = data.recipes
-    foods=data.foods?.entries
+    const rows = data.recipes, foods = data.foods?.entries
     try {
       localStorage.setItem(key, JSON.stringify(rows))
       if(foods) localStorage.setItem(foodCache,JSON.stringify(foods))
     } catch {}
+    return { rows, foods }
+  }
+  // Keep the active menu stable. A late response refreshes the next launch.
+  try {
+    const fresh = await Promise.race([
+      refresh(), new Promise(resolve => setTimeout(resolve, 350))
+    ])
+    if (!fresh) throw Error()
+    ;({ rows, foods } = fresh)
   } catch {
     try {
       rows = JSON.parse(localStorage.getItem(key))
       foods=JSON.parse(localStorage.getItem(foodCache))
     } catch {}
   }
-  if (!Array.isArray(rows)) rows = offlineRecipes
+  if (!Array.isArray(rows) || !rows.length) rows = offlineRecipes
+  else {
+    // Older cached recipes can lack the default side required by this release.
+    const defaults = new Map(offlineRecipes.map(d => [d.id,d]))
+    rows = rows.map(d => {
+      const rule = sideDB.recipes[d.id]
+      return rule?.alternatives && !d.edited && !d.items.some(i=>i.name === rule.side)
+        ? { ...defaults.get(d.id), photo: d.photo } : d
+    })
+  }
   useFoods(Array.isArray(foods) && foods.length ? foods : bundledFoods)
   const food = new Set(foodRows.map(x=>x.name))
   for (const d of rows) {
