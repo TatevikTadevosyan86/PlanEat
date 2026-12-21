@@ -23,7 +23,7 @@ const mealAlerts = (() => {
       future.set(id, {
         id,
         title: preparation
-          ? 'Matknyt · Söndagsplan'
+          ? 'Matknyt · Förberedelser'
           : 'Matknyt · Dags att tina',
         body: e.text,
         extra: { at: at.getTime() },
@@ -111,7 +111,7 @@ const mealAlerts = (() => {
       refresh: () => refresh(),
       toggle: () => refresh(true),
       panel: () =>
-        '<div class="batch" data-native-alerts><h2>Notiser på telefonen</h2><p>Förbered på söndag kl. 15.00 och tina i kyl kl. 18.00 kvällen före middagen. Ingen kalender behövs.</p><button class="cta" data-action="toggleAlerts" ' +
+        '<div class="batch" data-native-alerts><h2>Notiser på telefonen</h2><p>Förbered på vald dag kl. 15.00 och tina i kyl kl. 18.00 kvällen före middagen. Ingen kalender behövs.</p><button class="cta" data-action="toggleAlerts" ' +
         (busy ? 'disabled' : '') +
         '>' +
         (enabled ? 'Stäng av notiser' : 'Aktivera notiser') +

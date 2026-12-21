@@ -2459,3 +2459,60 @@ dialog.moveSheet {padding:20px;max-height:85dvh;overflow:auto}
 .A .homeBasics div {display:flex;flex-wrap:wrap;gap:6px}
 .A .stapleButton {min-height:42px;padding:8px 10px;border:1px solid #e8ceb0;border-radius:12px;background:white;color:var(--pine);font-weight:600;font-size:14px}
 .A .recipeStock b small {font-size:12px;white-space:nowrap;letter-spacing:0;text-transform:none;color:var(--muted)}
+
+.A details.lots > summary {cursor:pointer;gap:8px;flex-wrap:wrap;list-style:none;padding:10px 0}
+.A details.lots > summary::-webkit-details-marker {display:none}
+.A .lotCount {font-size:13px;color:#496557}
+.A .lotCount::after {content:' ⌄'}
+.A details[open] .lotCount::after {content:' ⌃'}
+.A .lunchHint {background:#fff1df;padding:10px 14px;border-radius:12px;margin:4px 0 12px}
+
+/* Weekly planning */
+.A[data-screen=plan] .content h1{font-size:28px;letter-spacing:-.8px;margin:6px 0 0}
+.A .planDate,.A .modeInfo{margin:5px 0 12px;color:#577066;font-size:13px}
+.A .planCount,.A .planCount div,.A .planModes,.A .prepDays,.A .planFold>summary,.A .pickMeal{display:flex;align-items:center;gap:9px}
+.A .planCount{margin:8px 0}
+.A .planCount span{margin-left:auto;color:#577066;font-size:13px}
+.A .planCount div,.A .planModes,.A .prepDays{background:#e8eee8;border-radius:14px;padding:3px;gap:4px}
+.A .planCount button,.A .planModes button,.A .prepDays button{margin:0;border:none;background:transparent;color:#193e32;padding:8px;min-height:36px;border-radius:11px;width:auto}
+.A .planCount button{font-size:19px;padding:4px;width:34px}
+.A .planModes button,.A .prepDays button{flex:1}
+.A .planModes [aria-pressed=true],.A .prepDays [aria-pressed=true]{background:white;box-shadow:0 1px 5px #2545361c}
+.A[data-screen=plan] .dayGrid button{border:1px solid #dfe5dc;padding:7px 0;gap:3px;background:transparent}
+.A[data-screen=plan] .dayGrid button[aria-pressed=true]{background:#154f3d;color:#fff;border-color:#154f3d}
+.A[data-screen=plan] .dayGrid button b{font-size:16px;background:none;color:inherit;width:auto;height:auto;display:block;padding:0}
+.A .dayGrid span:last-child{display:none}
+.A .dayPicker .row{margin:0;font-size:12px}
+.A .dayPicker .row button{min-height:28px;margin:0;padding:4px}
+.A .planningPanels{border:1px solid #e1e6dd;background:white;border-radius:19px;overflow:hidden}
+.A .planningPanels>.planFold{border:none;margin:0;padding:0;border-radius:0;background:white}
+.A .planningPanels>.planFold+.planFold{border-top:1px solid #e8ebe5}
+.A .planFold>summary{cursor:pointer;list-style:none;padding:13px;font-size:15px;font-weight:650;margin:0}
+.A .planFold>summary::-webkit-details-marker{display:none}
+.A .planFold>summary:after{content:'';border:solid #537265;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);width:7px;height:7px;margin:0 4px 4px auto;flex-shrink:0}
+.A .planFold[open]>summary:after{transform:rotate(225deg)}
+.A .planFold>summary small,.A .pickMeal small{display:block;font-weight:400;margin-top:3px;color:#577066;font-size:13px;text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.A .planPhotos{display:flex;padding-right:6px;flex-shrink:0}
+.A .planPhotos :is(img,.cover){width:38px;height:38px;object-fit:cover;border-radius:50%;border:2px solid white;margin-right:-10px}
+.A .planFold:first-child>summary{background:#fff0df}
+.A .planFold>summary svg{width:24px;height:24px;flex-shrink:0;stroke:#366956;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.A .foldBody{padding:0 13px 12px}
+.A .foldBody input[type=search]{width:100%;border-radius:11px;background:#f2f4ef;padding:12px;font-size:16px;margin:10px 0}
+.A .planResults{max-height:270px;overflow:auto;overscroll-behavior:contain}
+.A button.pickMeal{width:100%;text-align:left;padding:7px;font-size:14px;background:white;border:none;margin:0;overflow-wrap:anywhere}
+.A .pickMeal :is(img,.cover){width:52px;height:48px;flex:none;object-fit:cover;border-radius:11px}
+.A .pickMeal[aria-pressed=true]{background:#e1eee4}
+.A .pickMeal[aria-pressed=true]:after{content:'✓';margin-left:auto}
+.A .planFold .ingredientsPick{padding:0;border:none;margin:0}
+.A .planFold .ingredientsPick legend{display:none}
+.A[data-screen=plan] [role=alert]:empty{display:none}
+.A[data-screen=plan] [data-action=generate]{margin-top:14px;width:100%}
+
+.A .planDate{display:flex;align-items:center;justify-content:space-between;margin:0;gap:4px;flex-wrap:wrap}
+.A .planDate button{font-size:13px;width:auto;margin:0;padding:6px 0;min-height:34px}
+.A[data-screen=plan] .dayPicker{margin:0 0 6px;padding:0}
+.A .planCount{margin:0 0 7px}
+.A .planningPanels .planFold>summary{padding:11px 13px}
+.A .dayPicker .row{min-height:26px}
+.A .planFold>summary>span{min-width:0}
+.A .planFold .inlinePrep{padding:8px 0}

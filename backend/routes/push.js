@@ -86,10 +86,10 @@ function kind(date) {
     stockholm.formatToParts(date).map((p) => [p.type, p.value])
   )
   if (parts.minute !== '00') return null
-  const sunday = parts.weekday.startsWith('sön')
-  return sunday && parts.hour === '15'
+  const weekend = /^(lör|sön)/.test(parts.weekday)
+  return weekend && parts.hour === '15'
     ? 'prep'
-    : !sunday && parts.hour === '18'
+    : parts.hour === '18'
       ? 'thaw'
       : null
 }
@@ -99,7 +99,7 @@ async function send(device, tag, preview = false) {
     body:
       (preview ? 'TEST · ' : '') +
       {
-        prep: 'Dags att förbereda köttet. Öppna söndagsplanen för mängder och infrysning.',
+        prep: 'Dags att förbereda köttet. Öppna helgplanen för mängder och infrysning.',
         thaw: 'Flytta morgondagens portion från frysen till kylen. Se middagen på Hem.',
         test: 'Notiser fungerar! Du får en påminnelse när det är dags att förbereda eller tina.',
       }[tag],

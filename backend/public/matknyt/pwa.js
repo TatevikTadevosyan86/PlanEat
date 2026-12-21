@@ -207,7 +207,7 @@
       return (
         '<div class="batch" data-web-alerts><h2>Notiser på telefonen</h2>' +
         (supported
-          ? '<p>Söndag kl. 15 för förberedelser och kl. 18 kvällen före en fryst middag. Svensk tid. Kräver internet.</p><button class="cta" data-action="toggleAlerts" ' +
+          ? '<p>Vald förberedelsedag kl. 15 för förberedelser och kl. 18 kvällen före en fryst middag. Svensk tid. Kräver internet.</p><button class="cta" data-action="toggleAlerts" ' +
             (busy || !registration || (!publicKey && !enabled)
               ? 'disabled'
               : '') +
@@ -219,7 +219,7 @@
                 (busy ? 'disabled' : '') +
                 '>Skicka testnotis</button><button class="link" data-action="previewReminders" ' +
                 (busy ? 'disabled' : '') +
-                '>Testa söndag och upptining</button><p class="sub">Två testnotiser om cirka 1 och 3 minuter. Din veckomeny ändras inte.</p>'
+                '>Testa förberedelse och upptining</button><p class="sub">Två testnotiser om cirka 1 och 3 minuter. Din veckomeny ändras inte.</p>'
               : '') +
             '<p class="sub" role="status">' +
             (message ||
@@ -270,8 +270,8 @@
       signature = next
       enabled = true
       message = dates.length
-        ? 'Notiser är aktiverade för söndagsplanen.'
-        : 'Notiser aktiverade. Skapa en söndagsplan för att få påminnelser.'
+        ? 'Notiser är aktiverade för helgplanen.'
+        : 'Notiser aktiverade. Skapa en helgplan för att få påminnelser.'
     }
     function refresh() {
       if (!supported || closing || !navigator.onLine || busy) return
