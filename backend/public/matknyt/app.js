@@ -1,5 +1,5 @@
-const appBuild = '612d19c990e161e5'
-const appVersion = '1.8.8'
+const appBuild = '5a7b48c36a77985b'
+const appVersion = '1.8.9'
 const base = [
   [
     'Kycklingtacos',
@@ -1077,7 +1077,7 @@ function mountApp(user, sync, resume) {
                 'Grytbitar av nöt',
               ].includes(n)
             )
-        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100141
+        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100179
           ? names[0]
         : d.group === 'Vegetariskt'
           ? names.find((n) =>
@@ -3294,7 +3294,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     term = '',
     collection = -1,
     category = 0
-  const cuisines = ['Italien','Grekland','Portugal','Turkiet','Spanien','Japan','Frankrike','Peru','Mexiko','Kina']
+  const cuisines = ['Italien','Grekland','Portugal','Turkiet','Spanien','Japan','Frankrike','Peru','Mexiko','Kina','Polen','Indien','Brasilien','Kroatien','Indonesien','Ungern','Georgien','USA','Vietnam','Sydkorea']
   const categories = [
     'Alla',
     'Nya recept',
@@ -3647,7 +3647,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       !d?.photo ||
       d.photo !== 'recipes/dinner-' + d.id + '.webp' ||
       (d.id < 100027 && d.id !== 6) ||
-      d.id > 100141
+      d.id > 100179
     )
       return ''
     const label = d.source?.startsWith('https://www.ica.se/recept/')

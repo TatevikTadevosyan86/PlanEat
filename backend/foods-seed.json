@@ -4080,5 +4080,149 @@
     "icon": "steak",
     "cooked": false,
     "aliases": []
+  },
+  {
+    "id": "sv-450",
+    "name": "Żurekbas på råg",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-451",
+    "name": "Fläskkorv",
+    "unit": "g",
+    "category": 1,
+    "icon": "steak",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-452",
+    "name": "Mejram",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-453",
+    "name": "Surkål",
+    "unit": "g",
+    "category": 0,
+    "icon": "greens",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-454",
+    "name": "Katrinplommon",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-455",
+    "name": "Picanha",
+    "unit": "g",
+    "category": 1,
+    "icon": "steak",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-456",
+    "name": "Blåmusslor i skal",
+    "unit": "g",
+    "category": 1,
+    "icon": "shrimp",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-457",
+    "name": "Vitt vin",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-458",
+    "name": "Bläckfiskringar",
+    "unit": "g",
+    "category": 1,
+    "icon": "fish",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-459",
+    "name": "Bläckfiskbläck",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-460",
+    "name": "Kecap manis",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-461",
+    "name": "Stark chilisås",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-462",
+    "name": "Ädelost",
+    "unit": "g",
+    "category": 2,
+    "icon": "cheese",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-463",
+    "name": "Barbecuesås",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-464",
+    "name": "Sötpotatisnudlar",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-465",
+    "name": "Kimchi",
+    "unit": "g",
+    "category": 0,
+    "icon": "greens",
+    "cooked": false,
+    "aliases": []
   }
 ]

@@ -82,11 +82,11 @@ async function loadCatalogue() {
     try {
       rows = JSON.parse(localStorage.getItem(key))
       foods=JSON.parse(localStorage.getItem(foodCache))
-      if (Array.isArray(rows) && !rows.some(d=>d.cuisine)) {
+      if (Array.isArray(rows) && !rows.some(d=>d.id===100179 && d.cuisine)) {
         const cache = new Map(rows.map(d=>[d.id,d]))
         for(const d of offlineRecipes){
           const old=cache.get(d.id)
-          if(!old && d.id>=100110 && d.id<=100141) cache.set(d.id,d)
+          if(!old && d.id>=100110 && d.id<=100179) cache.set(d.id,d)
           if(!old || old.edited || old.title!==d.title) continue
           if(d.cuisine) old.cuisine=d.cuisine
           if(d.id===6 && (!old.photo || old.photo==='ingredients/burger.svg')) old.photo=d.photo

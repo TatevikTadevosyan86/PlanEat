@@ -246,7 +246,8 @@ const offlineRecipes = [
       "Ägg"
     ],
     "notes": "",
-    "photo": "recipes/dinner-6.webp"
+    "photo": "recipes/dinner-6.webp",
+    "cuisine": "USA"
   },
   {
     "id": 7,
@@ -1077,7 +1078,8 @@ const offlineRecipes = [
     "servings": 4,
     "id": 100010,
     "photo": "recipes/dinner-100010.webp",
-    "vegan": true
+    "vegan": true,
+    "cuisine": "Georgien"
   },
   {
     "title": "Potatisgratäng med nötfärs",
@@ -1418,7 +1420,8 @@ const offlineRecipes = [
     ],
     "servings": 4,
     "id": 100015,
-    "photo": "recipes/dinner-100015.webp"
+    "photo": "recipes/dinner-100015.webp",
+    "cuisine": "Ungern"
   },
   {
     "title": "Lasagne med nötfärs",
@@ -5698,7 +5701,8 @@ const offlineRecipes = [
       "Mjölk"
     ],
     "photo": "recipes/dinner-100064.webp",
-    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "cuisine": "Indien"
   },
   {
     "id": 100065,
@@ -5966,7 +5970,8 @@ const offlineRecipes = [
     "allergens": [],
     "photo": "recipes/dinner-100068.webp",
     "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven.",
-    "vegan": true
+    "vegan": true,
+    "cuisine": "Indien"
   },
   {
     "id": 100069,
@@ -6042,7 +6047,8 @@ const offlineRecipes = [
     ],
     "photo": "recipes/dinner-100069.webp",
     "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
-    "vegan": true
+    "vegan": true,
+    "cuisine": "Indien"
   },
   {
     "id": 100070,
@@ -6910,7 +6916,8 @@ const offlineRecipes = [
       "Ägg"
     ],
     "photo": "recipes/dinner-100082.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Välj vegetariska hamburgerbröd utan sesam, mjölk eller soja."
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Välj vegetariska hamburgerbröd utan sesam, mjölk eller soja.",
+    "cuisine": "USA"
   },
   {
     "id": 100083,
@@ -7132,7 +7139,8 @@ const offlineRecipes = [
       "Sesam"
     ],
     "photo": "recipes/dinner-100085.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "cuisine": "Sydkorea"
   },
   {
     "id": 100086,
@@ -7377,7 +7385,8 @@ const offlineRecipes = [
       "Ägg"
     ],
     "photo": "recipes/dinner-100088.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "cuisine": "Indonesien"
   },
   {
     "id": 100089,
@@ -7862,7 +7871,8 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100095.webp",
-    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen.",
+    "cuisine": "Indien"
   },
   {
     "id": 100096,
@@ -8016,7 +8026,8 @@ const offlineRecipes = [
       "Vete"
     ],
     "photo": "recipes/dinner-100097.webp",
-    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen.",
+    "cuisine": "Vietnam"
   },
   {
     "id": 100098,
@@ -8588,7 +8599,8 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100105.webp",
-    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen.",
+    "cuisine": "Brasilien"
   },
   {
     "id": 100106,
@@ -11036,6 +11048,2556 @@ const offlineRecipes = [
     "photo": "recipes/dinner-100141.webp",
     "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
     "cuisine": "Kina"
+  },
+  {
+    "id": 100142,
+    "title": "Pierogi med potatis och färskost",
+    "minutes": 70,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Vetemjöl",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 190,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 450,
+        "unit": "g"
+      },
+      {
+        "name": "Kvarg",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Smör",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Gräddfil",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Knåda mjöl, varmt vatten och halva saltet till en smidig deg. Täck och vila 25 minuter.",
+      "Koka skalad potatis mjuk och mosa. Bryn hackad lök i smör. Blanda mos, kvarg, halva löken, peppar och resten av saltet.",
+      "Kavla degen tunt och stansa ut rundlar på 9 cm. Lägg en klick fyllning på varje och nyp ihop till halvmånar.",
+      "Koka i omgångar tills de flyter upp och sedan 3 minuter till. Servera med resten av löken och gräddfil."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100142.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Polen"
+  },
+  {
+    "id": 100143,
+    "title": "Żurek – syrlig rågsoppa med korv",
+    "minutes": 35,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Żurekbas på råg",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Kycklingbuljong",
+        "q": 900,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Fläskkorv",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Mejram",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Grädde",
+        "q": 100,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Hårdkoka och skala äggen. Koka tärnad potatis i buljongen tills den är mjuk.",
+      "Skiva färdigkokt korv och lägg i grytan med mejram och pressad vitlök. Skaka flaskan med syrad rågbas och vispa ner lite i taget.",
+      "Sjud 8 minuter under omrörning. Rör ner grädden och servera med ägghalvor."
+    ],
+    "allergens": [
+      "Ägg",
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100143.webp",
+    "notes": "Matknyts vardagsversion. Innehåller råg och gluten. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Polen"
+  },
+  {
+    "id": 100144,
+    "title": "Bigos med surkål och fläsk",
+    "minutes": 95,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Surkål",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Vitkål",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Fläskkarré",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Fläskkorv",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Katrinplommon",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Surdegsbröd",
+        "q": 8,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Bryn tärnad karré och skivad korv i oljan. Fräs hackad lök och tomatpuré med köttet.",
+      "Tillsätt strimlad vitkål, avrunnen surkål, delade plommon och vatten.",
+      "Sjud under lock cirka 75 minuter tills köttet är mört. Rör då och då och späd vid behov. Servera med bröd."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100144.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Polen"
+  },
+  {
+    "id": 100145,
+    "title": "Kotlet schabowy med gurksallad",
+    "minutes": 35,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Fläskkotlett",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Vetemjöl",
+        "q": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 50,
+        "unit": "ml"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Gräddfil",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Dill",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka potatisen mjuk. Blanda tunt skivad gurka med gräddfil och hackad dill.",
+      "Banka ut benfria kotletter tunt, salta och vänd i mjöl, uppvispat ägg och ströbröd.",
+      "Stek i oljan på medelvärme cirka 4 minuter per sida tills gyllene och genomstekta. Servera med potatis och sallad."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100145.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Polen"
+  },
+  {
+    "id": 100146,
+    "title": "Gołąbki – polska kåldolmar i tomatsås",
+    "minutes": 85,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Vitkål",
+        "q": 1000,
+        "unit": "g"
+      },
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Passerade tomater",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Köttbuljong",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset och låt svalna något. Lossa stora kålblad, förväll i 5 minuter och skär ner mittnerven.",
+      "Fräs hackad lök i olja och blanda med färs, ris, salt och peppar. Fördela på bladen, vik in kanterna och rulla ihop.",
+      "Lägg tätt med skarven ner i en gryta. Häll över tomater och buljong. Sjud under lock cirka 50 minuter tills kålen är mjuk och färsen genomkokt."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100146.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Polen"
+  },
+  {
+    "id": 100147,
+    "title": "Butter chicken med basmatiris",
+    "minutes": 35,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Basmatiris",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Smör",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Garam masala",
+        "q": 7,
+        "unit": "g"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Passerade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Grädde",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet. Bryn kycklingbitar i halva smöret och lägg åt sidan.",
+      "Mjukstek hackad lök i resten av smöret. Rör ner pressad vitlök, riven ingefära och kryddorna. Tillsätt tomater och sjud 8 minuter.",
+      "Mixa såsen slät. Lägg i kyckling och grädde och låt sjuda tills köttet är genomstekt, cirka 12 minuter. Servera med riset."
+    ],
+    "allergens": [
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100147.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Indien"
+  },
+  {
+    "id": 100148,
+    "title": "Feijoada med apelsin och grönkål",
+    "minutes": 60,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Svarta bönor",
+        "q": 700,
+        "unit": "g"
+      },
+      {
+        "name": "Fläskkarré",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Bacon",
+        "q": 120,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Lagerblad",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vatten",
+        "q": 450,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Grönkål",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Apelsin",
+        "q": 320,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Bryn strimlat bacon och små bitar av karré. Fräs med hackad lök och vitlök.",
+      "Tillsätt lagerblad, vatten och kokta avrunna bönor. Sjud under lock i 45 minuter tills köttet är mört. Mosa några bönor för fylligare sky och ta bort lagerbladen.",
+      "Koka riset och fräs strimlad kål i olja. Servera till grytan med skalad apelsin i skivor."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100148.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Brasilien"
+  },
+  {
+    "id": 100149,
+    "title": "Churrasco med picanha och tomatvinägrett",
+    "minutes": 35,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Picanha",
+        "q": 650,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Tomat",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Rödlök",
+        "q": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Persilja",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Rödvinsvinäger",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Olivolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 6,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset. Finhacka tomat, rödlök, paprika och persilja. Vänd ihop med vinäger, olja och lite salt.",
+      "Skär köttet med fibrerna i 2 cm tjocka skivor. Salta och grilla i het grillpanna cirka 4 minuter på varje sida till önskad stekgrad.",
+      "Låt vila i 5 minuter. Skär tvärs över fibrerna och servera med vinägretten och riset."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100149.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Brasilien"
+  },
+  {
+    "id": 100150,
+    "title": "Bife à parmegiana med ris och pommes",
+    "minutes": 40,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Lövbiff",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomatsås",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Mozzarella",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 180,
+        "unit": "g"
+      },
+      {
+        "name": "Pommes frites",
+        "q": 400,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka ris och tillaga pommes enligt paketen. Vänd biffarna i uppvispat ägg och ströbröd.",
+      "Stek i het olja cirka 2 minuter per sida. Lägg i en ugnsform och täck med varm tomatsås och skivad mozzarella.",
+      "Gratinera i 225 °C cirka 8 minuter tills osten fått färg. Servera med ris och pommes."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100150.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Brasilien"
+  },
+  {
+    "id": 100151,
+    "title": "Coxinhas med kyckling och sallad",
+    "minutes": 65,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklingfilé",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Kycklingbuljong",
+        "q": 600,
+        "unit": "ml"
+      },
+      {
+        "name": "Vetemjöl",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Smör",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Färskost",
+        "q": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Persilja",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Sallad",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Tomat",
+        "q": 300,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Sjud kycklingen i buljong tills genomkokt. Dra isär och blanda med färskost och hackad persilja.",
+      "Koka upp 4 dl av buljongen för fyra portioner med smöret. Rör i mjölet och arbeta tills degen släpper från kastrullen. Låt svalna.",
+      "Platta ut små degbollar, lägg fyllning i mitten och nyp ihop till droppar. Vänd i uppvispat ägg och ströbröd.",
+      "Pensla med oljan och baka i 220 °C cirka 25 minuter tills gyllene och heta. Servera med sallad och tomat."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100151.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Brasilien"
+  },
+  {
+    "id": 100152,
+    "title": "Dagnje na buzaru – musslor med vitlök",
+    "minutes": 25,
+    "group": "Fisk",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Blåmusslor i skal",
+        "q": 1800,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 5,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitt vin",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Persilja",
+        "q": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Ströbröd",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Surdegsbröd",
+        "q": 8,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Skrubba färska musslor och ta bort skägget. Kasta trasiga musslor och öppna som inte sluter sig vid en lätt knackning.",
+      "Fräs hackad vitlök i olja i en stor gryta. Häll i vin och musslor. Koka under lock 5–7 minuter och skaka grytan då och då.",
+      "Kasta oöppnade musslor. Rör ner persilja och ströbröd i skyn, låt bubbla kort och servera med bröd."
+    ],
+    "allergens": [
+      "Skaldjur",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100152.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Kroatien"
+  },
+  {
+    "id": 100153,
+    "title": "Zapečeni štrukli – gratinerade ostrullar",
+    "minutes": 50,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Filodeg",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Keso",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Gräddfil",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Grädde",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 3,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Värm ugnen till 200 °C. Rör ihop keso, ägg, salt och gräddfil.",
+      "Pensla dubbla filoark med smält smör. Bred ut fyllningen, rulla ihop och skär i breda bitar.",
+      "Lägg tätt i smord form. Häll över grädden och baka i 30–35 minuter tills fyllningen stannat och ytan fått färg."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100153.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Kroatien"
+  },
+  {
+    "id": 100154,
+    "title": "Pašticada med gnocchi",
+    "minutes": 180,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Fransyska",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Rödvinsvinäger",
+        "q": 25,
+        "unit": "ml"
+      },
+      {
+        "name": "Rödvin",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Köttbuljong",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Katrinplommon",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Gnocchi",
+        "q": 700,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Bryn köttet runt om i olja och ta upp. Fräs hackad lök, morot, vitlök och tomatpuré i grytan.",
+      "Tillsätt vinäger, vin, buljong och plommon. Lägg tillbaka köttet och sjud under lock i cirka 2½ timmar tills mört. Vänd då och då.",
+      "Lyft upp köttet, skiva och mixa såsen slät. Värm skivorna i såsen och servera med nykokt gnocchi."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100154.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Kroatien"
+  },
+  {
+    "id": 100155,
+    "title": "Kyckling i peka-stil med potatis",
+    "minutes": 90,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklingklubbor",
+        "q": 1200,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 900,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 5,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Rosmarin",
+        "q": 2,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 6,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitt vin",
+        "q": 100,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Värm ugnen till 210 °C. Klyfta potatis och lök och skär morötterna grovt. Lägg med vitlöken i en ugnsgryta.",
+      "Vänd med olja, rosmarin och salt. Lägg kycklingen ovanpå och häll vin längs kanten. Baka under lock 55 minuter.",
+      "Ta av locket och rosta ytterligare 20 minuter tills kycklingen är genomstekt vid benet och potatisen är mjuk. Skeda över skyn."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100155.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Kroatien"
+  },
+  {
+    "id": 100156,
+    "title": "Crni rižot – svart risotto med bläckfisk",
+    "minutes": 40,
+    "group": "Fisk",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Risottoris",
+        "q": 320,
+        "unit": "g"
+      },
+      {
+        "name": "Bläckfiskringar",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Bläckfiskbläck",
+        "q": 8,
+        "unit": "g"
+      },
+      {
+        "name": "Fiskbuljong",
+        "q": 1100,
+        "unit": "ml"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitt vin",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Persilja",
+        "q": 20,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Värm buljongen. Fräs finhackad lök och vitlök i halva oljan. Vänd ner riset och låt vinet koka in.",
+      "Rör ner bläcket och tillsätt varm buljong en slev i taget under omrörning tills riset är krämigt med lätt tuggmotstånd, cirka 20 minuter.",
+      "Stek tinade naturella bläckfiskringar i resten av oljan tills genomlagade. Vänd ner i riset och toppa med persilja."
+    ],
+    "allergens": [
+      "Fisk",
+      "Skaldjur"
+    ],
+    "photo": "recipes/dinner-100156.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Kroatien"
+  },
+  {
+    "id": 100157,
+    "title": "Nasi goreng med kyckling och stekt ägg",
+    "minutes": 25,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kokt ris",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Kycklingfilé",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Kecap manis",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Chili",
+        "q": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 300,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Stek äggen i lite olja och lägg åt sidan. Skiva gurka och tomat.",
+      "Fräs hackad lök, vitlök och chili i resten av oljan. Tillsätt små kycklingbitar och stek igenom.",
+      "Woka riset i omgångar med kyckling och söt soja tills rykande varmt. Toppa med ägg och servera grönsakerna till."
+    ],
+    "allergens": [
+      "Ägg",
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100157.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Indonesien"
+  },
+  {
+    "id": 100158,
+    "title": "Sate ayam med jordnötssås",
+    "minutes": 35,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Kecap manis",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Lime",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Jordnötssmör",
+        "q": 120,
+        "unit": "g"
+      },
+      {
+        "name": "Kokosmjölk",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset. Sjud jordnötssmör, kokosmjölk, pressad vitlök och hälften av den söta sojan i 5 minuter. Smaka av med lime.",
+      "Skär kycklingen i små bitar. Vänd med olja och resten av sojan och trä på spett.",
+      "Stek runt om på medelvärme i cirka 12 minuter tills genomstekt. Servera med såsen, ris, gurka och limeklyftor."
+    ],
+    "allergens": [
+      "Jordnötter",
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100158.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Indonesien"
+  },
+  {
+    "id": 100159,
+    "title": "Rendang med nötkött och kokos",
+    "minutes": 165,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Grytbitar av nöt",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Kokosmjölk",
+        "q": 800,
+        "unit": "ml"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Chili",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Citrongräs",
+        "q": 40,
+        "unit": "g"
+      },
+      {
+        "name": "Gurkmeja",
+        "q": 3,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 6,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 300,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Mixa lök, chili, vitlök, riven ingefära och gurkmeja. Fräs pastan i olja i en gryta i 5 minuter.",
+      "Vänd i köttet, bankat citrongräs, salt och kokosmjölk. Sjud med locket på glänt cirka 2 timmar tills köttet är mört.",
+      "Koka riset. Ta av locket på grytan och rör ofta tills såsen är mörk och tätt omsluter köttet. Ta bort citrongräset och servera."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100159.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Indonesien"
+  },
+  {
+    "id": 100160,
+    "title": "Soto ayam – gul kycklingsoppa med nudlar",
+    "minutes": 40,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklingfilé",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Kycklingbuljong",
+        "q": 1400,
+        "unit": "ml"
+      },
+      {
+        "name": "Risnudlar",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Gurkmeja",
+        "q": 3,
+        "unit": "g"
+      },
+      {
+        "name": "Ingefära",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Citrongräs",
+        "q": 40,
+        "unit": "g"
+      },
+      {
+        "name": "Lime",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Salladslök",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Fräs gurkmeja, riven ingefära och pressad vitlök i olja. Tillsätt buljong och bankat citrongräs.",
+      "Sjud kycklingen i buljongen cirka 20 minuter tills genomkokt. Dra isär köttet och ta bort citrongräset.",
+      "Hårdkoka och halvera äggen. Tillaga nudlarna enligt paketet. Fördela nudlar, kyckling och ägg i skålar. Häll på het buljong och toppa med salladslök och lime."
+    ],
+    "allergens": [
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100160.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Indonesien"
+  },
+  {
+    "id": 100161,
+    "title": "Paprikás csirke med äggnudlar",
+    "minutes": 35,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 25,
+        "unit": "ml"
+      },
+      {
+        "name": "Kycklingbuljong",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Gräddfil",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Vetemjöl",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Smör",
+        "q": 25,
+        "unit": "ml"
+      },
+      {
+        "name": "Äggnudlar",
+        "q": 320,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Mjukstek hackad lök i smör. Dra av värmen och rör i sött paprikapulver. Häll genast i buljongen.",
+      "Tillsätt kyckling i bitar och sjud cirka 18 minuter tills genomstekt. Koka nudlarna enligt paketet.",
+      "Vispa ihop gräddfil och mjöl med lite varm sky. Rör ner i grytan, sjud försiktigt 4 minuter och servera med nudlarna."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100161.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Ungern"
+  },
+  {
+    "id": 100162,
+    "title": "Pörkölt – ungersk fläskgryta med makaroner",
+    "minutes": 80,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Fläskkarré",
+        "q": 650,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 25,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Makaroner",
+        "q": 320,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Mjukstek hackad lök i olja. Tillsätt tärnad karré och bryn lätt.",
+      "Ta från värmen och rör ner paprikapulver, hackad vitlök, paprika, tomater, salt och vatten.",
+      "Sjud under lock en timme tills köttet är mört. Koka utan lock mot slutet tills såsen är tjock. Servera med nykokta makaroner."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100162.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Ungern"
+  },
+  {
+    "id": 100163,
+    "title": "Lángos med vitlök och ost",
+    "minutes": 80,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Vetemjöl",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Jäst",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 260,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Gräddfil",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Ost",
+        "q": 160,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Lös jästen i ljummet vatten. Knåda med mjöl och salt i 8 minuter. Täck och jäs 45 minuter.",
+      "Dela i en bit per portion och dra ut till tunna ovaler med oljade händer. Blanda pressad vitlök med lite av oljan.",
+      "Stek i resten av oljan i en liten panna på medelvärme cirka 3 minuter per sida tills gyllene och genombakade. Låt rinna av. Pensla med vitlöksolja och toppa med gräddfil och riven ost."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100163.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Ungern"
+  },
+  {
+    "id": 100164,
+    "title": "Lecsó med paprika och rökt korv",
+    "minutes": 35,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Paprika",
+        "q": 5,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Chorizo",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Surdegsbröd",
+        "q": 8,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Bryn skivad rökt chorizo i olja och lägg åt sidan. Mjukstek skivad lök i samma panna.",
+      "Strimla paprikan och fräs med löken i 5 minuter. Tillsätt paprikapulver och hackade tomater.",
+      "Lägg tillbaka korven. Sjud i 20 minuter tills korven är genomlagad och paprikan mjuk. Servera med bröd."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100164.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Ungern"
+  },
+  {
+    "id": 100165,
+    "title": "Adjaruli khachapuri – ostbröd med ägg",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Pizzadeg",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Mozzarella",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Fetaost",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Smör",
+        "q": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Värm ugnen till 230 °C. Dela degen i en bit per portion och kavla ut ovaler. Rulla långsidorna inåt och nyp ihop ändarna till båtar.",
+      "Fyll med riven mozzarella och smulad fetaost. Grädda cirka 15 minuter tills kanterna fått färg.",
+      "Gör en grop i osten och knäck ett ägg i varje. Baka ytterligare 6–9 minuter tills vitan stelnat. Toppa med smör."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100165.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Georgien"
+  },
+  {
+    "id": 100166,
+    "title": "Khinkali – georgiska färsknyten",
+    "minutes": 75,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Vetemjöl",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Nötfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Koriander",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 8,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Knåda mjölet med två tredjedelar av vattnet och halva saltet. Vila övertäckt 25 minuter.",
+      "Blanda färsen med finhackad lök, koriander, resten av saltet och hälften av pepparn. Arbeta in resten av vattnet lite i taget.",
+      "Kavla degen tunt till rundlar på 13 cm. Lägg färs i mitten, vecka kanterna uppåt och vrid ihop till täta små påsar.",
+      "Koka i omgångar cirka 12 minuter tills färsen är genomkokt. Lyft med hålslev och strö på resten av pepparn."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100166.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Georgien"
+  },
+  {
+    "id": 100167,
+    "title": "Mtsvadi – grillspett med rödlök",
+    "minutes": 35,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Fläskkarré",
+        "q": 700,
+        "unit": "g"
+      },
+      {
+        "name": "Rödlök",
+        "q": 180,
+        "unit": "g"
+      },
+      {
+        "name": "Rödvinsvinäger",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 6,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 3,
+        "unit": "ml"
+      },
+      {
+        "name": "Tunnbröd",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Persilja",
+        "q": 20,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Skiva rödlöken tunt och vänd med vinäger och lite salt. Hacka tomater och persilja.",
+      "Skär karrén i 3 cm stora bitar och trä på metallspett. Krydda med resten av saltet och peppar.",
+      "Grilla cirka 15 minuter, vänd ofta och kontrollera att köttet är genomstekt. Servera på varma bröd med lök, tomat och persilja."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100167.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Georgien"
+  },
+  {
+    "id": 100168,
+    "title": "Chakhokhbili – georgisk kycklinggryta",
+    "minutes": 45,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 700,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Chili",
+        "q": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Koriander",
+        "q": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Surdegsbröd",
+        "q": 8,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Bryn stora kycklingbitar i olja i en gryta. Lägg åt sidan och stek skivad lök mjuk i samma gryta.",
+      "Tillsätt tomater, hackad chili, salt och kyckling. Sjud under lock cirka 25 minuter tills köttet är genomstekt.",
+      "Rör ner pressad vitlök och hackad koriander. Låt vila under lock några minuter och servera med bröd."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100168.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Georgien"
+  },
+  {
+    "id": 100169,
+    "title": "Mac and cheese med cheddar",
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Makaroner",
+        "q": 360,
+        "unit": "g"
+      },
+      {
+        "name": "Smör",
+        "q": 35,
+        "unit": "ml"
+      },
+      {
+        "name": "Vetemjöl",
+        "q": 25,
+        "unit": "g"
+      },
+      {
+        "name": "Mjölk",
+        "q": 550,
+        "unit": "ml"
+      },
+      {
+        "name": "Cheddarost",
+        "q": 220,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 3,
+        "unit": "ml"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka makaronerna precis mjuka och låt rinna av. Riv cheddarn.",
+      "Smält smöret och vispa ner mjölet. Tillsätt mjölken lite i taget under vispning och sjud 5 minuter.",
+      "Ta från värmen och rör ner osten i omgångar. Vänd i makaronerna och smaka av med salt och peppar."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100169.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "USA"
+  },
+  {
+    "id": 100170,
+    "title": "Buffalo wings med ädelostdipp och selleri",
+    "minutes": 55,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklingvingar",
+        "q": 1400,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Stark chilisås",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Smör",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Ädelost",
+        "q": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Gräddfil",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Bladselleri",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 700,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Värm ugnen till 220 °C. Vänd vingar och potatisklyftor i olja och salt. Rosta på separata plåtar i 40–45 minuter. Byt plats och vänd efter halva tiden.",
+      "Mosa ädelosten i gräddfilen. Skär sellerin i stavar och blanda chilisåsen med smält smör.",
+      "Kontrollera att vingarna är genomstekta vid benet. Vänd dem i den starka såsen och servera med potatis, selleri och dipp."
+    ],
+    "allergens": [
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100170.webp",
+    "notes": "Matknyts vardagsversion. Innehåller selleri. Kontrollera allergener på förpackningarna.",
+    "cuisine": "USA"
+  },
+  {
+    "id": 100171,
+    "title": "Pulled pork med coleslaw i bröd",
+    "minutes": 235,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Fläskkarré",
+        "q": 900,
+        "unit": "g"
+      },
+      {
+        "name": "Rökt paprikapulver",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 6,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Barbecuesås",
+        "q": 160,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitkål",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 120,
+        "unit": "g"
+      },
+      {
+        "name": "Majonnäs",
+        "q": 90,
+        "unit": "g"
+      },
+      {
+        "name": "Äppelcidervinäger",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Hamburgerbröd",
+        "q": 4,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Gnid karrén med paprika och salt. Lägg i ugnsgryta med vatten och hälften av såsen. Baka med lock vid 150 °C i cirka 3½ timmar tills köttet lätt går att dra isär.",
+      "Strimla kål och riv morötter. Krama ihop med vinäger och vänd i majonnäs. Ställ kallt.",
+      "Dra isär köttet med två gafflar och blanda med lite sky och resten av såsen. Servera i rostade bröd med coleslaw."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Senap",
+      "Sesam"
+    ],
+    "photo": "recipes/dinner-100171.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "USA"
+  },
+  {
+    "id": 100172,
+    "title": "Bánh mì med fläsk och picklad morot",
+    "minutes": 35,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Baguette",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Fläskkarré",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Soja",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Morötter",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Risvinäger",
+        "q": 50,
+        "unit": "ml"
+      },
+      {
+        "name": "Socker",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Majonnäs",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Koriander",
+        "q": 20,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Rör ihop vinäger och socker. Vänd ner strimlad morot och låt dra 15 minuter.",
+      "Skiva karrén tunt och blanda med soja och pressad vitlök. Stek i het olja i omgångar tills genomstekt med knapriga kanter.",
+      "Värm baguetten och skär i portionsbitar. Öppna på längden och fyll med majonnäs, kött, avrunnen morot, gurkstavar och koriander."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg",
+      "Soja",
+      "Senap"
+    ],
+    "photo": "recipes/dinner-100172.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Vietnam"
+  },
+  {
+    "id": 100173,
+    "title": "Bún chả med risnudlar och örter",
+    "minutes": 35,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Fläskfärs",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Schalottenlök",
+        "q": 70,
+        "unit": "g"
+      },
+      {
+        "name": "Fisksås",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Socker",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Lime",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vatten",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Risnudlar",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Mynta",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Sallad",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Blanda färsen med finhackad lök, en tredjedel av fisksåsen och en fjärdedel av sockret. Forma små platta biffar.",
+      "Lös resten av sockret i ljummet vatten. Tillsätt resten av fisksåsen, limejuice och hackad vitlök. Tillaga nudlarna enligt paketet.",
+      "Stek biffarna i olja cirka 5 minuter per sida tills genomstekta. Servera med dippsåsen, nudlar, mynta och salladsblad."
+    ],
+    "allergens": [
+      "Fisk"
+    ],
+    "photo": "recipes/dinner-100173.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Vietnam"
+  },
+  {
+    "id": 100174,
+    "title": "Gỏi cuốn – färska vårrullar med räkor",
+    "minutes": 35,
+    "group": "Fisk",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Rispapper",
+        "q": 160,
+        "unit": "g"
+      },
+      {
+        "name": "Räkor",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Risnudlar",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Sallad",
+        "q": 120,
+        "unit": "g"
+      },
+      {
+        "name": "Mynta",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Jordnötssmör",
+        "q": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vatten",
+        "q": 80,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Tillaga nudlarna enligt paketet och skölj kalla. Strimla gurka, morot och sallad. Dela kokta skalade räkor på längden.",
+      "Doppa ett rispapper i taget i ljummet vatten. Lägg på grönsaker, nudlar, mynta och räkor. Vik in sidorna och rulla tätt.",
+      "Vispa ihop jordnötssmör, soja, pressad lime och varmt vatten. Servera rullarna direkt med dippen."
+    ],
+    "allergens": [
+      "Skaldjur",
+      "Jordnötter",
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100174.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Vietnam"
+  },
+  {
+    "id": 100175,
+    "title": "Bánh xèo – frasiga räkpannkakor",
+    "minutes": 45,
+    "group": "Fisk",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Rismjöl",
+        "q": 220,
+        "unit": "g"
+      },
+      {
+        "name": "Kokosmjölk",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 350,
+        "unit": "ml"
+      },
+      {
+        "name": "Gurkmeja",
+        "q": 3,
+        "unit": "g"
+      },
+      {
+        "name": "Salladslök",
+        "q": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Räkor",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Böngroddar",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Sallad",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Lime",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Fisksås",
+        "q": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Socker",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Vispa rismjöl, kokosmjölk, gurkmeja, skivad salladslök och det mesta av vattnet. Vila 15 minuter. Rör ihop resten av vattnet med limejuice, fisksås och socker.",
+      "Stek böngroddarna ordentligt i lite olja. Häll ett tunt lager smet i en het oljad panna och stek tills kanten är frasig.",
+      "Lägg på groddar och kokta skalade räkor. Vik ihop när smeten stelnat och fyllningen är varm. Upprepa och servera med salladsblad och dippen."
+    ],
+    "allergens": [
+      "Fisk",
+      "Skaldjur"
+    ],
+    "photo": "recipes/dinner-100175.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Vietnam"
+  },
+  {
+    "id": 100176,
+    "title": "Bulgogi med sesam och ris",
+    "minutes": 35,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Lövbiff",
+        "q": 550,
+        "unit": "g"
+      },
+      {
+        "name": "Päron",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Soja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Sesamolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Salladslök",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Sesamfrön",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Riv päronet och blanda med soja, sesamolja och pressad vitlök. Strimla köttet tunt och marinera kallt 15 minuter.",
+      "Koka riset. Skiva salladslöken och rosta sesamfröna i torr panna.",
+      "Lyft köttet ur marinaden och stek i het rapsolja i små omgångar tills brynt. Vänd ner löken och servera med ris och sesam."
+    ],
+    "allergens": [
+      "Sesam",
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100176.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Sydkorea"
+  },
+  {
+    "id": 100177,
+    "title": "Dakgangjeong – krispig koreansk kyckling",
+    "minutes": 35,
+    "group": "Kyckling",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kycklinglårfilé",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Majsstärkelse",
+        "q": 70,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Gochujang",
+        "q": 40,
+        "unit": "g"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Honung",
+        "q": 56,
+        "unit": "g"
+      },
+      {
+        "name": "Risvinäger",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Sesamfrön",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 300,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset. Sjud gochujang, soja, honung, risvinäger och pressad vitlök till en blank sås i en liten kastrull.",
+      "Skär kycklingen i små bitar och vänd i stärkelsen. Stek i olja i omgångar tills frasig och helt genomstekt.",
+      "Vänd snabbt kycklingen i den varma såsen. Strö över rostade sesamfrön och servera med ris."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete",
+      "Sesam"
+    ],
+    "photo": "recipes/dinner-100177.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Sydkorea"
+  },
+  {
+    "id": 100178,
+    "title": "Japchae med biff och glasnudlar",
+    "minutes": 35,
+    "group": "Nötkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Sötpotatisnudlar",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Lövbiff",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Spenat",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Champinjoner",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Soja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Sesamolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Socker",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Tillaga nudlarna enligt paketet och låt rinna av. Rör ihop soja, sesamolja och socker.",
+      "Strimla biff, paprika och morot och skiva svampen. Stek köttet hastigt i halva rapsoljan och ta upp.",
+      "Woka grönsaker och svamp i resten av oljan. Vänd ner spenaten sist och blanda med nudlar, kött och sås. Värm igenom."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete",
+      "Sesam"
+    ],
+    "photo": "recipes/dinner-100178.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Sydkorea"
+  },
+  {
+    "id": 100179,
+    "title": "Kimchi jjigae med fläsk och tofu",
+    "minutes": 35,
+    "group": "Fläskkött",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kimchi",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Fläskkarré",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Tofu",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Gochujang",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyftor",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vatten",
+        "q": 700,
+        "unit": "ml"
+      },
+      {
+        "name": "Salladslök",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka riset. Skiva köttet tunt och bryn i en gryta med olja. Fräs hackad vitlök och kimchi med köttet i 4 minuter.",
+      "Rör ner gochujang och vatten. Sjud under lock 20 minuter tills köttet är genomlagat.",
+      "Lägg skivad tofu ovanpå och sjud 5 minuter till. Strö på skivad salladslök och servera riset vid sidan."
+    ],
+    "allergens": [
+      "Soja",
+      "Fisk",
+      "Skaldjur",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100179.webp",
+    "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
+    "cuisine": "Sydkorea"
   }
 ]
 const sideDB = {
