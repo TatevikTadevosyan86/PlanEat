@@ -113,12 +113,12 @@
     "servings": 4,
     "items": [
       {
-        "name": "Pasta",
+        "name": "Vegansk pasta",
         "q": 360,
         "unit": "g"
       },
       {
-        "name": "Tomatsås",
+        "name": "Vegansk tomatsås",
         "q": 400,
         "unit": "g"
       },
@@ -129,14 +129,15 @@
       }
     ],
     "steps": [
-      "Koka pastan.",
-      "Blanda med varm tomatsås och basilika."
+      "Koka äggfri pasta enligt paketet.",
+      "Blanda med varm vegansk tomatsås och basilika."
     ],
     "allergens": [
       "Vete"
     ],
     "notes": "",
-    "photo": "recipes/tomato_pasta.png"
+    "photo": "recipes/tomato_pasta.png",
+    "vegan": true
   },
   {
     "id": 4,
@@ -167,7 +168,8 @@
     ],
     "allergens": [],
     "notes": "",
-    "photo": "recipes/vegetable_soup.png"
+    "photo": "recipes/vegetable_soup.png",
+    "vegan": true
   },
   {
     "id": 5,
@@ -361,7 +363,8 @@
     ],
     "allergens": [],
     "notes": "",
-    "photo": "recipes/fried_rice.png"
+    "photo": "recipes/fried_rice.png",
+    "vegan": true
   },
   {
     "id": 10,
@@ -782,7 +785,7 @@
         "measure": "tsk"
       },
       {
-        "name": "Grönsaksbuljong",
+        "name": "Vegansk grönsaksbuljong",
         "q": 900,
         "unit": "ml",
         "measure": null
@@ -808,7 +811,8 @@
     ],
     "servings": 4,
     "id": 100006,
-    "photo": "recipes/dinner-100006.webp"
+    "photo": "recipes/dinner-100006.webp",
+    "vegan": true
   },
   {
     "title": "Krämig broccolisoppa",
@@ -1044,7 +1048,7 @@
         "measure": "tsk"
       },
       {
-        "name": "Grönsaksbuljong",
+        "name": "Vegansk grönsaksbuljong",
         "q": 550,
         "unit": "ml",
         "measure": null
@@ -1065,12 +1069,13 @@
     "notes": "Två burkar bönor, avrunnen vikt. Även en stor näve färsk koriander och gärna ½ tsk khmeli suneli.",
     "steps": [
       "Fräs hackad lök mjuk i olja. Tillsätt vitlök och kryddor och fräs 30 sekunder.",
-      "Tillsätt avrunna bönor och buljong eller vatten. Sjud 15–20 minuter.",
-      "Mosa en tredjedel av bönorna mot grytans kant. Rör ner vinäger och hackad koriander. Smaka av och servera med bröd eller georgiskt majsbröd, mchadi."
+      "Tillsätt avrunna bönor och vegansk grönsaksbuljong eller vatten. Sjud 15–20 minuter.",
+      "Mosa en tredjedel av bönorna mot grytans kant. Rör ner vinäger och hackad koriander. Smaka av och servera gärna med veganskt majsbröd."
     ],
     "servings": 4,
     "id": 100010,
-    "photo": "recipes/dinner-100010.webp"
+    "photo": "recipes/dinner-100010.webp",
+    "vegan": true
   },
   {
     "title": "Potatisgratäng med nötfärs",
@@ -3947,7 +3952,8 @@
       ],
       "count": 7,
       "tail": false
-    }
+    },
+    "vegan": true
   },
   {
     "id": 100044,
@@ -5954,7 +5960,8 @@
     ],
     "allergens": [],
     "photo": "recipes/dinner-100068.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven.",
+    "vegan": true
   },
   {
     "id": 100069,
@@ -6014,7 +6021,7 @@
         "unit": "ml"
       },
       {
-        "name": "Chapati",
+        "name": "Vegansk chapati",
         "q": 4,
         "unit": "st"
       }
@@ -6023,13 +6030,14 @@
       "Skär potatisen i små tärningar, dela blomkålen i buketter och hacka lök och tomater.",
       "Fräs löken i olja med gurkmeja och spiskummin. Vänd ner potatis och tomater. Häll i vattnet och sjud under lock i tio minuter.",
       "Tillsätt blomkål och garam masala. Sjud tills grönsakerna mjuknat, cirka tio minuter. Låt ärtorna koka med enligt paketets koktid.",
-      "Värm bröden i torr stekpanna och använd dem för att fånga upp den kryddiga potatisen."
+      "Värm veganska chapati utan ghee i torr stekpanna och använd dem för att fånga upp den kryddiga potatisen."
     ],
     "allergens": [
       "Vete"
     ],
     "photo": "recipes/dinner-100069.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "vegan": true
   },
   {
     "id": 100070,
@@ -6039,12 +6047,12 @@
     "servings": 4,
     "items": [
       {
-        "name": "Falafel",
+        "name": "Vegansk falafel",
         "q": 500,
         "unit": "g"
       },
       {
-        "name": "Pitabröd",
+        "name": "Veganskt pitabröd",
         "q": 4,
         "unit": "st"
       },
@@ -6085,9 +6093,9 @@
       }
     ],
     "steps": [
-      "Tillaga färdig vegetarisk falafel enligt förpackningen tills den är varm och krispig.",
+      "Tillaga färdig vegansk falafel enligt förpackningen tills den är varm och krispig.",
       "Rör tahini med pressad vitlök och lite citronsaft. Vispa i kallt vatten lite i taget tills såsen går att ringla.",
-      "Tärna gurka och tomat och strimla salladen. Värm pitabröden och öppna dem längs ena kanten.",
+      "Tärna gurka och tomat och strimla salladen. Värm de veganska pitabröden och öppna dem längs ena kanten.",
       "Fördela sallad och falafel i bröden. Toppa med tahinisås."
     ],
     "allergens": [
@@ -6095,7 +6103,8 @@
       "Sesam"
     ],
     "photo": "recipes/dinner-100070.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "vegan": true
   },
   {
     "id": 100071,
@@ -6301,7 +6310,8 @@
       "Vete"
     ],
     "photo": "recipes/dinner-100073.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "vegan": true
   },
   {
     "id": 100074,
@@ -6479,7 +6489,7 @@
         "unit": "ml"
       },
       {
-        "name": "Surdegsbröd",
+        "name": "Veganskt surdegsbröd",
         "q": 8,
         "unit": "st"
       }
@@ -6488,13 +6498,14 @@
       "Tärna aubergine, zucchini och paprika. Hacka lök och vitlök. Skölj kokta vita bönor och väg dem avrunna.",
       "Bryn auberginen i hälften av oljan i en vid gryta. Lägg åt sidan. Fräs löken och paprikan i resten av oljan.",
       "Tillsätt vitlök, timjan, tomater och aubergine. Sjud i tio minuter. Lägg i zucchini och bönor och sjud tio minuter till.",
-      "Rosta två skivor bröd per person och servera till den varma grytan."
+      "Rosta två skivor veganskt surdegsbröd per person och servera till den varma grytan."
     ],
     "allergens": [
       "Vete"
     ],
     "photo": "recipes/dinner-100076.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "vegan": true
   },
   {
     "id": 100077,
@@ -6815,7 +6826,8 @@
     ],
     "allergens": [],
     "photo": "recipes/dinner-100081.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "vegan": true
   },
   {
     "id": 100082,
@@ -6994,7 +7006,7 @@
         "unit": "st"
       },
       {
-        "name": "Vegetarisk grön currypasta",
+        "name": "Vegansk grön currypasta",
         "q": 30,
         "unit": "ml"
       },
@@ -7022,14 +7034,15 @@
     "steps": [
       "Koka jasminriset enligt paketet.",
       "Skär tofun i kuber, dela broccolin i små buketter och strimla paprikan.",
-      "Fräs grön currypasta utan fisk eller räkor i oljan i en minut. Rör i kokosmjölken och låt sjuda.",
+      "Fräs vegansk grön currypasta i oljan i en minut. Rör i kokosmjölken och låt sjuda.",
       "Tillsätt bönorna och följ förpackningens koktid. Lägg i broccoli, paprika och tofu de sista fem minuterna. Smaka av med lime."
     ],
     "allergens": [
       "Soja"
     ],
     "photo": "recipes/dinner-100084.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier.",
+    "vegan": true
   },
   {
     "id": 100085,
@@ -7276,7 +7289,8 @@
       "Jordnötter"
     ],
     "photo": "recipes/dinner-100087.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven.",
+    "vegan": true
   },
   {
     "id": 100088,
@@ -7424,6 +7438,1425 @@
       "Jordnötter"
     ],
     "photo": "recipes/dinner-100089.webp",
-    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven."
+    "notes": "Matknyts veganska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven.",
+    "vegan": true
+  },
+  {
+    "id": 100090,
+    "title": "Fattoush med kikärtor och rostad pita",
+    "minutes": 20,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kokta kikärtor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Veganskt pitabröd",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Rädisor",
+        "q": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Sallad",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Mynta",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Sumak",
+        "q": 10,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Klipp pitabröden i trekanter. Vänd i en tredjedel av oljan och rosta i 200 °C i 6–8 minuter.",
+      "Tärna gurka och tomat, skiva rädisorna tunt och riv salladen. Skölj kikärtorna och låt rinna av.",
+      "Vispa citronsaft med sumak och resten av oljan. Vänd ihop med grönsaker, mynta och kikärtor. Lägg på brödet precis före servering."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100090.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100091,
+    "title": "İmam bayıldı med bulgur",
+    "minutes": 50,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Aubergine",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 5,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 75,
+        "unit": "ml"
+      },
+      {
+        "name": "Persilja",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Bulgur",
+        "q": 250,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Halvera auberginerna på längden och skär ett rutmönster i fruktköttet. Pensla med halva oljan och baka i 220 °C i 25 minuter.",
+      "Skiva löken tunt och stek mjuk i resten av oljan. Tillsätt hackad vitlök och tärnade tomater. Sjud i tio minuter.",
+      "Tryck ner mitten av varje auberginehalva med en sked. Fyll med tomatröran och baka ytterligare 15 minuter tills auberginen är helt mjuk.",
+      "Koka bulgur enligt anvisningen på paketet. Servera med auberginerna och hackad persilja."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100091.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100092,
+    "title": "Egyptisk koshari med krispig lök",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Gröna linser",
+        "q": 230,
+        "unit": "g"
+      },
+      {
+        "name": "Kokta kikärtor",
+        "q": 230,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 160,
+        "unit": "g"
+      },
+      {
+        "name": "Veganska makaroner",
+        "q": 160,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Passerade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitvinsvinäger",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Använd avrunna kokta linser. Koka ris och makaroner var för sig enligt förpackningarna.",
+      "Skiva löken tunt och stek i omgångar i oljan tills den är gyllene och krispig. Lyft upp på hushållspapper.",
+      "Fräs hackad vitlök och spiskummin i lite av lökoljan. Tillsätt tomater och vinäger och sjud tio minuter.",
+      "Värm linserna och de avrunna kikärtorna. Varva ris, linser, makaroner och kikärtor i skålar. Avsluta med tomatsås och lök."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100092.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100093,
+    "title": "Misir wot med injera och vitkål",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Röda linser",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Berbere",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 850,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitkål",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Injera av teff",
+        "q": 4,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Hacka lök och vitlök. Stek mjukt i två tredjedelar av oljan. Fräs med riven ingefära, berbere och tomatpuré en minut.",
+      "Skölj linserna, rör ner dem och häll på vatten. Sjud i cirka 20 minuter tills linserna är mjuka och grytan tjock. Rör ofta.",
+      "Strimla vitkålen och stek mjuk i resten av oljan. Värm färdig vegansk injera bakad på teff och servera med kål och linsgryta."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100093.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100094,
+    "title": "Jollofris med svartögda bönor och matbanan",
+    "minutes": 40,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Ris",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Svartögda bönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Passerade tomater",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Torkad timjan",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 350,
+        "unit": "ml"
+      },
+      {
+        "name": "Matbanan",
+        "q": 2,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Mixa paprika, lök och vitlök med tomaterna. Fräs purén med timjan i halva oljan i en gryta i cirka åtta minuter.",
+      "Rör ner sköljt långkornigt ris och vatten. Sjud på svag värme under tätt lock i cirka 20 minuter. Tillsätt mer vatten om riset behöver det.",
+      "Skala mogna matbananer och skär i sneda skivor. Stek gyllene på båda sidor i resten av oljan.",
+      "Vänd ner kokta avrunna svartögda bönor i riset och värm igenom. Servera med matbananen."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100094.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100095,
+    "title": "Rajma masala med basmatiris",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kidneybönor",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Basmatiris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Garam masala",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Koriander",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 150,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Koka basmatiriset enligt paketet.",
+      "Hacka lök och vitlök och riv ingefäran. Stek mjukt i olja med spiskummin. Rör i garam masala.",
+      "Tillsätt tomater, vatten och kokta avrunna kidneybönor. Mosa en del av bönorna i grytan för en krämigare konsistens.",
+      "Sjud i 15 minuter och strö hackad koriander över grytan."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100095.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100096,
+    "title": "Nepalesiska momo med tofu och tomatchutney",
+    "minutes": 50,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Veganska dumplingsark",
+        "q": 32,
+        "unit": "st"
+      },
+      {
+        "name": "Vitkål",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Salladslök",
+        "q": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomat",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Chiliflakes",
+        "q": 1,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Finstrimla kål och salladslök. Riv morötter och ingefära. Smula tofun och stek med grönsakerna i halva oljan tills fyllningen är torr. Smaksätt med soja och låt svalna.",
+      "Hacka tomater och vitlök. Fräs i resten av oljan med chili och sjud till en tjock chutney i cirka 15 minuter. Mixa slät.",
+      "Lägg en liten sked fyllning på varje degark. Fukta kanterna, vik ihop och nyp tätt. Stek eventuell fyllning som blir över och servera bredvid.",
+      "Ånga knytena i omgångar på hålat bakplåtspapper i en ånginsats i cirka 10–12 minuter tills degen är genomlagad. Doppa i chutneyn."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100096.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100097,
+    "title": "Phở chay med tofu och svamp",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Risnudlar",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Champinjoner",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Vegansk grönsaksbuljong",
+        "q": 1500,
+        "unit": "ml"
+      },
+      {
+        "name": "Ingefära",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Stjärnanis",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Böngroddar",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Basilika",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Sjud färdigblandad buljong med riven ingefära och stjärnanis i 15 minuter. Sila och smaka av med soja.",
+      "Tärna tofun och skiva svampen. Stek gyllene i oljan. Tillaga risnudlarna enligt förpackningen.",
+      "Koka upp buljongen med böngroddarna och låt dem bli ordentligt genomvarma. Fördela nudlar, tofu och svamp i skålar.",
+      "Slå på den heta buljongen och toppa med basilika och pressad lime."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100097.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100098,
+    "title": "Misoramen med tofu, majs och pak choi",
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Veganska ramennudlar",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Vegansk grönsaksbuljong",
+        "q": 1200,
+        "unit": "ml"
+      },
+      {
+        "name": "Misopasta",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Pak choi",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Majs",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Salladslök",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Sesamolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Skär tofun i kuber, skiva löken och dela pak choi på längden. Stek tofun i sesamolja.",
+      "Koka äggfria nudlar enligt paketet. Sjud pak choi och avrunnen majs i färdigblandad buljong tills kålen mjuknar.",
+      "Ta av från värmen. Lös upp vegansk miso utan fiskbuljong i en kopp av buljongen och rör tillbaka i grytan.",
+      "Lägg nudlar och tofu i skålar. Häll på buljongen med grönsakerna och strö över salladslök."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete",
+      "Sesam"
+    ],
+    "photo": "recipes/dinner-100098.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100099,
+    "title": "Mapo tofu med svamp och ris",
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Champinjoner",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Doubanjiang",
+        "q": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Majsstärkelse",
+        "q": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Salladslök",
+        "q": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Sichuanpeppar",
+        "q": 2,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Finhacka svampen och stek tills vätskan försvunnit. Tillsätt olja, hackad vitlök, riven ingefära och vegansk doubanjiang. Fräs en minut.",
+      "Spara en skvätt kallt vatten till stärkelsen och häll resten i pannan. Skär mjuk tofu i kuber och låt sjuda i såsen fem minuter.",
+      "Rör ut stärkelsen i det kalla vattnet. Häll i och skaka pannan försiktigt tills såsen tjocknar. Toppa med mortlad sichuanpeppar och skivad salladslök."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100099.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100100,
+    "title": "Singaporenudlar med tofu och curry",
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Risnudlar",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Tofu",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Böngroddar",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Mild gul curry",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Soja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Tillaga tunna risnudlar enligt paketet. Skölj hastigt i kallt vatten och låt rinna av.",
+      "Skär tofun i kuber och bryn i halva oljan. Lägg åt sidan. Strimla paprika och morötter.",
+      "Woka grönsakerna med böngroddarna i resten av oljan tills groddarna är genomvarma. Strö över curry och rör om.",
+      "Tillsätt nudlar, tofu och soja. Vänd runt på hög värme tills allt är varmt och pressa över lime."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100100.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100101,
+    "title": "Filippinsk tofu adobo med ris",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 5,
+        "unit": "st"
+      },
+      {
+        "name": "Soja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Risvinäger",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Lagerblad",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Svartpeppar",
+        "q": 2,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Haricots verts",
+        "q": 250,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Pressa vätskan ur fast tofu och skär i stora kuber. Bryn i oljan och tillsätt skivad lök och vitlök.",
+      "Häll på soja, vinäger och vatten. Lägg i lagerblad och peppar. Sjud utan lock i 12 minuter tills såsen täcker tofun i ett tunt lager.",
+      "Koka bönorna enligt förpackningen. Ta upp lagerbladen och servera bönorna till tofun."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100101.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100102,
+    "title": "Jerkrostad blomkål med kokosris och bönor",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Blomkål",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Kokosmjölk",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Kidneybönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Kryddpeppar",
+        "q": 3,
+        "unit": "g"
+      },
+      {
+        "name": "Torkad timjan",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Chiliflakes",
+        "q": 1,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Lime",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Sätt ugnen på 225 °C. Blanda malen kryddpeppar, timjan, chili och pressad vitlök med olja och saft från hälften av limen.",
+      "Dela blomkålen i buketter och vänd i kryddoljan. Rosta på plåt i cirka 25 minuter. Vänd efter halva tiden.",
+      "Sjud riset i kokosmjölk och vatten under lock enligt risets koktid. Rör om då och då och späd vid behov.",
+      "Vänd ner kokta avrunna kidneybönor och värm igenom. Servera med blomkål och limeklyftor."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100102.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100103,
+    "title": "Kubanska svarta bönor med ris",
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Svarta bönor",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Paprika",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Olivolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Avokado",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Hacka lök, paprika och vitlök fint. Fräs mjukt med spiskummin i oljan.",
+      "Tillsätt kokta avrunna bönor och vatten. Mosa några bönor och sjud i tio minuter tills spadet tjocknat.",
+      "Skiva avokado, tärna tomaterna och pressa lime över. Servera till bönorna."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100103.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100104,
+    "title": "Svamptacos med rödkål och avokado",
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Champinjoner",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Majstortilla",
+        "q": 12,
+        "unit": "st"
+      },
+      {
+        "name": "Rödkål",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Avokado",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Rödlök",
+        "q": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Lime",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rökt paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Strimla rödkålen och massera den med hälften av limesaften. Blanda hackad tomat och rödlök med resten till en salsa.",
+      "Skiva svampen och stek i omgångar i en het panna. När vätskan ångat bort, tillsätt olja, spiskummin och rökt paprika.",
+      "Värm små veganska tortillor av ren majs i torr panna. Skiva avokadon och fyll bröden med kål, svamp, avokado och salsa."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100104.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100105,
+    "title": "Brasiliansk moqueca med palmhjärtan och ris",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Palmhjärtan",
+        "q": 450,
+        "unit": "g"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Kokosmjölk",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Koriander",
+        "q": 15,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Skiva löken, strimla paprikan och hacka vitlöken. Fräs i oljan i fem minuter. Tärna tomaterna och låt dem mjukna i grytan.",
+      "Häll i kokosmjölken och sjud i tio minuter. Skiva avrunna palmhjärtan och låt dem bli varma i såsen utan att röra för mycket.",
+      "Pressa över lime och avsluta med hackad koriander."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100105.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100106,
+    "title": "Toskansk ribollita med grönkål",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Vita bönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Grönkål",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Vegansk grönsaksbuljong",
+        "q": 800,
+        "unit": "ml"
+      },
+      {
+        "name": "Veganskt surdegsbröd",
+        "q": 6,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 45,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Skär morötter och lök i små tärningar. Fräs i två tredjedelar av oljan med skivad vitlök.",
+      "Tillsätt tomater och färdigblandad buljong. Mosa hälften av de kokta avrunna bönorna och rör ner. Sjud i 15 minuter.",
+      "Ta bort grova stjälkar från grönkålen. Strimla bladen och sjud med resten av bönorna i cirka åtta minuter.",
+      "Riv brödskivorna i bitar och rör ner i soppan. Låt stå fem minuter och ringla över resten av oljan."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100106.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100107,
+    "title": "Grönsakspaella med kronärtskocka",
+    "minutes": 40,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Rundkornigt ris",
+        "q": 320,
+        "unit": "g"
+      },
+      {
+        "name": "Kronärtskockshjärtan",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Haricots verts",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vegansk grönsaksbuljong",
+        "q": 950,
+        "unit": "ml"
+      },
+      {
+        "name": "Saffran",
+        "q": 0.5,
+        "unit": "g"
+      },
+      {
+        "name": "Rökt paprikapulver",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Olivolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Värm buljongen med saffran. Strimla paprika, hacka vitlök och riv tomaterna grovt.",
+      "Fräs paprika och vitlök i olja i en bred panna. Tillsätt tomat och paprikapulver och koka ihop i fem minuter.",
+      "Fördela riset jämnt. Häll över den varma buljongen och sjud utan omrörning tills riset är mjukt, cirka 20 minuter. Späd med vatten vid behov.",
+      "Fördela avrunna kronärtskockshjärtan och bönor ovanpå under slutet av koktiden. Följ bönornas koktid på paketet. Låt vila fem minuter och servera med citron."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100107.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100108,
+    "title": "Kartoffelpuffer med äppelmos och kålsallad",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Potatis",
+        "q": 1000,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Potatismjöl",
+        "q": 45,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 75,
+        "unit": "ml"
+      },
+      {
+        "name": "Veganskt äppelmos",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Vitkål",
+        "q": 350,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Äppelcidervinäger",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Strimla vitkålen och riv morötterna. Krama ihop med vinäger, lite salt och en femtedel av oljan.",
+      "Skala och riv potatis och lök. Pressa ur så mycket vätska som möjligt och blanda med potatismjöl och resten av saltet.",
+      "Hetta upp resten av oljan i omgångar. Klicka ut smeten och platta till tunna kakor. Stek på medelvärme cirka fyra minuter per sida tills gyllene och genomstekta.",
+      "Låt rinna av på hushållspapper och servera direkt med äppelmos och kålsallad."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100108.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
+  },
+  {
+    "id": 100109,
+    "title": "Lins- och svampbullar med potatismos och lingon",
+    "minutes": 45,
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "items": [
+      {
+        "name": "Gröna linser",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Champinjoner",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Havregryn",
+        "q": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Potatismjöl",
+        "q": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 900,
+        "unit": "g"
+      },
+      {
+        "name": "Havredryck",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Havregrädde",
+        "q": 300,
+        "unit": "ml"
+      },
+      {
+        "name": "Lingonsylt",
+        "q": 120,
+        "unit": "g"
+      },
+      {
+        "name": "Kryddpeppar",
+        "q": 2,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Skala och koka potatisen mjuk. Finhacka lök och svamp och stek i en tredjedel av oljan tills vätskan försvunnit.",
+      "Mixa svampfräset grovt med kokta avrunna linser, havregryn, potatismjöl, malen kryddpeppar och halva sojan. Låt svälla tio minuter.",
+      "Forma små bullar med fuktiga händer. Stek i resten av oljan i omgångar tills de har fin färg och är genomvarma.",
+      "Häll av potatisen och mosa med varm havredryck. Sjud havregrädde och återstående soja i stekpannan till en sås.",
+      "Servera bullarna med mos, sås och lingonsylt."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100109.webp",
+    "notes": "Matknyts veganska version. Välj veganska produkter och kontrollera allergener på förpackningen."
   }
 ]

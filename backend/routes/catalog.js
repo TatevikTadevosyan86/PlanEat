@@ -171,10 +171,16 @@ async function initialize() {
     { upsert: true }
   )
   // Add only missing ingredients. Respect locally managed names and aliases.
-  const foodAdditions = foodSeed.filter(x=>Number(x.id.slice(3)) >= 396 && Number(x.id.slice(3)) <= 408)
+  const foodAdditions = foodSeed.filter(x=>Number(x.id.slice(3)) >= 396 && Number(x.id.slice(3)) <= 433)
   await Foods.bulkWrite(foodAdditions.map(entry=>({updateOne:{
     filter:{_id:scope,'entries.id':{$ne:entry.id},'entries.name':{$ne:entry.name},'entries.aliases':{$ne:entry.name}},
     update:{$push:{entries:entry},$inc:{revision:1}}
+  }})))
+  // Backfill reviewed vegan recipes once without changing edited recipes or photos.
+  const reviewed = seed.filter(d=>d.vegan && d.id < 100090)
+  await Catalog.bulkWrite(reviewed.map(d=>({updateOne:{
+    filter:{_id:scope,recipes:{$elemMatch:{id:d.id,edited:{$ne:true},vegan:{$ne:true}}}},
+    update:{$set:{'recipes.$.vegan':true,'recipes.$.items':d.items,'recipes.$.steps':d.steps,'recipes.$.notes':d.notes},$inc:{revision:1}}
   }})))
   // Update matching built-in artwork without replacing the owner's custom entries.
   for(const entry of foodSeed.filter(x=>['beetroot','chickpeas','sliced-cheese'].includes(x.icon))){
@@ -245,7 +251,7 @@ async function initialize() {
     }
   )
   const prepRecipes = seed.filter(
-    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100089)
+    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100109)
   )
   await Catalog.bulkWrite(
     prepRecipes.map((d) => ({

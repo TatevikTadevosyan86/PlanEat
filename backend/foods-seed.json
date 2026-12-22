@@ -3711,5 +3711,230 @@
     "icon": "bread",
     "cooked": false,
     "aliases": []
+  },
+  {
+    "id": "sv-409",
+    "name": "Vegansk pasta",
+    "unit": "g",
+    "category": 4,
+    "icon": "pasta",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-410",
+    "name": "Vegansk tomatsås",
+    "unit": "g",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-411",
+    "name": "Vegansk grönsaksbuljong",
+    "unit": "ml",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-412",
+    "name": "Vegansk chapati",
+    "unit": "st",
+    "category": 3,
+    "icon": "bread",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-413",
+    "name": "Vegansk falafel",
+    "unit": "g",
+    "category": 4,
+    "icon": "chickpeas",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-414",
+    "name": "Veganskt pitabröd",
+    "unit": "st",
+    "category": 3,
+    "icon": "tortilla",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-415",
+    "name": "Veganskt surdegsbröd",
+    "unit": "st",
+    "category": 3,
+    "icon": "bread",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-416",
+    "name": "Vegansk grön currypasta",
+    "unit": "ml",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-417",
+    "name": "Rädisor",
+    "unit": "g",
+    "category": 0,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-418",
+    "name": "Sumak",
+    "unit": "ml",
+    "category": 4,
+    "icon": "spice",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-419",
+    "name": "Veganska makaroner",
+    "unit": "g",
+    "category": 4,
+    "icon": "pasta",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-420",
+    "name": "Berbere",
+    "unit": "ml",
+    "category": 4,
+    "icon": "spice",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-421",
+    "name": "Injera av teff",
+    "unit": "st",
+    "category": 3,
+    "icon": "bread",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-422",
+    "name": "Svartögda bönor",
+    "unit": "g",
+    "category": 4,
+    "icon": "beans",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-423",
+    "name": "Matbanan",
+    "unit": "st",
+    "category": 0,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-424",
+    "name": "Veganska dumplingsark",
+    "unit": "st",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-425",
+    "name": "Stjärnanis",
+    "unit": "st",
+    "category": 4,
+    "icon": "spice",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-426",
+    "name": "Veganska ramennudlar",
+    "unit": "g",
+    "category": 4,
+    "icon": "pasta",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-427",
+    "name": "Misopasta",
+    "unit": "g",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-428",
+    "name": "Doubanjiang",
+    "unit": "g",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-429",
+    "name": "Sichuanpeppar",
+    "unit": "g",
+    "category": 4,
+    "icon": "spice",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-430",
+    "name": "Majstortilla",
+    "unit": "st",
+    "category": 3,
+    "icon": "bread",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-431",
+    "name": "Palmhjärtan",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-432",
+    "name": "Kronärtskockshjärtan",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-433",
+    "name": "Veganskt äppelmos",
+    "unit": "g",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
   }
 ]

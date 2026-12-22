@@ -1,5 +1,5 @@
-const appBuild = 'd32fa4ab5adb9f9c'
-const appVersion = '1.8.6'
+const appBuild = '7f1dab4403a720d6'
+const appVersion = '1.8.7'
 const base = [
   [
     'Kycklingtacos',
@@ -630,6 +630,7 @@ function mountApp(user, sync, resume) {
       ...rule,
       options: rule.options.filter(
         (o) =>
+          (!(prefs?.vegan || isVegan(k)) || ['Ris','Basmatiris','Jasminris','Potatis','Kokt ris','Kokt potatis'].includes(o.use)) &&
           !prefs?.allergy.some(a => sideSpec(o.use).allergens?.includes(a)) &&
           ![o.use, ...(sideSpec(o.use).aliases || []), ...(/ris$/i.test(o.use) ? ['Ris'] : [])].some((n) =>
             prefs?.avoid.some((a) => canonicalFood(a).toLowerCase() === canonicalFood(n).toLowerCase())
@@ -715,9 +716,13 @@ function mountApp(user, sync, resume) {
       temporary = true
     }
   }
+  // Only reviewed catalog entries may enter vegan menus.
+  const isVegan = k => publishedDishes[k]?.vegan === true && !publishedDishes[k].edited
+  const foodVariants = name => [name, name.replace(/^vegansk[at]? /i,'')].map(n=>foodKey(canonicalFood(n)))
   const blocked = (k) =>
     k != null &&
-    (prefs?.avoid.includes(groups[mainOf(k)]) ||
+    ((prefs?.vegan && !isVegan(k)) ||
+      prefs?.avoid.includes(groups[mainOf(k)]) ||
       (prefs?.avoid.includes('Fläskkött') && /bacon|falukorv|chorizo/i.test(recipes[k][4])) ||
       prefs?.avoid.includes((publishedDishes[k] || dinnerCatalog[k])?.group) ||
       (dinnerCatalog[k]?.group === 'Kyckling' &&
@@ -733,7 +738,7 @@ function mountApp(user, sync, resume) {
         : (dinnerCatalog[k]?.allergens || tags[k]).some((x) =>
             prefs?.allergy.includes(x)
           )) ||
-      recipes[k][4].split(', ').some((x) => prefs?.avoid.some(n=>canonicalFood(n)===canonicalFood(x))))
+      recipes[k][4].split(', ').some((x) => prefs?.avoid.some(n=>foodVariants(x).includes(foodKey(canonicalFood(n))))))
   const chips = (arr, name) =>
     arr
       .map(
@@ -1072,7 +1077,7 @@ function mountApp(user, sync, resume) {
                 'Grytbitar av nöt',
               ].includes(n)
             )
-        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100089
+        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100109
           ? names[0]
         : d.group === 'Vegetariskt'
           ? names.find((n) =>
@@ -3298,6 +3303,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     'Vegetariskt',
     'Pasta',
     'Soppor',
+    'Veganskt',
   ]
   const matchesCategory = (k) =>
     [
@@ -3310,6 +3316,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       dinnerCatalog[k]?.group === 'Vegetariskt' || [3, 4, 9].includes(k),
       /pasta|lasagne/i.test(recipes[k][4]),
       /soppa/i.test(recipes[k][0]),
+      isVegan(k),
     ][category]
   let toastTimer
   function redrawLibrary() {
@@ -3637,7 +3644,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       !d?.photo ||
       d.photo !== 'recipes/dinner-' + d.id + '.webp' ||
       d.id < 100027 ||
-      d.id > 100089
+      d.id > 100109
     )
       return ''
     const label = d.source?.startsWith('https://www.ica.se/recept/')
@@ -3708,6 +3715,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       escapeText(detailSide(k)?.title || r[0]) +
       '</h1><div class="row dishMeta"><span>' +
       dayLabel +
+      (isVegan(k) ? 'Veganskt · ' : '') +
       timing.replace(/ · $/, '') +
       '</span>' +
       (detailDate && (cooked[detailDate] || detailDate < today())
@@ -4424,7 +4432,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
                   : optional
                     ? 'Valfri · kan uteslutas'
                     : status) +
-              (replacement &&
+              (replacement && !prefs?.vegan && !isVegan(k) &&
               !prefs?.avoid.includes(replacement) &&
               !prefs?.allergy.length
                 ? '<br>Kan ersättas med ' + escapeText(replacement)
@@ -4642,9 +4650,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       profileRow(
         'avoid',
         'Matpreferenser',
-        prefs.avoid.length
-          ? 'Undvik ' + summary(prefs.avoid)
-          : 'Inga råvaror bortvalda',
+        [prefs.vegan ? 'Veganskt' : '', prefs.avoid.length ? 'Undvik ' + summary(prefs.avoid) : ''].filter(Boolean).join(' · ') || 'Inga råvaror bortvalda',
         '<path d="M5 18C-2 5 14 6 21 3c0 12-4 19-16 15ZM3 21l12-11"/>'
       ) +
       profileRow(
@@ -5206,7 +5212,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           ? '<p>Vilka allergener vill du undvika?</p><div class="chips">' +
             chips(allergens, 'allergy') +
             '</div><p class="sub">Allergenuppgifterna är ofullständiga. Använd inte filtret som en garanti. Kontrollera alltid innehållet själv.</p>'
-          : '<p>Vilka ingredienser vill du helst slippa i din meny?</p><div class="stockform"><input data-avoid-filter aria-label="Sök råvara" placeholder="Sök bland alla råvaror"></div><div class="chips avoidFoods">' +
+          : '<label class="batch"><input type="checkbox" name="vegan" ' + (prefs?.vegan ? 'checked' : '') + '> Bara veganska recept</label><p class="sub">Visar veganska recept i Utforska och veckomenyn. Egna recept utan vegansk märkning ingår inte i förslag. Kontrollera innehållet i färdiga varor och rester.</p><p>Vilka ingredienser vill du helst slippa i din meny?</p><div class="stockform"><input data-avoid-filter aria-label="Sök råvara" placeholder="Sök bland alla råvaror"></div><div class="chips avoidFoods">' +
             chips(foods, 'avoid') +
             '</div>') +
         (prefs
@@ -6746,6 +6752,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       prefs = {
         allergy: prefs?.allergy || firstAllergies,
         avoid: prefs?.avoid || [],
+        vegan: prefKind === 'avoid' ? a !== 'skip' && !!el.querySelector('[name=vegan]')?.checked : !!prefs?.vegan,
         [prefKind]: read(prefKind, prefKind === 'allergy' ? allergens : foods),
       }
       const clashes = (k, date) =>
@@ -6763,6 +6770,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         return
       }
       invalidate(clashes)
+      reconcileChoices()
       save()
       a = prefsFrom
     }

@@ -327,6 +327,56 @@
         "Jasminris",
         "Basmatiris"
       ]
+    },
+    "100095": {
+      "side": "Basmatiris",
+      "sideStep": 0,
+      "baseTitle": "Rajma masala",
+      "alternatives": [
+        "Kokt ris",
+        "Ris",
+        "Jasminris"
+      ]
+    },
+    "100099": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Mapo tofu",
+      "alternatives": [
+        "Kokt ris",
+        "Basmatiris",
+        "Jasminris"
+      ]
+    },
+    "100101": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Filippinsk tofu adobo",
+      "alternatives": [
+        "Kokt ris",
+        "Basmatiris",
+        "Jasminris"
+      ]
+    },
+    "100103": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Kubanska svarta bönor",
+      "alternatives": [
+        "Kokt ris",
+        "Basmatiris",
+        "Jasminris"
+      ]
+    },
+    "100105": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Brasiliansk moqueca",
+      "alternatives": [
+        "Kokt ris",
+        "Basmatiris",
+        "Jasminris"
+      ]
     }
   },
   "pantry": {

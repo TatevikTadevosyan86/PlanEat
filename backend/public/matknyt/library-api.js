@@ -82,6 +82,16 @@ async function loadCatalogue() {
     try {
       rows = JSON.parse(localStorage.getItem(key))
       foods=JSON.parse(localStorage.getItem(foodCache))
+      // Migrate old offline catalogs without dropping custom recipes or photos.
+      if (Array.isArray(rows) && !rows.some(d=>d.vegan)) {
+        const cache = new Map(rows.map(d=>[d.id,d]))
+        for(const d of offlineRecipes.filter(d=>d.vegan)){
+          const old=cache.get(d.id)
+          if (!old || (!old.edited && old.title===d.title))
+            cache.set(d.id,{...d,photo:old?.photo||d.photo})
+        }
+        rows=[...cache.values()]
+      }
     } catch {}
   }
   if (!Array.isArray(rows) || !rows.length) rows = offlineRecipes
