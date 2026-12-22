@@ -171,8 +171,8 @@ async function initialize() {
     { upsert: true }
   )
   // Add only missing ingredients. Respect locally managed names and aliases.
-  const additions185 = foodSeed.filter(x=>['sv-396','sv-397','sv-398','sv-399'].includes(x.id))
-  await Foods.bulkWrite(additions185.map(entry=>({updateOne:{
+  const foodAdditions = foodSeed.filter(x=>Number(x.id.slice(3)) >= 396 && Number(x.id.slice(3)) <= 408)
+  await Foods.bulkWrite(foodAdditions.map(entry=>({updateOne:{
     filter:{_id:scope,'entries.id':{$ne:entry.id},'entries.name':{$ne:entry.name},'entries.aliases':{$ne:entry.name}},
     update:{$push:{entries:entry},$inc:{revision:1}}
   }})))
@@ -245,7 +245,7 @@ async function initialize() {
     }
   )
   const prepRecipes = seed.filter(
-    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100067)
+    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100089)
   )
   await Catalog.bulkWrite(
     prepRecipes.map((d) => ({

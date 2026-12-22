@@ -3630,5 +3630,86 @@
     "icon": "greens",
     "cooked": false,
     "aliases": []
+  },
+  {
+    "id": "sv-400",
+    "name": "Chapati",
+    "unit": "st",
+    "category": 3,
+    "icon": "bread",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-401",
+    "name": "Falafel",
+    "unit": "g",
+    "category": 4,
+    "icon": "chickpeas",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-402",
+    "name": "Torkade aprikoser",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-403",
+    "name": "Filodeg",
+    "unit": "g",
+    "category": 3,
+    "icon": "flour",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-404",
+    "name": "Risottoris",
+    "unit": "g",
+    "category": 4,
+    "icon": "rice",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-405",
+    "name": "Tamarindpasta",
+    "unit": "ml",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-406",
+    "name": "Vegetarisk grön currypasta",
+    "unit": "ml",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-407",
+    "name": "Gochujang",
+    "unit": "g",
+    "category": 4,
+    "icon": "sauce",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-408",
+    "name": "Panko",
+    "unit": "g",
+    "category": 4,
+    "icon": "bread",
+    "cooked": false,
+    "aliases": []
   }
 ]

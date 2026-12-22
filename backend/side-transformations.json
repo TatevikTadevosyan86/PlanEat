@@ -257,6 +257,76 @@
         "Jasminris",
         "Basmatiris"
       ]
+    },
+    "100068": {
+      "side": "Basmatiris",
+      "sideStep": 0,
+      "baseTitle": "Chana masala",
+      "alternatives": [
+        "Kokt ris",
+        "Ris",
+        "Jasminris"
+      ]
+    },
+    "100081": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Chili sin carne",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100084": {
+      "side": "Jasminris",
+      "sideStep": 0,
+      "baseTitle": "Grön thaicurry",
+      "alternatives": [
+        "Kokt ris",
+        "Ris",
+        "Basmatiris"
+      ]
+    },
+    "100085": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Bibimbap",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100086": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Japansk katsucurry",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100087": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Kung pao-tofu",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100089": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Västafrikanskt inspirerad jordnötsgryta",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
     }
   },
   "pantry": {

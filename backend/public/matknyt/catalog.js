@@ -5883,6 +5883,1549 @@ const offlineRecipes = [
     ],
     "photo": "recipes/dinner-100067.webp",
     "notes": "Matknyts receptförslag. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100068,
+    "title": "Chana masala med basmatiris",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kokta kikärtor",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Garam masala",
+        "q": 5,
+        "unit": "g"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Koriander",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Basmatiris",
+        "q": 280,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt anvisningarna på förpackningen.",
+      "Finhacka lök och vitlök. Riv ingefäran och fräs allt mjukt i olja. Låt kryddorna steka med en halv minut.",
+      "Rör ner tomater och avrunna kikärtor. Sjud i 12 minuter och mosa en sked kikärtor mot kanten för att göra såsen fylligare.",
+      "Pressa i citron efter smak och strö över hackad koriander."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100068.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven."
+  },
+  {
+    "id": 100069,
+    "title": "Aloo gobi med ärtor och chapati",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Blomkål",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Frysta ärtor",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Gurkmeja",
+        "q": 3,
+        "unit": "g"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Garam masala",
+        "q": 3,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Chapati",
+        "q": 4,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Skär potatisen i små tärningar, dela blomkålen i buketter och hacka lök och tomater.",
+      "Fräs löken i olja med gurkmeja och spiskummin. Vänd ner potatis och tomater. Häll i vattnet och sjud under lock i tio minuter.",
+      "Tillsätt blomkål och garam masala. Sjud tills grönsakerna mjuknat, cirka tio minuter. Låt ärtorna koka med enligt paketets koktid.",
+      "Värm bröden i torr stekpanna och använd dem för att fånga upp den kryddiga potatisen."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100069.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100070,
+    "title": "Falafel i pita med tahinisås",
+    "minutes": 20,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Falafel",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Pitabröd",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Tahini",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vatten",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Sallad",
+        "q": 100,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Tillaga färdig vegetarisk falafel enligt förpackningen tills den är varm och krispig.",
+      "Rör tahini med pressad vitlök och lite citronsaft. Vispa i kallt vatten lite i taget tills såsen går att ringla.",
+      "Tärna gurka och tomat och strimla salladen. Värm pitabröden och öppna dem längs ena kanten.",
+      "Fördela sallad och falafel i bröden. Toppa med tahinisås."
+    ],
+    "allergens": [
+      "Vete",
+      "Sesam"
+    ],
+    "photo": "recipes/dinner-100070.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100071,
+    "title": "Mujaddara med karamelliserad lök och gurkyoghurt",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Gröna linser",
+        "q": 450,
+        "unit": "g"
+      },
+      {
+        "name": "Basmatiris",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Grekisk yoghurt",
+        "q": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Citron",
+        "q": 1,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Använd färdigkokta gröna linser och väg dem avrunna. Skiva löken tunt.",
+      "Stek löken i olja på medelvärme i cirka 25 minuter. Rör ofta och sänk värmen om kanterna mörknar för snabbt.",
+      "Koka under tiden riset enligt paketet. Riv gurkan, krama ur vätskan och rör ihop med yoghurt och pressad citron.",
+      "Lägg undan halva löken. Fräs spiskummin med resten och vänd ner linser och ris. Värm igenom och servera med den sparade löken och gurkyoghurten."
+    ],
+    "allergens": [
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100071.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100072,
+    "title": "Shakshuka med paprika och surdegsbröd",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Ägg",
+        "q": 8,
+        "unit": "st"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Persilja",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Surdegsbröd",
+        "q": 8,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Hacka lök och vitlök och tärna paprikan. Fräs i olja i en bred stekpanna i fem minuter.",
+      "Rör ner kryddorna och häll på tomater. Låt puttra utan lock tills såsen är tjock nog att forma gropar i.",
+      "Gör en grop för varje ägg. Knäck ner äggen och sjud under lock tills vitan stelnat och gulan fått önskad konsistens.",
+      "Strö över hackad persilja och servera med två rostade skivor surdegsbröd per person."
+    ],
+    "allergens": [
+      "Ägg",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100072.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100073,
+    "title": "Marockansk kikärtstagine med couscous",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kokta kikärtor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Zucchini",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Torkade aprikoser",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Kanel",
+        "q": 2,
+        "unit": "ml"
+      },
+      {
+        "name": "Olivolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Couscous",
+        "q": 250,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Skiva morötter och lök, tärna zucchinin och strimla aprikoserna.",
+      "Fräs lök och morötter i olivolja med spiskummin och kanel. Tillsätt tomater, vatten och aprikoser. Sjud under lock i tio minuter.",
+      "Vänd ner zucchini och avrunna kikärtor. Sjud ytterligare tio minuter tills morötterna är mjuka.",
+      "Tillaga couscous enligt paketet. Luckra upp den med en gaffel och skeda grytan över."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100073.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100074,
+    "title": "Spanakopita med tomat- och gurksallad",
+    "minutes": 45,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Fryst spenat",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Filodeg",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Grekisk salladsost",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Salladslök",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Dill",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Olivolja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 3,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Sätt ugnen på 200 °C. Tillaga spenaten enligt paketet, låt svalna och pressa bort vätskan.",
+      "Skiva salladslöken och hacka dillen. Rör ner i spenaten med äggen och smulad salladsost med mikrobiellt löpe.",
+      "Pensla en form med olja. Lägg hälften av filoarken i formen med lite olja mellan lagren. Bred ut fyllningen och täck med resten av arken, penslade på samma sätt.",
+      "Skär skåror i de översta lagren. Grädda cirka 25 minuter tills pajen är gyllene och fyllningen har stannat.",
+      "Skär tomater och gurka i bitar och servera till pajen."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100074.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100075,
+    "title": "Spansk potatistortilla med tomatsallad",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Potatis",
+        "q": 700,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 8,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 50,
+        "unit": "ml"
+      },
+      {
+        "name": "Tomat",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Rödlök",
+        "q": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Rödvinsvinäger",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Skiva potatis och gul lök tunt. Stek försiktigt under lock i större delen av oljan tills potatisen är mjuk, cirka 15 minuter. Vänd då och då.",
+      "Vispa äggen i en skål och vänd ner den mjuka potatisen och löken. Häll tillbaka i pannan.",
+      "Stek på låg värme under lock tills äggen stannat, cirka tio minuter. Låt vila innan du skär i tårtbitar.",
+      "Skär tomaterna i klyftor och strimla rödlöken. Blanda med vinäger och resten av oljan och servera bredvid."
+    ],
+    "allergens": [
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100075.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100076,
+    "title": "Ratatouille med vita bönor och rostat bröd",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Aubergine",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Zucchini",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Vita bönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Olivolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Torkad timjan",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Surdegsbröd",
+        "q": 8,
+        "unit": "st"
+      }
+    ],
+    "steps": [
+      "Tärna aubergine, zucchini och paprika. Hacka lök och vitlök. Skölj kokta vita bönor och väg dem avrunna.",
+      "Bryn auberginen i hälften av oljan i en vid gryta. Lägg åt sidan. Fräs löken och paprikan i resten av oljan.",
+      "Tillsätt vitlök, timjan, tomater och aubergine. Sjud i tio minuter. Lägg i zucchini och bönor och sjud tio minuter till.",
+      "Rosta två skivor bröd per person och servera till den varma grytan."
+    ],
+    "allergens": [
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100076.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100077,
+    "title": "Italiensk svamprisotto med persilja",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Champinjoner",
+        "q": 450,
+        "unit": "g"
+      },
+      {
+        "name": "Risottoris",
+        "q": 320,
+        "unit": "g"
+      },
+      {
+        "name": "Schalottenlök",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Grönsaksbuljong",
+        "q": 1100,
+        "unit": "ml"
+      },
+      {
+        "name": "Olivolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Riven ost",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Persilja",
+        "q": 15,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Värm färdigblandad grönsaksbuljong och håll den varm. Skiva svampen och hacka löken.",
+      "Bryn svampen i hälften av oljan i en vid panna. Lägg undan. Fräs löken i resten av oljan och rör ner riset tills kanterna blir genomskinliga.",
+      "Tillsätt en slev buljong åt gången. Rör ofta och låt riset suga upp vätskan innan nästa slev. Fortsätt tills riset har lite kärna kvar, cirka 20 minuter.",
+      "Vänd ner svampen. Ta av värmen och rör ner lagrad riven ost med mikrobiellt löpe. Späd med lite buljong vid behov och toppa med persilja."
+    ],
+    "allergens": [
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100077.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Kontrollera om buljongen innehåller selleri."
+  },
+  {
+    "id": 100078,
+    "title": "Pasta alla Norma med aubergine och basilika",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Aubergine",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Pasta",
+        "q": 360,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Olivolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Passerade tomater",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Basilika",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Grekisk salladsost",
+        "q": 120,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Skär auberginen i tärningar. Bryn i omgångar i olivoljan tills bitarna mjuknar och får färg.",
+      "Skiva vitlöken tunt och låt den fräsa med en kort stund. Häll på tomaterna och sjud i tio minuter.",
+      "Koka äggfri rigatoni enligt paketet. Spara lite kokvatten innan du häller av.",
+      "Blanda pastan med såsen och späd med kokvatten om det behövs. Riv basilikabladen och smula över salladsost med mikrobiellt löpe."
+    ],
+    "allergens": [
+      "Mjölk",
+      "Vete"
+    ],
+    "photo": "recipes/dinner-100078.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100079,
+    "title": "Enchiladas med sötpotatis och svarta bönor",
+    "minutes": 40,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Sötpotatis",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Svarta bönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Tortillabröd",
+        "q": 8,
+        "unit": "st"
+      },
+      {
+        "name": "Passerade tomater",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Riven ost",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Koriander",
+        "q": 15,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Sätt ugnen på 225 °C. Skala och tärna sötpotatisen fint. Koka mjuk i cirka tio minuter och häll av.",
+      "Fräs pressad vitlök och kryddor i oljan. Häll på tomater och sjud fem minuter.",
+      "Mosa sötpotatisen grovt och blanda med avrunna kokta bönor och en tredjedel av såsen. Fyll bröden, rulla ihop och lägg med skarven ner i en form.",
+      "Häll över resten av såsen och toppa med ost med mikrobiellt löpe. Gratinera i cirka 15 minuter och strö över koriander."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100079.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100080,
+    "title": "Quesadillas med majs, svarta bönor och tomatsalsa",
+    "minutes": 20,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Svarta bönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Majs",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Tortillabröd",
+        "q": 8,
+        "unit": "st"
+      },
+      {
+        "name": "Riven ost",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Tomat",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Rödlök",
+        "q": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Tärna tomaterna och finhacka rödlöken. Blanda med pressad lime till en salsa.",
+      "Mosa avrunna kokta bönor lätt med spiskummin. Rör ner avrunnen majs.",
+      "Bred fyllningen över halva ytan på varje tortilla. Strö över riven ost med mikrobiellt löpe och vik ihop.",
+      "Stek i torr panna på medelvärme ett par minuter på varje sida. Skär i trekanter när osten smält och servera med salsan."
+    ],
+    "allergens": [
+      "Vete",
+      "Mjölk"
+    ],
+    "photo": "recipes/dinner-100080.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100081,
+    "title": "Chili sin carne med ris",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Kidneybönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Svarta bönor",
+        "q": 230,
+        "unit": "g"
+      },
+      {
+        "name": "Majs",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Spiskummin",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Chiliflakes",
+        "q": 1,
+        "unit": "g"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Hacka lök och paprika. Fräs i oljan tills löken är blank och rör ner spiskummin, paprikapulver och chiliflakes.",
+      "Häll i tomaterna och låt puttra tio minuter. Skölj de kokta bönorna och häll av majsen.",
+      "Vänd ner bönor och majs. Låt sjuda i åtta minuter och smaka av med pressad lime."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100081.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100082,
+    "title": "Svartbönburgare med avokado och klyftpotatis",
+    "minutes": 40,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Svarta bönor",
+        "q": 460,
+        "unit": "g"
+      },
+      {
+        "name": "Havregryn",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Potatis",
+        "q": 800,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Hamburgerbröd",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Avokado",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Tomat",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Sallad",
+        "q": 80,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Sätt ugnen på 225 °C. Skär potatisen i klyftor, blanda med två tredjedelar av oljan och rosta i cirka 30 minuter.",
+      "Skölj avrunna kokta bönor och torka dem väl. Mosa med havregryn, ägg och paprikapulver. Låt stå tio minuter.",
+      "Forma en biff per portion. Stek i resten av oljan på medelvärme i cirka fem minuter per sida tills biffarna är fasta och genomstekta.",
+      "Rosta bröden. Mosa avokadon och skiva tomaterna. Bygg burgare med sallad, biffar, avokado och tomat. Servera med potatisen."
+    ],
+    "allergens": [
+      "Vete",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100082.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Välj vegetariska hamburgerbröd utan sesam, mjölk eller soja."
+  },
+  {
+    "id": 100083,
+    "title": "Vegetarisk pad thai med tofu och jordnötter",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Risnudlar",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Böngroddar",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Salladslök",
+        "q": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Soja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Tamarindpasta",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Socker",
+        "q": 25,
+        "unit": "ml"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Jordnötter",
+        "q": 60,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Tillaga risnudlarna enligt förpackningen och häll av. Vispa ihop soja, mild tamarindpasta, socker och lite pressad lime.",
+      "Torka fast tofu, skär den i kuber och stek gyllene i oljan. Skiva salladslöken och låt den vita delen steka med.",
+      "Skjut tofun åt sidan. Knäck äggen i pannan och rör tills de stelnat. Tillsätt böngroddarna och stek tills de är genomvarma.",
+      "Vänd ner nudlar och sås. Stek under omrörning tills nudlarna sugit upp såsen. Toppa med grön salladslök, hackade jordnötter och lime."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete",
+      "Ägg",
+      "Jordnötter"
+    ],
+    "photo": "recipes/dinner-100083.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100084,
+    "title": "Grön thaicurry med tofu och jasminris",
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Broccoli",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Haricots verts",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vegetarisk grön currypasta",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Kokosmjölk",
+        "q": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Jasminris",
+        "q": 280,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka jasminriset enligt paketet.",
+      "Skär tofun i kuber, dela broccolin i små buketter och strimla paprikan.",
+      "Fräs grön currypasta utan fisk eller räkor i oljan i en minut. Rör i kokosmjölken och låt sjuda.",
+      "Tillsätt bönorna och följ förpackningens koktid. Lägg i broccoli, paprika och tofu de sista fem minuterna. Smaka av med lime."
+    ],
+    "allergens": [
+      "Soja"
+    ],
+    "photo": "recipes/dinner-100084.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100085,
+    "title": "Bibimbap med svamp och stekt ägg",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Ägg",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Champinjoner",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 3,
+        "unit": "st"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Spenat",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Sesamolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Gochujang",
+        "q": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Risvinäger",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Strimla morötter och gurka och skiva svampen. Rör ihop vegetarisk gochujang med vinäger och hälften av sesamoljan.",
+      "Stek svamp, morötter och spenat var för sig i lite rapsolja. Smaksätt med soja och resten av sesamoljan. Lägg grönsakerna i separata högar tillsammans med gurkan.",
+      "Stek ett ägg per person i resten av rapsoljan. Lägg överst och servera med chilipastan. Blanda i skålen precis före första tuggan."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete",
+      "Ägg",
+      "Sesam"
+    ],
+    "photo": "recipes/dinner-100085.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100086,
+    "title": "Japansk katsucurry med panerad tofu och ris",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Panko",
+        "q": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Vetemjöl",
+        "q": 45,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Mild gul curry",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Grönsaksbuljong",
+        "q": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Soja",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Hacka lök och skiva morötter tunt. Fräs i en fjärdedel av oljan. Strö över curry och en tredjedel av mjölet. Vispa ner färdigblandad grönsaksbuljong och soja. Sjud i 15 minuter.",
+      "Pressa vätskan ur fast tofu och skär i centimetertjocka skivor. Vänd i resten av mjölet, uppvispat ägg och till sist panko.",
+      "Stek gyllene på båda sidor i resten av oljan. Skär i remsor och servera med currysåsen vid sidan så att paneringen förblir frasig."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100086.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Kontrollera om buljongen innehåller selleri."
+  },
+  {
+    "id": 100087,
+    "title": "Kung pao-tofu med jordnötter och ris",
+    "minutes": 25,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Paprika",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Salladslök",
+        "q": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Jordnötter",
+        "q": 70,
+        "unit": "g"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Soja",
+        "q": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Risvinäger",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Socker",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Majsstärkelse",
+        "q": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Chiliflakes",
+        "q": 1,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Vispa ihop vatten, soja, vinäger, socker och halva majsstärkelsen. Torka tofun och vänd tärningarna i resten av stärkelsen.",
+      "Stek tofun frasig i oljan och lyft ur. Woka tärnad paprika, skivad salladslök, hackad vitlök, riven ingefära och chili i samma panna.",
+      "Rör om i såsen och häll ner den i pannan. När den tjocknar, vänd ner tofu och rostade jordnötter och servera direkt."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete",
+      "Jordnötter"
+    ],
+    "photo": "recipes/dinner-100087.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven."
+  },
+  {
+    "id": 100088,
+    "title": "Gado-gado med tofu och jordnötssås",
+    "minutes": 30,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Tofu",
+        "q": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Ägg",
+        "q": 4,
+        "unit": "st"
+      },
+      {
+        "name": "Haricots verts",
+        "q": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Gurka",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Jordnötssmör",
+        "q": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Lime",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Soja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 100,
+        "unit": "ml"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Dela potatisen i jämnstora bitar och koka mjuk. Koka äggen i en separat kastrull i nio minuter. Kyl, skala och halvera.",
+      "Koka bönorna enligt paketet och häll av. Skiva gurkan. Torka och tärna tofun och stek den gyllene i oljan.",
+      "Rör ihop jordnötssmör, pressad lime och soja. Vispa ner varmt vatten lite i taget tills såsen är krämig.",
+      "Lägg upp potatis, bönor, gurka, ägg och tofu på ett fat och ringla jordnötssåsen över."
+    ],
+    "allergens": [
+      "Soja",
+      "Vete",
+      "Jordnötter",
+      "Ägg"
+    ],
+    "photo": "recipes/dinner-100088.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier."
+  },
+  {
+    "id": 100089,
+    "title": "Västafrikanskt inspirerad jordnötsgryta med ris",
+    "minutes": 35,
+    "group": "Vegetariskt",
+    "servings": 4,
+    "items": [
+      {
+        "name": "Sötpotatis",
+        "q": 650,
+        "unit": "g"
+      },
+      {
+        "name": "Jordnötssmör",
+        "q": 120,
+        "unit": "g"
+      },
+      {
+        "name": "Spenat",
+        "q": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Krossade tomater",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Vitlöksklyfta",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Ingefära",
+        "q": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Chiliflakes",
+        "q": 1,
+        "unit": "g"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Ris",
+        "q": 280,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Koka riset enligt paketet.",
+      "Skala sötpotatisen och skär i små kuber. Hacka lök och vitlök och riv ingefäran.",
+      "Fräs lök, vitlök, ingefära och chili i olja. Tillsätt sötpotatis, tomater och vatten. Sjud tills sötpotatisen är mjuk, cirka 18 minuter.",
+      "Rör ut jordnötssmöret i en skål med lite varm vätska från grytan. Rör ner blandningen, vänd i spenaten och låt puttra ytterligare två minuter."
+    ],
+    "allergens": [
+      "Jordnötter"
+    ],
+    "photo": "recipes/dinner-100089.webp",
+    "notes": "Matknyts vegetariska version. Kontrollera innehållet i färdiga produkter mot dina allergier. Mät ingefäran finriven."
   }
 ]
 const sideDB = {
@@ -6141,6 +7684,76 @@ const sideDB = {
         "Kokt ris",
         "Kokt potatis",
         "Potatis",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100068": {
+      "side": "Basmatiris",
+      "sideStep": 0,
+      "baseTitle": "Chana masala",
+      "alternatives": [
+        "Kokt ris",
+        "Ris",
+        "Jasminris"
+      ]
+    },
+    "100081": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Chili sin carne",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100084": {
+      "side": "Jasminris",
+      "sideStep": 0,
+      "baseTitle": "Grön thaicurry",
+      "alternatives": [
+        "Kokt ris",
+        "Ris",
+        "Basmatiris"
+      ]
+    },
+    "100085": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Bibimbap",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100086": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Japansk katsucurry",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100087": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Kung pao-tofu",
+      "alternatives": [
+        "Kokt ris",
+        "Jasminris",
+        "Basmatiris"
+      ]
+    },
+    "100089": {
+      "side": "Ris",
+      "sideStep": 0,
+      "baseTitle": "Västafrikanskt inspirerad jordnötsgryta",
+      "alternatives": [
+        "Kokt ris",
         "Jasminris",
         "Basmatiris"
       ]

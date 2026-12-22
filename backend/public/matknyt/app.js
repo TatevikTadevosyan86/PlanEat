@@ -1,5 +1,5 @@
-const appBuild = '8b0d9f0de62fafba'
-const appVersion = '1.8.5'
+const appBuild = 'd32fa4ab5adb9f9c'
+const appVersion = '1.8.6'
 const base = [
   [
     'Kycklingtacos',
@@ -1072,6 +1072,8 @@ function mountApp(user, sync, resume) {
                 'Grytbitar av nöt',
               ].includes(n)
             )
+        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100089
+          ? names[0]
         : d.group === 'Vegetariskt'
           ? names.find((n) =>
               [
@@ -3635,7 +3637,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       !d?.photo ||
       d.photo !== 'recipes/dinner-' + d.id + '.webp' ||
       d.id < 100027 ||
-      d.id > 100067
+      d.id > 100089
     )
       return ''
     const label = d.source?.startsWith('https://www.ica.se/recept/')
