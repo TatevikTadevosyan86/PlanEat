@@ -1,5 +1,5 @@
-const appBuild = '3b5d25e46e50a9cf'
-const appVersion = '1.9.0'
+const appBuild = 'b159191afd59f485'
+const appVersion = '1.9.2'
 const base = [
   [
     'Kycklingtacos',
@@ -1077,7 +1077,7 @@ function mountApp(user, sync, resume) {
                 'Grytbitar av nöt','Picanha','Lövbiff','Fransyska','Nötkött med ben',
               ].includes(n)
             )
-        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100179
+        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100180
           ? names[0]
         : d.group === 'Vegetariskt'
           ? names.find((n) =>
@@ -3211,7 +3211,7 @@ function mountApp(user, sync, resume) {
   }
   function recipeMatches(k,query){
     const text=foodKey(query)
-    return !text || foodKey(publishedDishes[k]?.cuisine || '').includes(text) || foodKey(recipes[k][0]+' '+recipes[k][4]).includes(text) ||
+    return !text || ([100053,100180].includes(k) && ['borsh','borscht','borsjtj'].some(word=>word.includes(text))) || foodKey(publishedDishes[k]?.cuisine || '').includes(text) || foodKey(recipes[k][0]+' '+recipes[k][4]).includes(text) ||
       recipes[k][4].split(', ').some(n=>foodKey(canonicalFood(n)).includes(foodKey(canonicalFood(query))))
   }
   function choicesPanel(home = false) {
@@ -3842,13 +3842,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     )
   }
   function recipeCredit(d) {
-    if (
-      !d?.photo ||
-      d.photo !== 'recipes/dinner-' + d.id + '.webp' ||
-      (d.id < 100027 && d.id !== 6) ||
-      d.id > 100179
-    )
-      return ''
+    if (!d) return ''
+    const badge = d.tested === true ? '<p class="testedBadge">✓ Provlagat av Matknyt</p>' : ''
+    const generated = d.aiPhoto === true || (d.photo === 'recipes/dinner-' + d.id + '.webp' &&
+      (d.id === 6 || (d.id >= 100027 && d.id <= 100180)))
+    if (!generated) return badge
     const label = d.source?.startsWith('https://www.ica.se/recept/')
       ? 'ICA'
       : d.source?.startsWith('https://www.arla.se/recept/')
@@ -3863,7 +3861,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           label +
           ' ↗</a> · '
         : '') +
-      'AI-genererad bild · Ej provlagat av Matknyt</p>'
+      'AI-genererad bild</p>' + badge
     )
   }
   function detailSide(k) {

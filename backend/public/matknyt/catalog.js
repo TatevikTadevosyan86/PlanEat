@@ -3085,7 +3085,7 @@ const offlineRecipes = [
       "Soja"
     ],
     "photo": "recipes/dinner-100032.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 4,
       "label": "Pannbiff",
@@ -3168,7 +3168,7 @@ const offlineRecipes = [
       "Ägg"
     ],
     "photo": "recipes/dinner-100033.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 5,
       "label": "Hamburgerbiffar",
@@ -3245,7 +3245,7 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100034.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 6,
       "label": "Tacofärs",
@@ -3341,7 +3341,7 @@ const offlineRecipes = [
       "Mjölk"
     ],
     "photo": "recipes/dinner-100035.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 7,
       "label": "Köttfärssås",
@@ -3416,7 +3416,7 @@ const offlineRecipes = [
       "Soja"
     ],
     "photo": "recipes/dinner-100036.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 8,
       "label": "Stekta kycklingbitar",
@@ -3496,7 +3496,7 @@ const offlineRecipes = [
       "Mjölk"
     ],
     "photo": "recipes/dinner-100037.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 9,
       "label": "Grillad kyckling",
@@ -3572,7 +3572,7 @@ const offlineRecipes = [
       "Soja"
     ],
     "photo": "recipes/dinner-100038.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 10,
       "label": "Strimlat nötkött",
@@ -3659,7 +3659,7 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100039.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 11,
       "label": "Långkok på högrev",
@@ -3733,7 +3733,7 @@ const offlineRecipes = [
       "Fisk"
     ],
     "photo": "recipes/dinner-100040.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 12,
       "label": "Paprikasås",
@@ -3797,7 +3797,7 @@ const offlineRecipes = [
       "Fisk"
     ],
     "photo": "recipes/dinner-100041.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 13,
       "label": "Ärtpuré",
@@ -3871,7 +3871,7 @@ const offlineRecipes = [
       "Ägg"
     ],
     "photo": "recipes/dinner-100042.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 14,
       "label": "Fläskfärssås",
@@ -3946,7 +3946,7 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100043.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 15,
       "label": "Linsgryta",
@@ -4025,7 +4025,7 @@ const offlineRecipes = [
       "Vete",
       "Ägg"
     ],
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera innehållet i de produkter du använder.",
     "photo": "recipes/dinner-100044.webp",
     "prep": {
       "index": 17,
@@ -4125,7 +4125,7 @@ const offlineRecipes = [
       "Mjölk",
       "Sesam"
     ],
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera innehållet i de produkter du använder.",
     "photo": "recipes/dinner-100045.webp",
     "meatballs": {
       "sides": [
@@ -4246,7 +4246,7 @@ const offlineRecipes = [
       "Ägg",
       "Mjölk"
     ],
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera innehållet i de produkter du använder.",
     "photo": "recipes/dinner-100046.webp",
     "meatballs": {
       "sides": [
@@ -4373,7 +4373,7 @@ const offlineRecipes = [
       "Mjölk",
       "Senap"
     ],
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera innehållet i de produkter du använder.",
     "photo": "recipes/dinner-100047.webp",
     "meatballs": {
       "sides": [
@@ -4465,7 +4465,7 @@ const offlineRecipes = [
       "Mjölk"
     ],
     "photo": "recipes/dinner-100048.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "reuse": {
       "name": "Tillagad kyckling",
       "grams": 100,
@@ -4530,7 +4530,7 @@ const offlineRecipes = [
       "Mjölk"
     ],
     "photo": "recipes/dinner-100049.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "reuse": {
       "name": "Tillagad kyckling",
       "grams": 100,
@@ -4602,7 +4602,7 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100050.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 18,
       "label": "Långkokta grytbitar av nöt",
@@ -4697,7 +4697,7 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100051.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 18,
       "label": "Långkokta grytbitar av nöt",
@@ -4792,7 +4792,7 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100052.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 18,
       "label": "Långkokta grytbitar av nöt",
@@ -4879,32 +4879,33 @@ const offlineRecipes = [
         "unit": "ml"
       },
       {
-        "name": "Dill",
+        "name": "Persilja",
         "q": 15,
         "unit": "g"
       }
     ],
     "steps": [
-      "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "Bryn grytbitarna i hälften av rapsoljan eller i smör i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
       "Skala och grovriv rödbetor och morötter. Strimla kålen och tärna potatisen.",
-      "Fräs rotfruktsrivet i oljan med tomatpuré. Lägg i kål, potatis och vatten. Sjud tills grönsakerna är mjuka.",
-      "Tillsätt de kokta grytbitarna och lite sky. Värm tills köttet är genomvarmt. Smaka av med vinäger och strö över dill."
+      "Fräs rotfruktsrivet i resten av rapsoljan eller i smör med tomatpuré. Lägg i kål, potatis och vatten. Sjud tills grönsakerna är mjuka.",
+      "Tillsätt de kokta grytbitarna och lite sky. Värm tills köttet är genomvarmt. Smaka av med vinäger och strö över hackad persilja."
     ],
     "allergens": [],
     "photo": "recipes/dinner-100053.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Använd rapsolja eller smör till stekning. Välj rapsolja vid mjölkallergi.",
     "prep": {
       "index": 18,
       "label": "Långkokta grytbitar av nöt",
       "count": 5,
       "minutes": 35,
-      "how": "Bryn grytbitarna i oljan i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
+      "how": "Bryn grytbitarna i hälften av rapsoljan eller i smör i omgångar. Tillsätt hackad lök, vatten och salt. Sjud under lock tills köttet är helt tillagat och mört, cirka 1½–2 timmar. Fyll på vatten vid behov. Spara skyn med köttet.",
       "steps": [
         "Skala och grovriv rödbetor och morötter. Strimla kålen och tärna potatisen.",
-        "Fräs rotfruktsrivet i oljan med tomatpuré. Lägg i kål, potatis och vatten. Sjud tills grönsakerna är mjuka.",
-        "Tillsätt de kokta grytbitarna och lite sky. Värm tills köttet är genomvarmt. Smaka av med vinäger och strö över dill."
+        "Fräs rotfruktsrivet i rapsolja eller i smör med tomatpuré. Lägg i kål, potatis och vatten. Sjud tills grönsakerna är mjuka.",
+        "Tillsätt de kokta grytbitarna och lite sky. Värm tills köttet är genomvarmt. Smaka av med vinäger och strö över hackad persilja."
       ]
-    }
+    },
+    "tested": true
   },
   {
     "id": 100054,
@@ -4985,7 +4986,7 @@ const offlineRecipes = [
       "Senap"
     ],
     "photo": "recipes/dinner-100054.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 18,
       "label": "Långkokta grytbitar av nöt",
@@ -5075,7 +5076,7 @@ const offlineRecipes = [
     ],
     "allergens": [],
     "photo": "recipes/dinner-100055.webp",
-    "notes": "Receptförslag från Matknyt. Inte provlagat. Kontrollera alltid innehållet i de produkter du använder.",
+    "notes": "Receptförslag från Matknyt. Kontrollera alltid innehållet i de produkter du använder.",
     "prep": {
       "index": 18,
       "label": "Långkokta grytbitar av nöt",
@@ -13598,6 +13599,80 @@ const offlineRecipes = [
     "photo": "recipes/dinner-100179.webp",
     "notes": "Matknyts vardagsversion. Kontrollera allergener på förpackningarna.",
     "cuisine": "Sydkorea"
+  },
+  {
+    "id": 100180,
+    "title": "Vegansk borsjtj med rödbetor och vitkål",
+    "group": "Vegetariskt",
+    "vegan": true,
+    "servings": 4,
+    "minutes": 35,
+    "items": [
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Rödbetor",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Vitkål",
+        "q": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Morötter",
+        "q": 160,
+        "unit": "g"
+      },
+      {
+        "name": "Potatis",
+        "q": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Tomatpuré",
+        "q": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Vatten",
+        "q": 1200,
+        "unit": "ml"
+      },
+      {
+        "name": "Äppelcidervinäger",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Persilja",
+        "q": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "q": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Hacka löken. Skala och grovriv rödbetor och morötter. Strimla vitkålen och skär potatisen i små tärningar.",
+      "Fräs löken mjuk i rapsoljan i en stor gryta. Rör ner rödbetor, morötter och tomatpuré och fräs i 3 minuter.",
+      "Tillsätt vitkål, potatis, vatten och salt. Sjud under lock i 15–20 minuter tills potatisen är mjuk.",
+      "Smaka av med äppelcidervinäger och strö över hackad persilja."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100180.webp",
+    "notes": "Strimla vitkålen tunt så att den mjuknar samtidigt som potatisen."
   }
 ]
 const sideDB = {

@@ -306,3 +306,5 @@ input[type='checkbox'] {
     height: 172px;
   }
 }
+
+.reviewFlag{display:flex;align-items:center;gap:9px;padding:12px;background:#e4f1e7;color:#19543c;border-radius:12px;margin-top:12px}

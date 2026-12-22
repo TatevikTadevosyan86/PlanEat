@@ -2535,3 +2535,5 @@ dialog.moveSheet {padding:20px;max-height:85dvh;overflow:auto}
 .A .prepTask summary{padding:12px 0;cursor:pointer}
 .A .prepTask>small{padding-left:33px}
 .A .taskPanel .prepDays button:disabled{opacity:.45}
+
+.A .testedBadge{display:inline-block;background:#e4f1e7;color:#19543c;font-size:13px;font-weight:650;padding:6px 11px;border-radius:20px;margin:2px 0 8px}

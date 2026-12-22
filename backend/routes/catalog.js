@@ -159,6 +159,8 @@ function clean(r, id, old = {}) {
     allergens: r.allergens,
     steps: r.steps.map((s) => str(s, 1600)),
     notes: r.notes ? str(r.notes, 1200) : '',
+    tested: r.tested === true,
+    aiPhoto: old.aiPhoto === true,
     photo: old.photo || '',
     edited: true,
   }
@@ -236,6 +238,22 @@ async function initialize() {
     },
     { $set: { 'recipes.$.prep': roses.prep }, $inc: { revision: 1 } }
   )
+  // Update the original borsjtj without replacing an admin photo or edited recipe.
+  const borscht = seed.find(d=>d.id===100053)
+  await Catalog.updateOne({
+    _id:scope, recipes:{$elemMatch:{id:borscht.id,edited:{$ne:true},'items.name':'Dill'}}
+  },{$set:Object.fromEntries(['steps','items','prep','notes','tested'].map(field=>['recipes.$.'+field,borscht[field]])),
+     $inc:{revision:1}})
+  const vegSoup=seed.find(d=>d.id===100180)
+  await Catalog.updateOne({
+    _id:scope,recipes:{$elemMatch:{id:vegSoup.id,edited:{$ne:true},title:'Vegansk borsjtj med rödbetor och vita bönor'}}
+  },{$set:Object.fromEntries(['title','items','steps','notes'].map(k=>['recipes.$.'+k,vegSoup[k]])),$inc:{revision:1}})
+  await Catalog.updateOne({_id:scope,recipes:{$elemMatch:{id:borscht.id,edited:{$ne:true},notes:/^Grundreceptet är provlagat hemma/}}},
+    {$set:{'recipes.$.notes':borscht.notes,'recipes.$.tested':true},$inc:{revision:1}})
+  const oldNotice=/^Receptförslag från Matknyt\. Inte provlagat\. Kontrollera (alltid )?innehållet i de produkter du använder\.$/
+  await Catalog.updateOne({_id:scope,'recipes.notes':oldNotice},
+    {$set:{'recipes.$[old].notes':'Receptförslag från Matknyt. Kontrollera innehållet i de produkter du använder.'},$inc:{revision:1}},
+    {arrayFilters:[{'old.notes':oldNotice}]})
   const bowl = seed.find((d) => d.id === 100034)
   await Catalog.updateOne(
     {
@@ -260,7 +278,7 @@ async function initialize() {
     }
   )
   const prepRecipes = seed.filter(
-    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100179)
+    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100180)
   )
   await Catalog.bulkWrite(
     prepRecipes.map((d) => ({
@@ -418,6 +436,16 @@ async function publish(doc) {
   if (!updated.matchedCount)
     fail('Biblioteket ändrades. Läs in sidan igen.', 409)
 }
+// Changing review status must not reserialize ingredients or invalidate Smart and vegan flags.
+router.post('/tested',express.json({limit:'2kb'}),async(req,res)=>{
+  const {revision,id,tested}=req.body||{}
+  if(!Number.isSafeInteger(id)||!Number.isSafeInteger(revision)||typeof tested!=='boolean')
+    fail('Ogiltig provlagning.')
+  const result=await Catalog.updateOne({_id:scope,revision,'recipes.id':id},
+    {$set:{'recipes.$.tested':tested},$inc:{revision:1}})
+  if(!result.matchedCount)fail('Läs in senaste versionen.',409)
+  res.json({id})
+})
 router.post('/save', express.json({ limit: '1mb' }), async (req, res) => {
   const doc = await current()
   const { revision, recipes, id } = req.body || {}
@@ -497,6 +525,7 @@ router.post('/image', express.json({ limit: '6mb' }), async (req, res) => {
       fail('Välj en JPEG-bild på högst 4 MB.')
     const photo = await Photo.create({ type: 'image/jpeg', data })
     const old = dish.photo
+    dish.aiPhoto = !upload
     dish.photo = '/api/catalog/photo/' + photo.id
     try {
       await publish(doc)

@@ -5,6 +5,7 @@ const authKey = 'matknyt.admin.session'
 let token = sessionStorage.getItem(authKey),
   catalog,
   selected = null,
+  contentChanged = false,
   changed = false,
   batch = null,
   working = false
@@ -193,12 +194,13 @@ function renderList() {
         (r.id === selected) +
         '">' +
         picture(r) +
-        escape(r.title) +
+        escape(r.title) + (r.tested === true?' · ✓ Provlagat':'') +
         '</button>'
     )
     .join('')
 }
-function dirty() {
+function dirty(statusOnly = false) {
+  if(statusOnly!==true)contentChanged=true
   changed = true
   $('photoActions').hidden = true
   $('photoNote').textContent = 'Spara receptet innan du hanterar bilden.'
@@ -227,6 +229,8 @@ function edit(id) {
   fields.group.innerHTML = options(catalog.groups, r?.group)
   fields.steps.value = r?.steps.join('\n') || ''
   fields.notes.value = r?.notes || ''
+  fields.tested.checked = r?.tested === true
+  contentChanged=false
   $('tags').innerHTML = catalog.allergens
     .map(
       (a) =>
@@ -270,7 +274,7 @@ $('add').onclick = () => {
   dirty()
 }
 form.oninput = (e) => {
-  if (e.target !== $('file')) dirty()
+  if (e.target !== $('file')) dirty(e.target===fields.tested)
 }
 window.onbeforeunload = (e) => {
   if (changed) {
@@ -290,6 +294,13 @@ async function publish(recipes, id) {
 }
 form.onsubmit = (e) => {
   e.preventDefault()
+  if(selected!=null && !contentChanged){
+    return task(async()=>{
+      await api('catalog/tested',{revision:catalog.revision,id:selected,tested:fields.tested.checked})
+      await load(selected)
+      message('Provlagning sparad.')
+    })
+  }
   const items = Array.from($('ingredients').children, (row) => ({
     name: row.children[0].value,
     q: row.children[1].valueAsNumber,
@@ -312,6 +323,7 @@ form.onsubmit = (e) => {
     items,
     steps: fields.steps.value.split('\n').filter((x) => x.trim()),
     notes: fields.notes.value,
+    tested: fields.tested.checked,
     allergens: Array.from(
       $('tags').querySelectorAll(':checked'),
       (x) => x.value

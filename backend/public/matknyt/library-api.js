@@ -94,6 +94,19 @@ async function loadCatalogue() {
         rows=[...cache.values()]
         if(Array.isArray(foods)) foods.push(...bundledFoods.filter(f=>!foods.some(x=>x.id===f.id || x.name===f.name)))
       }
+      if(Array.isArray(rows) && rows.length){
+        const soup=offlineRecipes.find(d=>d.id===100053)
+        rows=rows.map(d=>d.id===100053 && !d.edited && d.items.some(i=>i.name==='Dill') ?
+          {...d,items:soup.items,steps:soup.steps,prep:soup.prep,notes:soup.notes,tested:d.tested??soup.tested}:d)
+        rows=rows.map(d=>{
+          if(d.id===100180 && !d.edited && d.title==='Vegansk borsjtj med rödbetor och vita bönor')
+            return {...d,...offlineRecipes.find(x=>x.id===100180),photo:d.photo}
+          if(d.id===100053 && !d.edited && d.notes?.startsWith('Grundreceptet är provlagat hemma.'))
+            return {...d,notes:soup.notes,tested:d.tested??true}
+          return d
+        })
+        if(!rows.some(d=>d.id===100180))rows.push(offlineRecipes.find(d=>d.id===100180))
+      }
       // Migrate old offline catalogs without dropping custom recipes or photos.
       if (Array.isArray(rows) && !rows.some(d=>d.vegan)) {
         const cache = new Map(rows.map(d=>[d.id,d]))
@@ -119,6 +132,7 @@ async function loadCatalogue() {
   useFoods(Array.isArray(foods) && foods.length ? foods : bundledFoods)
   const food = new Set(foodRows.map(x=>x.name))
   for (const d of rows) {
+    if(d.notes)d.notes=d.notes.replace(/(?:Inte provlagat|Ej provlagat av Matknyt)\.?\s*/gi,'')
     publishedDishes[d.id] = d
     if (d.id < base.length) {
       base[d.id] = [
