@@ -1,5 +1,5 @@
-const appBuild = '7f1dab4403a720d6'
-const appVersion = '1.8.7'
+const appBuild = '612d19c990e161e5'
+const appVersion = '1.8.8'
 const base = [
   [
     'Kycklingtacos',
@@ -723,7 +723,7 @@ function mountApp(user, sync, resume) {
     k != null &&
     ((prefs?.vegan && !isVegan(k)) ||
       prefs?.avoid.includes(groups[mainOf(k)]) ||
-      (prefs?.avoid.includes('Fläskkött') && /bacon|falukorv|chorizo/i.test(recipes[k][4])) ||
+      (prefs?.avoid.includes('Fläskkött') && /bacon|falukorv|chorizo|skinka|pancetta/i.test(recipes[k][4])) ||
       prefs?.avoid.includes((publishedDishes[k] || dinnerCatalog[k])?.group) ||
       (dinnerCatalog[k]?.group === 'Kyckling' &&
         prefs?.avoid.includes('Kyckling')) ||
@@ -1077,7 +1077,7 @@ function mountApp(user, sync, resume) {
                 'Grytbitar av nöt',
               ].includes(n)
             )
-        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100109
+        : d.group === 'Vegetariskt' && d.id >= 100068 && d.id <= 100141
           ? names[0]
         : d.group === 'Vegetariskt'
           ? names.find((n) =>
@@ -3012,7 +3012,7 @@ function mountApp(user, sync, resume) {
   }
   function recipeMatches(k,query){
     const text=foodKey(query)
-    return !text || foodKey(recipes[k][0]+' '+recipes[k][4]).includes(text) ||
+    return !text || foodKey(publishedDishes[k]?.cuisine || '').includes(text) || foodKey(recipes[k][0]+' '+recipes[k][4]).includes(text) ||
       recipes[k][4].split(', ').some(n=>foodKey(canonicalFood(n)).includes(foodKey(canonicalFood(query))))
   }
   function choicesPanel(home = false) {
@@ -3294,6 +3294,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     term = '',
     collection = -1,
     category = 0
+  const cuisines = ['Italien','Grekland','Portugal','Turkiet','Spanien','Japan','Frankrike','Peru','Mexiko','Kina']
   const categories = [
     'Alla',
     'Nya recept',
@@ -3304,6 +3305,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     'Pasta',
     'Soppor',
     'Veganskt',
+    ...cuisines,
   ]
   const matchesCategory = (k) =>
     [
@@ -3314,9 +3316,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         /nötfärs|fläsk/i.test(recipes[k][4]),
       dinnerCatalog[k]?.group === 'Fisk',
       dinnerCatalog[k]?.group === 'Vegetariskt' || [3, 4, 9].includes(k),
-      /pasta|lasagne/i.test(recipes[k][4]),
+      /pasta|lasagne|spaghetti/i.test(recipes[k][4]),
       /soppa/i.test(recipes[k][0]),
       isVegan(k),
+      ...cuisines.map(country => publishedDishes[k]?.cuisine === country),
     ][category]
   let toastTimer
   function redrawLibrary() {
@@ -3643,8 +3646,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (
       !d?.photo ||
       d.photo !== 'recipes/dinner-' + d.id + '.webp' ||
-      d.id < 100027 ||
-      d.id > 100109
+      (d.id < 100027 && d.id !== 6) ||
+      d.id > 100141
     )
       return ''
     const label = d.source?.startsWith('https://www.ica.se/recept/')

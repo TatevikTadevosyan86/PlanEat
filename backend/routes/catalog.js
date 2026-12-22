@@ -171,11 +171,20 @@ async function initialize() {
     { upsert: true }
   )
   // Add only missing ingredients. Respect locally managed names and aliases.
-  const foodAdditions = foodSeed.filter(x=>Number(x.id.slice(3)) >= 396 && Number(x.id.slice(3)) <= 433)
+  const foodAdditions = foodSeed.filter(x=>Number(x.id.slice(3)) >= 396 && Number(x.id.slice(3)) <= 449)
   await Foods.bulkWrite(foodAdditions.map(entry=>({updateOne:{
     filter:{_id:scope,'entries.id':{$ne:entry.id},'entries.name':{$ne:entry.name},'entries.aliases':{$ne:entry.name}},
     update:{$push:{entries:entry},$inc:{revision:1}}
   }})))
+  // Match existing dinners by ID and title, preserving editorial changes.
+  await Catalog.bulkWrite(seed.filter(d=>d.cuisine && d.id<100110).map(d=>({updateOne:{
+    filter:{_id:scope,recipes:{$elemMatch:{id:d.id,title:d.title,edited:{$ne:true},cuisine:{$ne:d.cuisine}}}},
+    update:{$set:{'recipes.$.cuisine':d.cuisine},$inc:{revision:1}}
+  }})))
+  await Catalog.updateOne(
+    {_id:scope,recipes:{$elemMatch:{id:6,edited:{$ne:true},photo:{$in:['ingredients/burger.svg','',null]}}}},
+    {$set:{'recipes.$.photo':'recipes/dinner-6.webp'},$inc:{revision:1}}
+  )
   // Backfill reviewed vegan recipes once without changing edited recipes or photos.
   const reviewed = seed.filter(d=>d.vegan && d.id < 100090)
   await Catalog.bulkWrite(reviewed.map(d=>({updateOne:{
@@ -251,7 +260,7 @@ async function initialize() {
     }
   )
   const prepRecipes = seed.filter(
-    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100109)
+    (d) => d.prep || d.meatballs || [100048, 100049, 100056, 100057].includes(d.id) || (d.id >= 100058 && d.id <= 100141)
   )
   await Catalog.bulkWrite(
     prepRecipes.map((d) => ({

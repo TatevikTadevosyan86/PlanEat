@@ -3936,5 +3936,149 @@
     "icon": "sauce",
     "cooked": false,
     "aliases": []
+  },
+  {
+    "id": "sv-434",
+    "name": "Pancetta",
+    "unit": "g",
+    "category": 1,
+    "icon": "steak",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-435",
+    "name": "Pecorino",
+    "unit": "g",
+    "category": 2,
+    "icon": "cheese",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-436",
+    "name": "Pommes frites",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-437",
+    "name": "Kycklingklubbor",
+    "unit": "g",
+    "category": 1,
+    "icon": "chicken",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-438",
+    "name": "Kokt musselkött",
+    "unit": "g",
+    "category": 1,
+    "icon": "shrimp",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-439",
+    "name": "Fiskbuljong",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-440",
+    "name": "Sushiris",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-441",
+    "name": "Noriark",
+    "unit": "st",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-442",
+    "name": "Mirin",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-443",
+    "name": "Gyozaplattor",
+    "unit": "st",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-444",
+    "name": "Rödvin",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-445",
+    "name": "Steklök",
+    "unit": "g",
+    "category": 0,
+    "icon": "onion",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-446",
+    "name": "Ají amarillo-pasta",
+    "unit": "ml",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-447",
+    "name": "Majstortillas",
+    "unit": "st",
+    "category": 3,
+    "icon": "bread",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-448",
+    "name": "Achiotepasta",
+    "unit": "g",
+    "category": 4,
+    "icon": "basket",
+    "cooked": false,
+    "aliases": []
+  },
+  {
+    "id": "sv-449",
+    "name": "Fläskytterfilé",
+    "unit": "g",
+    "category": 1,
+    "icon": "steak",
+    "cooked": false,
+    "aliases": []
   }
 ]
