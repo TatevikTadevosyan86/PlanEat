@@ -1,5 +1,5 @@
-const appBuild = 'b159191afd59f485'
-const appVersion = '1.9.2'
+const appBuild = '87411668b60df164'
+const appVersion = '1.9.3'
 const base = [
   [
     'Kycklingtacos',
@@ -177,6 +177,55 @@ function stockFactor(item) {
 function ingredientWeight(item) {
   const grams = pieceWeight(item)
   return grams ? {...item, q:item.q*grams, unit:'g', gramsEach:grams} : item
+}
+// Combine after allocation so each lot is reserved once, on its actual use date.
+function recipeRows(items) {
+  const rows = new Map()
+  for (const x of items) {
+    if (!(x.total > 0) || (x.batch?.done && x.batch.i >= 3)) continue
+    const key = JSON.stringify([canonicalFood(x.name).toLowerCase(), x.unit,
+      !!x.optional, !!x.batch?.done, !!x.adapted])
+    const row = rows.get(key)
+    if (!row) {
+      rows.set(key, {...x})
+      continue
+    }
+    row.total += x.total
+    row.have += x.have
+    if (row.gramsEach !== x.gramsEach) delete row.gramsEach
+    if (row.measure !== x.measure) delete row.measure
+    if (row.replacement !== x.replacement) delete row.replacement
+  }
+  return [...rows.values()]
+}
+function recipeAmount(name, total, unit) {
+  if (unit === 'ml') {
+    if (isWater(name)) return total >= 1000 ? fmt(total/1000,'liter') : total >= 100 ? fmt(total/100,'dl') : fmt(total,'ml')
+    if (/olja$/i.test(name) && total <= 90) return fmt(total/15,'msk')
+  }
+  return fmt(total, unit)
+}
+// Match explicit ingredient measures only. Do not multiply cooking times,
+// temperatures, dimensions, per-serving instructions or reference weights.
+function scaleRecipeText(text, ratio) {
+  const number = value => {
+    const match = value.match(/^(\d+)?\s*([½¼¾])$/)
+    if (match) return Number(match[1]||0) + ({'½':.5,'¼':.25,'¾':.75})[match[2]]
+    if (value.includes('/')) {
+      const [a,b] = value.split('/').map(Number)
+      return b ? a/b : NaN
+    }
+    return Number(value.replace(',','.'))
+  }
+  const scaled = value => (number(value)*ratio).toLocaleString('sv-SE',{maximumFractionDigits:3})
+  const measure = /(?<![\p{L}\d/.,])(\d+\/\d+|(?:\d+\s*)?[½¼¾]|\d+(?:[.,]\d+)?)(?:\s*([–-])\s*(\d+\/\d+|(?:\d+\s*)?[½¼¾]|\d+(?:[.,]\d+)?))?\s*(kg|hg|g|gram|ml|cl|dl|liter|l|krm|tsk|msk|tesked(?:ar)?|matsked(?:ar)?|st|stycken|ägg|stora bullar|bullar|frikadeller|köttbullar|biffar|burkar|blad|ugnsfärdiga plattor|pressade vitlöksklyftor)(?!\p{L})/giu
+  return text.replace(measure,(whole,lo,dash,hi,unit,at,source)=>{
+    const after=source.slice(at+whole.length)
+    if (ratio===1 || !Number.isFinite(number(lo)) || (hi && !Number.isFinite(number(hi))) ||
+        /^\s*(?:per |för varje |i taget|åt gången|tar cirka|motsvarar)/i.test(after) ||
+        /(?:motsvarar cirka|kyckling på|per)\s*$/i.test(source.slice(0,at))) return whole
+    return scaled(lo)+(dash?dash+scaled(hi):'')+' '+unit
+  })
 }
 function deductLot(item, amount) {
   if (!amount) return item
@@ -947,13 +996,71 @@ function mountApp(user, sync, resume) {
   el.resumeCooking = () => {
     if (activeRecipe && !stopAwake) draw()
   }
+  function cookingRatio(k) {
+    const servings = custom(k)?.servings || publishedDishes[k]?.servings || 4
+    return Math.max(0,detailCount()-detailAllocation(k).portions)/servings
+  }
+  function servingText(k,text,ratio) {
+    const dish=publishedDishes[k]
+    if (!dish) return scaleRecipeText(text,ratio)
+    // Rewrite fixed yield descriptions before scaling. Keep counts per person unchanged.
+    text=text.replace('tolv stora bullar för fyra portioner','12 stora bullar')
+      .replace('Dela den färdiga degen i två delar för fyra portioner.',
+        'Forma '+(Math.ceil(2*ratio)===1?'en pizzabotten':Math.ceil(2*ratio)+' pizzabottnar')+' av degen.')
+      .replace(' för fyra portioner','')
+    text=scaleRecipeText(text,ratio)
+    if(dish.edited && k!==100047)return text
+    // Explicitly split the combined shopping quantities between cooking stages.
+    const amount=(name,index)=>{
+      const item=dish.items.filter(x=>x.name===name)[index]
+      return item && recipeAmount(name,item.q*ratio,item.unit)
+    }
+    if(k>=100051 && k<=100055){
+      const beef=text.startsWith('Bryn grytbitarna')
+      const oil=amount('Rapsolja',beef?0:1)
+      const water=amount('Vatten',beef?0:1)
+      if(oil)text=text.replace(/i (?:hälften av rapsoljan|resten av rapsoljan|rapsolja|oljan)/,'i '+oil+' rapsolja')
+      if(water)text=text.replace(/(hackad lök, |och |Häll i )vatten/, '$1'+water+' vatten')
+    }
+    if(k===100032){
+      const first=text.includes('Riv löken')
+      const n=dish.items.filter(x=>x.name==='Gul lök')[first?0:1]?.q*ratio
+      if(n)text=text.replace(/(Riv|Skiva) löken/,'$1 '+n.toLocaleString('sv-SE')+(n<=1?' gul lök':' gula lökar'))
+    }
+    if([100032,100036,100038,100047].includes(k)){
+      const oil=k===100036||k===100038
+      const first=/Forma två platta|Forma små bullar|Skär kycklingen|Strimla ryggbiffen|i små omgångar/.test(text)
+      const q=amount(oil?'Rapsolja':'Smör',first?0:1)
+      if(q)text=text.replace(/i (smör|olja)\b/,'i '+q+' $1')
+    }
+    return text
+  }
+  function recipeTips(k) {
+    const d=publishedDishes[k]
+    if(!d?.notes)return ''
+    const note=d.edited?d.notes:d.notes
+      .replace(/^För 4–6 portioner, beräknat på 5\. /,'')
+      .replace(/^(?:Matknyts (?:veganska version|vegetariska version|vardagsversion|receptförslag)|Receptförslag från Matknyt)\.\s*/,'')
+      .replace('Två burkar bönor, avrunnen vikt.', 'Bönornas vikt avser avrunnen mängd.')
+      .replace('Kikärtorna vägs avrunna, cirka två burkar.', 'Kikärtorna vägs avrunna.')
+      .replace('Använd långkornigt ris, en stor lök','Använd långkornigt ris, stor gul lök')
+    const ratio=cookingRatio(k)
+    return note && ratio?'<p class="sub">'+escapeText(scaleRecipeText(note,ratio))+'</p>':''
+  }
   function instructions(k) {
     const video = custom(k)?.video
-    const sequence = cookingSteps(k)
+    const ratio=cookingRatio(k)
+    const sequence = ratio ? cookingSteps(k).map(step=>({
+      ...step,text:servingText(k,step.text,ratio),
+      scratch:step.scratch && servingText(k,step.scratch,ratio)
+    })) : [{text:'Använd de färdiga portionerna från skafferiet.'}]
     if (!video && !sequence.length) return '<p>Inga instruktioner tillagda.</p>'
     return (
       '<div class="cookHeading"><h2>Gör så här</h2><label><input type="checkbox" role="switch" data-awake>Håll skärmen vaken</label></div><p class="cookStatus" data-status role="status"></p>' +
       (video ? videoLink(video) : '') +
+      (sequence.some(step=>/\d\s*°\s*C/i.test(step.text) && /ugn|grädda|baka|rosta|gratinera/i.test(sequence.map(x=>x.text).join(' '))) &&
+        !sequence.some(step=>/varmluft|över- och undervärme/i.test(step.text))
+        ? '<p class="sub">Ugnstemperaturen gäller över- och undervärme.</p>' : '') +
       (sequence.length
         ? '<ol class="steps">' +
           sequence
@@ -4592,14 +4699,12 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           escapeText(items[0].name.toLowerCase()) +
           ' från skafferiet. Stegen är anpassade.</p>'
         : '') +
-      items
-        .filter((x) => !(x.batch?.i >= 3 && x.batch.done))
+      recipeRows(items
         .concat(
           needs(k)
             .filter((x) => x.optional)
             .map((x) => ({ ...x, total: x.q * (people - portions), have: 0 }))
-        )
-        .filter((x) => x.total > 0)
+        ))
         .map(
           ({
             name,
@@ -4614,9 +4719,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           }) => {
             const missing = missingAmount(total, have, unit)
             const status = isWater(name) ? 'Kranvatten' : missing && isStaple(name) ? 'Kolla hemma' : missing
-              ? (have ? fmt(have, unit) + ' hemma · ' : '') +
+              ? (have ? recipeAmount(name,have,unit) + ' hemma · ' : '') +
                 '<span class="shortage">Saknas ' +
-                fmt(missing, unit) +
+                recipeAmount(name,missing,unit) +
                 '</span>'
               : '✓ Finns hemma'
             return (
@@ -4640,7 +4745,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               '</span></div><b>' +
               (gramsEach ? fmt(total/gramsEach,'st')+'<br><small>≈ '+fmt(total,'g')+'</small>' : measure
                 ? fmt(total / (measure === 'msk' ? 15 : 5), measure)
-                : fmt(total, unit)) +
+                : recipeAmount(name,total,unit)) +
               '</b></div>'
             )
           }
@@ -5759,15 +5864,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         votes(i) +
         recipeStock(i) +
         recipeCredit(publishedDishes[i]) +
-        (publishedDishes[i]?.edited && publishedDishes[i].notes
-          ? '<p class="sub">' + escapeText(publishedDishes[i].notes) + '</p>'
-          : dinnerCatalog[i]
-            ? '<p class="sub">' +
-              escapeText(dinnerCatalog[i].notes) +
-              '</p><p class="sub">Ungefärlig tid. Mängder i stegen gäller grundreceptet för ' +
-              dinnerCatalog[i].servings +
-              ' portioner. Ugnstemperaturer gäller över- och undervärme.</p>'
-            : '') +
+        recipeTips(i) +
         instructions(i)
     }
     if (
