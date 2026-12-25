@@ -58,7 +58,7 @@ function familyAccess(user, send) {
               .map(
                 (m) =>
                   '<div class="row"><span>' +
-                  escapeText(m.name) +
+                  '<span translate="no">'+escapeText(m.name)+'</span>' +
                   (m.id === user.id ? ' (du)' : '') +
                   (m.id === family.owner ? ' · Ägare' : '') +
                   '</span>' +

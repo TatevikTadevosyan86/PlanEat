@@ -9,7 +9,7 @@ const accounts = (() => {
     return request('/api/auth/' + action, data ? 'POST' : 'GET', data, token)
   }
   async function request(path, method, data, token) {
-    const headers = {}
+    const headers = {'Accept-Language':globalThis.matknytLocale?.language || 'sv'}
     if (data) headers['Content-Type'] = 'application/json'
     if (token) headers.Authorization = 'Bearer ' + token
     let status, result
@@ -259,7 +259,7 @@ const accounts = (() => {
     dialog.innerHTML =
       '<div class="row"><h1 id="accountTitle">' +
       title +
-      '</h1><button class="link" data-close>Stäng</button></div>'
+      '</h1><button class="link" data-close>Stäng</button></div>' + (globalThis.matknytLocale?.control || '')
     dialog.querySelector('[data-close]').onclick = () => dialog.close()
     if (location.protocol === 'file:') {
       dialog.insertAdjacentHTML(

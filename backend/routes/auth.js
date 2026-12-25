@@ -57,7 +57,7 @@ router.post('/register', async (req, res, next) => {
       name: trimmedName,
     });
 
-    mail.queue(user.email,'verify');
+    mail.queue(user.email,'verify',req.get('accept-language'));
     res.status(201).json({
       message: 'User created successfully.',
       user: {

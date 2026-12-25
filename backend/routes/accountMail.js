@@ -13,7 +13,7 @@ const validPassword = (value) =>
   Boolean(value.trim()) &&
   !bcrypt.truncates(value)
 
-async function sendLink(email, kind) {
+async function sendLink(email, kind, language) {
   const reset = kind === 'reset'
   const lifetime = reset ? 30 * minute : 24 * 60 * minute
   const token = randomBytes(32).toString('hex')
@@ -44,10 +44,11 @@ async function sendLink(email, kind) {
     }
   )
   if (!user) return false
-  const title = reset ? 'Återställ ditt lösenord' : 'Bekräfta din e-postadress'
+  const en = /^en\b/i.test(language||'')
+  const title = en ? (reset?'Reset your password':'Verify your email address') : reset ? 'Återställ ditt lösenord' : 'Bekräfta din e-postadress'
   // Never construct a password link from an incoming Host header.
   const link = 'https://planeat-1.onrender.com/matknyt/#' + kind + '=' + token
-  const text = [
+  const text = en ? [title+' for Matknyt',link,'This single-use link expires in '+(reset?'30 minutes.':'24 hours.'),'If you did not request this, you can ignore this email.'].join('\n\n') : [
     title + ' för Matknyt',
     link,
     'Länken gäller i ' +
@@ -81,9 +82,9 @@ async function sendLink(email, kind) {
     throw new Error('Delivery failed')
   }
 }
-function queue(email, kind) {
+function queue(email, kind, language) {
   if (configured())
-    sendLink(email, kind).catch(() =>
+    sendLink(email, kind, language).catch(() =>
       console.warn('Account email unavailable.')
     )
 }
@@ -97,13 +98,13 @@ function install(router, auth, validEmail) {
     if (typeof email !== 'string' || !validEmail(email.trim().toLowerCase()))
       return res.sendStatus(400)
     // Return before account lookup and delivery, even for an unknown address.
-    queue(email.trim().toLowerCase(), 'reset')
+    queue(email.trim().toLowerCase(), 'reset', req.get('accept-language'))
     res.status(202).json({ accepted: true })
   })
   router.post('/resend-verification', auth, async (req, res) => {
     if (!configured()) return res.sendStatus(503)
     try {
-      if (!(await sendLink(req.user.email, 'verify')))
+      if (!(await sendLink(req.user.email, 'verify',req.get('accept-language'))))
         return res.sendStatus(429)
       res.json({ accepted: true })
     } catch {

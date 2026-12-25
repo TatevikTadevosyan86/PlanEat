@@ -11,6 +11,13 @@ function useFoods(entries) {
     const aliases=original?.name===item.name && ['sliced-cheese','chickpeas','beetroot'].includes(original.icon)
       ? original.aliases.filter(a=>!reserved.has(foodKey(a))) : []
     const keys = [item.name,...item.aliases,...aliases].map(foodKey)
+    const translated=globalThis.matknytLocale?.exact(item.name)
+    if(translated && globalThis.matknytLocale.en){
+      for(const name of [translated,...({'Nötfärs':['beef mince','minced beef'],'Grytbitar av nöt':['beef chunks'],'Kycklinglårfilé':['chicken thigh fillets'],'Rödbetor':['beetroot'],'Koriander':['coriander']}[item.name]||[])]){
+        const key=foodKey(name)
+        if(!reserved.has(key)&&!foodIndex.has(key))keys.push(key)
+      }
+    }
     foodRows.push({...item,keys})
     for(const key of keys) foodIndex.set(key,item)
   }

@@ -2537,3 +2537,9 @@ dialog.moveSheet {padding:20px;max-height:85dvh;overflow:auto}
 .A .taskPanel .prepDays button:disabled{opacity:.45}
 
 .A .testedBadge{display:inline-block;background:#e4f1e7;color:#19543c;font-size:13px;font-weight:650;padding:6px 11px;border-radius:20px;margin:2px 0 8px}
+
+.languageChoice{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin:12px 0}
+.languageChoice select{font:inherit;width:auto;min-height:44px;background:white;color:#305947;border:1px solid #bdcdc6;border-radius:12px;padding:8px}
+.welcome .languageChoice{font-size:0;margin:0}
+.welcome .languageChoice select{font-size:14px;padding:4px}
+:lang(en) .A nav button{font-size:11px;overflow-wrap:anywhere}

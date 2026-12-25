@@ -1,5 +1,6 @@
-const appBuild = '875b3baf5325a5fa'
-const appVersion = '1.9.4'
+const appBuild = 'ac535a08f63502c3'
+const appVersion = '1.10.0'
+const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
     'Kycklingtacos',
@@ -115,7 +116,7 @@ const factors = {
   portion: 1,
 }
 const fmt = (n, u) =>
-  n.toLocaleString('sv-SE', { maximumFractionDigits: 3 }) +
+  n.toLocaleString(lang.locale, { maximumFractionDigits: 3, useGrouping: !lang.en }) +
   ' ' +
   (u === 'portion' && n !== 1 ? 'portioner' : u)
 const escapeText = (x) =>
@@ -506,7 +507,7 @@ function expiryLabel(date) {
     date < today() ? 'Datum passerat · ' : date === today() ? 'Idag · ' : ''
   return (
     prefix +
-    new Date(date).toLocaleDateString('sv-SE', {
+    new Date(date).toLocaleDateString(lang.locale, {
       day: 'numeric',
       month: 'short',
       timeZone: 'UTC',
@@ -523,7 +524,7 @@ const weekday = () => (new Date(today()).getUTCDay() + 6) % 7
 const monday = () => shift(today(), -weekday())
 function homeDate(offset = 0) {
   const key = shift(today(), offset)
-  const label = new Date(key).toLocaleDateString('sv-SE', {
+  const label = new Date(key).toLocaleDateString(lang.locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -543,7 +544,7 @@ function weekTitle(key) {
   const jan = Date.UTC(thursday.getUTCFullYear(), 0, 1)
   const number = Math.floor((thursday - jan) / 604800000) + 1
   const fmt = (k) =>
-    new Date(k).toLocaleDateString('sv-SE', {
+    new Date(k).toLocaleDateString(lang.locale, {
       day: 'numeric',
       month: 'short',
       timeZone: 'UTC',
@@ -806,7 +807,7 @@ function mountApp(user, sync, resume) {
     arr
       .map(
         (x, k) =>
-          `<label><input type="checkbox" name="${name}" value="${k}" ${prefs?.[name].includes(x) ? 'checked' : ''}>${escapeText(x)}</label>`
+          `<label><input type="checkbox" name="${name}" value="${k}" ${prefs?.[name].includes(x) ? 'checked' : ''}>${escapeText(lang.en && name==='allergy' && x==='Soja'?'Soy':x)}</label>`
       )
       .join('')
   const icon = (path) =>
@@ -1017,6 +1018,31 @@ function mountApp(user, sync, resume) {
   function servingText(k,text,ratio) {
     const dish=publishedDishes[k]
     if (!dish) return scaleRecipeText(text,ratio)
+    if(lang.en){
+      let value=lang.step(text,ratio)
+      if(!value)return lang.translate(scaleRecipeText(text,ratio))
+      const part=(name,index)=>{
+        const x=dish.items.filter(t=>t.name===name)[index]
+        return x && lang.translate(recipeAmount(name,x.q*ratio,x.unit))
+      }
+      if(k>=100051 && k<=100055){
+        const index=text.startsWith('Bryn grytbitarna')?0:1
+        const oil=part('Rapsolja',index),water=part('Vatten',index)
+        if(oil)value=value.replace(/in (?:(?:half the |the remaining )?rapeseed )?oil/,'in '+oil+' rapeseed oil')
+        if(water)value=value.replace(/\bwater\b/,water+' water')
+      }
+      if(k===100032){
+        const n=dish.items.filter(x=>x.name==='Gul lök')[text.includes('Riv löken')?0:1]?.q*ratio
+        if(n)value=value.replace(/onion/,n+(n===1?' onion':' onions'))
+      }
+      if([100032,100036,100038,100047].includes(k)){
+        const oil=k===100036||k===100038
+        const first=/Forma två platta|Forma små bullar|Skär kycklingen|Strimla ryggbiffen|i små omgångar/.test(text)
+        const q=part(oil?'Rapsolja':'Smör',first?0:1)
+        if(q)value=value.replace(/in (butter|oil)\b/,'in '+q+' $1')
+      }
+      return value
+    }
     // Rewrite fixed yield descriptions before scaling. Keep counts per person unchanged.
     text=text.replace('tolv stora bullar för fyra portioner','12 stora bullar')
       .replace('Dela den färdiga degen i två delar för fyra portioner.',
@@ -1052,6 +1078,7 @@ function mountApp(user, sync, resume) {
   function recipeTips(k) {
     const d=publishedDishes[k]
     if(!d?.notes)return ''
+    if(lang.en && lang.exact(d.notes)!==d.notes) return '<p class="sub" translate="no">'+escapeText(lang.step(d.notes,cookingRatio(k)))+'</p>'
     const note=d.edited?d.notes:d.notes
       .replace(/^För 4–6 portioner, beräknat på 5\. /,'')
       .replace(/^(?:Matknyts (?:veganska version|vegetariska version|vardagsversion|receptförslag)|Receptförslag från Matknyt)\.\s*/,'')
@@ -1072,7 +1099,7 @@ function mountApp(user, sync, resume) {
     return (
       '<div class="cookHeading"><h2>Gör så här</h2><label><input type="checkbox" role="switch" data-awake>Håll skärmen vaken</label></div><p class="cookStatus" data-status role="status"></p>' +
       (video ? videoLink(video) : '') +
-      (sequence.some(step=>/\d\s*°\s*C/i.test(step.text) && /ugn|grädda|baka|rosta|gratinera/i.test(sequence.map(x=>x.text).join(' '))) &&
+      (sequence.some(step=>/\d\s*°\s*C/i.test(step.text) && /ugn|grädda|baka|rosta|gratinera|oven|bake|roast/i.test(sequence.map(x=>x.text).join(' '))) &&
         !sequence.some(step=>/varmluft|över- och undervärme/i.test(step.text))
         ? '<p class="sub">Ugnstemperaturen gäller över- och undervärme.</p>' : '') +
       (sequence.length
@@ -1086,11 +1113,11 @@ function mountApp(user, sync, resume) {
                 (stepChecks.has(j) ? 'checked' : '') +
                 '><span class="stepIndex">' +
                 (j + 1) +
-                '</span><span class="stepCopy">' +
+                '</span><span class="stepCopy" translate="no">' +
                 escapeText(text) +
                 '</span></label>' +
                 (scratch
-                  ? '<details><summary>Laga från grunden</summary><p>' +
+                  ? '<details><summary>Laga från grunden</summary><p translate="no">' +
                     escapeText(scratch) +
                     '</p></details>'
                   : '') +
@@ -1971,7 +1998,7 @@ function mountApp(user, sync, resume) {
   let sunday = null,
     draftWeights = null
   const prettyDate = (date) =>
-    new Date(date).toLocaleDateString('sv-SE', {
+    new Date(date).toLocaleDateString(lang.locale, {
       weekday: 'long',
       day: 'numeric',
       month: 'short',
@@ -2865,7 +2892,7 @@ function mountApp(user, sync, resume) {
       (e) => e.date >= today()
     )) {
       const d = event.date.replaceAll('-', ''),
-        text = event.text
+        text = lang.translate(event.text)
           .replace(/[\r\n]/g, ' ')
           .replace(/[\\,;]/g, (c) => '\\' + c)
       lines.push(
@@ -3341,7 +3368,7 @@ function mountApp(user, sync, resume) {
   }
   function recipeMatches(k,query){
     const text=foodKey(query)
-    return !text || ([100053,100180].includes(k) && ['borsh','borscht','borsjtj'].some(word=>word.includes(text))) || foodKey(publishedDishes[k]?.cuisine || '').includes(text) || foodKey(recipes[k][0]+' '+recipes[k][4]).includes(text) ||
+    return !text || (lang.en && [recipes[k][0],...recipes[k][4].split(', '),publishedDishes[k]?.cuisine || ''].some(name=>foodKey(lang.exact(name)).includes(text))) || ([100053,100180].includes(k) && ['borsh','borscht','borsjtj'].some(word=>word.includes(text))) || foodKey(publishedDishes[k]?.cuisine || '').includes(text) || foodKey(recipes[k][0]+' '+recipes[k][4]).includes(text) ||
       recipes[k][4].split(', ').some(n=>foodKey(canonicalFood(n)).includes(foodKey(canonicalFood(query))))
   }
   function choicesPanel(home = false) {
@@ -4115,8 +4142,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
 
   const option = (x, value, label = x) =>
     `<option value="${x}" ${x === value ? 'selected' : ''}>${label}</option>`
+  function displayFood(name){
+    if (!lang.en || !name) return name
+    const translated=lang.exact(name)
+    return canonicalFood(translated)===name ? translated : name
+  }
   function ingredientRow(x = {}) {
-    return `<div class="ingredient"><input autocomplete="off" aria-label="Ingrediens" placeholder="Råvara" maxlength="60" value="${escapeText(canonicalFood(x.name || ''))}"><input aria-label="Mängd" placeholder="Antal" inputmode="decimal" value="${x.q || ''}"><select aria-label="Enhet">${cookbook.units.map((u) => option(u, x.unit || 'g')).join('')}</select><button data-action="discard" aria-label="Ta bort ingrediens">×</button></div>`
+    return `<div class="ingredient"><input autocomplete="off" aria-label="Ingrediens" placeholder="Råvara" maxlength="60" value="${escapeText(displayFood(canonicalFood(x.name || '')))}"><input aria-label="Mängd" placeholder="Antal" inputmode="decimal" value="${x.q || ''}"><select aria-label="Enhet">${cookbook.units.map((u) => option(u, x.unit || 'g')).join('')}</select><button data-action="discard" aria-label="Ta bort ingrediens">×</button></div>`
   }
   function editor() {
     return (
@@ -4271,7 +4303,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       return b
     }
     const select=item=>{
-      input.value=item.name
+      input.value=lang.en && foodIndex.get(foodKey(lang.exact(item.name)))?.name===item.name ? lang.exact(item.name) : item.name
       const row=input.closest('.ingredient')
       const unit=row?.querySelector('select') || (input.name==='food' && el.querySelector('[name=unit]'))
       const amount=row?.children[1] || el.querySelector('[name=amount]')
@@ -4863,7 +4895,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       : ''
   }
   function shareList() {
-    const text = shareText()
+    const text = shareText().split('\n').map(lang.translate).join('\n')
     const box = document.createElement('dialog')
     box.innerHTML =
       '<div class="row"><h2>Dela inköpslista</h2><button class="edit" aria-label="Stäng">×</button></div>' +
@@ -4934,7 +4966,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       escapeText(label) +
       '"><svg viewBox="0 0 24 24" aria-hidden="true">' +
       userIcon +
-      '</svg><span dir="auto">' +
+      '</svg><span dir="auto"'+(user?' translate="no"':'')+'>' +
       escapeText(label) +
       '</span></button>'
     )
@@ -4957,19 +4989,19 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   function profilePage() {
     const summary = (values) =>
       values.length
-        ? values.slice(0, 3).join(', ') +
+        ? values.slice(0, 3).map(x=>lang.en && values===prefs.allergy && x==='Soja'?'Soy':x).join(', ') +
           (values.length > 3 ? ' +' + (values.length - 3) : '')
         : 'Inga val gjorda'
     return (
       btn('profileBack', '← Tillbaka', 'profileBack') +
-      '<h1>Min profil</h1><div class="profileIntro"><small>' +
+      '<h1>Min profil</h1>' + lang.control + '<div class="profileIntro"><small>' +
       (user
         ? shared
           ? 'Inloggad · Familj'
           : 'Inloggad · Privat'
         : 'Gäst · På den här enheten') +
       '</small><h2>' +
-      (user ? escapeText(user.name) : 'Mitt hushåll') +
+      (user ? '<span translate="no">'+escapeText(user.name)+'</span>' : 'Mitt hushåll') +
       '</h2><p>' +
       fmt(household, 'portion') +
       ' per middag</p></div>' +
@@ -5023,7 +5055,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         : '') +
       (user
         ? '<h2>Konto</h2><p dir="auto">' +
-          escapeText(user.email) +
+          escapeText(user.email||'') +
           '</p>' +
           (user.emailVerified
             ? '<p class="sub">✓ Bekräftad e-postadress</p>'
@@ -5405,7 +5437,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       '<article class="' +
       'A' +
       ' welcome"><div class="top"><span class="brand">Matknyt</span>' +
-      btn('endIntro', 'Hoppa över', 'skipIntro') +
+      lang.control + btn('endIntro', 'Hoppa över', 'skipIntro') +
       '</div><div class="welcomeBody"><div class="welcomePhoto">' +
       img(photo) +
       '<div><small>' +
@@ -5805,7 +5837,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         (editing < 0 ? 'Lägg till ' : 'Ändra ') +
         (addingLeft ? 'rester' : 'ingrediens') +
         '</h1>' +
-        `<div class="stockform">${addingLeft && editing < 0 ? '<label>Vad har du kvar?<select data-cooked><option value="">Annan rest</option>' + [...sideNames, ...cookedTypes].map((n) => '<option>' + n + '</option>').join('') + '</select></label><p class="sub">Välj naturella rester utan sås. Ange tillagad vikt i gram, utan ben. Markera resten i Smart för att anpassa veckans rätter.</p>' : ''}<label>Namn<input autocomplete="off" maxlength="60" name="food" placeholder="${addingLeft ? 'T.ex. Kycklingtacos' : 'T.ex. Ris'}" value="${escapeText(x.name)}"></label>
+        `<div class="stockform">${addingLeft && editing < 0 ? '<label>Vad har du kvar?<select data-cooked><option value="">Annan rest</option>' + [...sideNames, ...cookedTypes].map((n) => '<option>' + n + '</option>').join('') + '</select></label><p class="sub">Välj naturella rester utan sås. Ange tillagad vikt i gram, utan ben. Markera resten i Smart för att anpassa veckans rätter.</p>' : ''}<label>Namn<input autocomplete="off" maxlength="60" name="food" placeholder="${addingLeft ? 'T.ex. Kycklingtacos' : 'T.ex. Ris'}" value="${escapeText(displayFood(x.name))}"></label>
           <div class="row"><label>Mängd<input inputmode="decimal" name="amount" placeholder="0" value="${x.q}"></label><label>Enhet<select name="unit">${Object.keys(
             factors
           )

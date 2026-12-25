@@ -22,10 +22,10 @@ const mealAlerts = (() => {
         Number(preparation)
       future.set(id, {
         id,
-        title: preparation
+        title: globalThis.matknytLocale?.en ? (preparation?'Matknyt · Meal prep':'Matknyt · Time to thaw') : preparation
           ? 'Matknyt · Förberedelser'
           : 'Matknyt · Dags att tina',
-        body: e.text,
+        body: globalThis.matknytLocale?.translate(e.text) || e.text,
         extra: { at: at.getTime() },
         foreground: true,
         isExactNotification: false,
