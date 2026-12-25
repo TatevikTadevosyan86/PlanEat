@@ -31,9 +31,13 @@ async function auth(req, res, next) {
   if (typeof decoded.userId !== 'string' || !/^[a-f0-9]{24}$/i.test(decoded.userId))
     return res.sendStatus(401);
   const account = await User.findById(decoded.userId).select('email sessionVersion');
-  if (!account || account.sessionVersion !== (decoded.sessionVersion ?? 0))
+  if (!account) {
+    res.set('X-Matknyt-Account','removed')
+    return res.sendStatus(401)
+  }
+  if (account.sessionVersion !== (decoded.sessionVersion ?? 0))
     return res.status(401).json({ message: 'Invalid or expired token.' });
-  req.user = { userId: decoded.userId, email: account.email };
+  req.user = { userId: decoded.userId, email: account.email, sessionVersion: decoded.sessionVersion ?? 0 };
   next();
 }
 

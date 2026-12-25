@@ -13,6 +13,19 @@ const push = require('./routes/push');
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
+app.use((req,res,next) => {
+  res.set({
+    'X-Content-Type-Options':'nosniff',
+    'Referrer-Policy':'no-referrer',
+    'X-Frame-Options':'DENY',
+    'Permissions-Policy':'microphone=(), geolocation=()'
+  });
+  if (req.secure || process.env.RENDER === 'true')
+    res.set('Strict-Transport-Security','max-age=31536000');
+  if (req.path.startsWith('/api/')) res.set('Cache-Control','no-store');
+  next();
+});
 const port = Number(process.env.PORT) || 5000;
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',');
 
@@ -29,7 +42,7 @@ app.use('/matknyt', express.static(require('node:path').join(__dirname, 'public/
   setHeaders(res) {
     res.set('Cache-Control', 'no-cache');
     res.set('X-Content-Type-Options', 'nosniff');
-    res.set('Content-Security-Policy', "frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+    res.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://planeat-1.onrender.com; connect-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
   },
 }));
 app.use('/api/auth', express.json({ limit: '8kb' }));
@@ -72,7 +85,7 @@ app.get('/api/db-status', (_req, res) => {
 // Explicit 404 handler keeps unknown routes consistent for both frontend debugging and API tests.
 app.use((req, res) => {
   res.status(404).json({
-    message: `Route ${req.method} ${req.originalUrl} not found.`,
+    message: 'Route not found.',
   });
 });
 

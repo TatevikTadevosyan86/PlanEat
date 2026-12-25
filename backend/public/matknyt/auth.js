@@ -12,7 +12,7 @@ const accounts = (() => {
     const headers = {'Accept-Language':globalThis.matknytLocale?.language || 'sv'}
     if (data) headers['Content-Type'] = 'application/json'
     if (token) headers.Authorization = 'Bearer ' + token
-    let status, result
+    let status, result, removed
     if (native) {
       const res = await capacitorExports.CapacitorHttp.request({
         url: 'https://planeat-1.onrender.com' + path,
@@ -24,6 +24,7 @@ const accounts = (() => {
         disableRedirects: true,
       })
       status = res.status
+      removed = res.headers?.['x-matknyt-account']==='removed'
       result = res.data
     } else {
       const res = await fetch(path, {
@@ -35,7 +36,15 @@ const accounts = (() => {
         redirect: 'error',
       })
       status = res.status
+      removed = res.headers.get('X-Matknyt-Account')==='removed'
       if (res.ok && status !== 204) result = await res.json()
+    }
+    if(status===401 && removed && token && token===sessionStorage.getItem(key)){
+      const id=sessionStorage.getItem('matknyt.activeId')
+      if(id)globalThis.privacyTools?.clean(id,true)
+      forgetSession()
+      if(mealAlerts)await mealAlerts.clear()
+      location.reload()
     }
     if (status < 200 || status >= 300)
       throw Object.assign(new Error(), { status })
@@ -45,6 +54,7 @@ const accounts = (() => {
       )
     )
       return result
+    if (['/api/auth/delete-account','/api/auth/export','/api/auth/logout-all'].includes(path)) return result
     if (path.startsWith('/api/sync')) return status === 204 ? null : result
     if (
       !result?.user?.id ||
@@ -57,6 +67,7 @@ const accounts = (() => {
   }
   const deviceKey = 'matknyt.device.v1'
   function forgetSession() {
+    sessionStorage.removeItem('matknyt.activeId')
     sessionStorage.removeItem(key)
     sessionStorage.removeItem(deviceKey)
     localStorage.removeItem(deviceKey)
@@ -67,6 +78,10 @@ const accounts = (() => {
     location.reload()
   }
   async function start(mount) {
+    if(sessionStorage.getItem('matknyt.deleted')){
+      sessionStorage.removeItem('matknyt.deleted')
+      alert(document.documentElement.lang==='en'?'Your account has been deleted.':'Ditt konto har raderats.')
+    }
     if (accountLink()) {
       dialog.addEventListener('close', () => start(mount), { once: true })
       return
@@ -111,6 +126,7 @@ const accounts = (() => {
       }
       if (!user) return
     }
+    sessionStorage.setItem('matknyt.activeId',user.id)
     user.family = familyAccess(user, (suffix, method, data) =>
       request('/api/sync/family' + suffix, method, data, token)
     )
@@ -297,7 +313,7 @@ const accounts = (() => {
         title +
         '</button><button type="button" class="link" data-switch>' +
         (register ? 'Jag har redan ett konto' : 'Skapa konto') +
-        '</button></form>'
+        '</button></form>' + (globalThis.privacyTools?.link || '')
     )
     const form = dialog.querySelector('form'),
       alert = form.querySelector('[role=alert]')
@@ -394,5 +410,11 @@ const accounts = (() => {
     if (!dialog.open) dialog.showModal()
     form.querySelector('input').focus()
   }
-  return { start, open, logout, resend: () => emailForm('resend') }
+  window.accountsClearAlerts=async()=>{if(mealAlerts)await mealAlerts.clear()}
+  function manage(action,user){
+    const token=sessionStorage.getItem(key)
+    if(!token || sessionStorage.getItem('matknyt.activeId')!==user.id)return
+    privacyTools.open(action,user,(kind,data)=>api(kind,data,token))
+  }
+  return { start, open, logout, manage, resend: () => emailForm('resend') }
 })()

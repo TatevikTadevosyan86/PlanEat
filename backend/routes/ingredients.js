@@ -26,9 +26,10 @@ router.post('/', async (req, res, next) => {
   try {
     const { name, type = 'fresh', state } = req.body;
 
-    const trimmedName = name?.trim();
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
 
-    if (!trimmedName) {
+    if (!trimmedName || trimmedName.length > 120 || !['fresh','leftover'].includes(type) ||
+        (state != null && typeof state !== 'string')) {
       return res.status(400).json({
         message: 'Ingredient name is required.',
       });
@@ -36,9 +37,9 @@ router.post('/', async (req, res, next) => {
 
     const existingIngredient = await Ingredient.findOne({
       userId: req.user.userId,
-      name: new RegExp(`^${trimmedName}$`, 'i'),
+      name: trimmedName,
       type,
-    });
+    }).collation({locale:'sv',strength:2});
 
     if (existingIngredient) {
       return res.status(409).json({
@@ -66,6 +67,7 @@ router.post('/', async (req, res, next) => {
 // Deletes only ingredients owned by the current user to prevent cross-account access.
 router.delete('/:id', async (req, res, next) => {
   try {
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.sendStatus(400);
     const ingredient = await Ingredient.findOneAndDelete({
       _id: req.params.id,
       userId: req.user.userId,

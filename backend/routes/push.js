@@ -3,6 +3,7 @@ const mongoose = require('mongoose')
 const crypto = require('node:crypto')
 const webpush = require('web-push')
 const router = express.Router()
+const authenticate = require('../middleware/auth')
 const Keys = mongoose.model(
   'MatknytPushKeys',
   new mongoose.Schema({ _id: String, publicKey: String, privateKey: String })
@@ -11,6 +12,7 @@ const Device = mongoose.model(
   'MatknytPushDevice',
   new mongoose.Schema({
     _id: String,
+    userId: {type:mongoose.Schema.Types.ObjectId,index:true},
     secret: String,
     subscription: Object,
     events: [Date],
@@ -197,7 +199,7 @@ router.use((req, res, next) => {
   req.device = { _id: hash(sub.endpoint), secret: hash(secret) }
   next()
 })
-router.post('/save', async (req, res) => {
+router.post('/save', (req,res,next)=>req.headers.authorization ? authenticate(req,res,next) : next(), async (req, res) => {
   const {
     events,
     subscription: {
@@ -223,6 +225,7 @@ router.post('/save', async (req, res) => {
       req.device,
       {
         $set: {
+          ...(req.user ? {userId:req.user.userId} : {}),
           subscription: { endpoint, keys: { auth, p256dh } },
           events: [...new Set(events)].map((t) => new Date(t)),
           expires: new Date(Date.now() + 30 * 86400000),

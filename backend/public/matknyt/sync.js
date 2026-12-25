@@ -179,6 +179,11 @@ async function createSync(user, request) {
       }
       display(synced)
     } catch (error) {
+      if(error.status===401){
+        stale=true
+        await accounts.logout()
+        return
+      }
       if (
         user.family.active &&
         (error.status === 403 || error.status === 404)

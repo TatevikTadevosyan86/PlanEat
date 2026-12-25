@@ -1,5 +1,5 @@
-const appBuild = 'ac535a08f63502c3'
-const appVersion = '1.10.0'
+const appBuild = 'fbbf62394b7c5d33'
+const appVersion = '1.11.0'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -5065,7 +5065,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               : '') +
           '<h2>Molnsynkning</h2><p class="sub" data-sync-status role="status"></p>' +
           btn('syncNow', 'Synka nu') +
-          btn('logout', 'Logga ut')
+          btn('logout', 'Logga ut') + (globalThis.privacyTools?.actions||'')
         : '') +
       '<p class="sub" data-app-version>Matknyt · Version ' +
       appVersion +
@@ -5406,6 +5406,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       '</div>'
     )
   }
+  function allergyNotice(){
+    const message=lang.en
+      ? 'I consent to Matknyt storing and using my optional allergy choices to filter meals. '+
+        (shared?'Everyone in this family can see and edit these choices. ':'If I use an account, these choices sync to the cloud. ')+
+        'To withdraw, clear all choices and save under Profile → Allergies.'
+      : 'Jag samtycker till att Matknyt sparar och använder mina frivilliga allergival för att filtrera måltider. '+
+        (shared?'Alla i familjen kan se och ändra valen. ':'Med konto synkas valen till molnet. ')+
+        'Återkalla genom att avmarkera alla val och spara under Profil → Allergier.'
+    return '<div class="consent" translate="no" '+(prefs?.allergy?.length?'':'hidden')+'><label><input type="checkbox" name="allergyConsent"> '+message+'</label>'+(globalThis.privacyTools?.link||'')+'<p role="alert"></p></div>'
+  }
   let slide = 0,
     swipeStart = null
   const slides = [
@@ -5470,7 +5480,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         'cta'
       ) +
       btn('account', 'Logga in eller skapa konto') +
-      '<p class="sub">Prova en veckomeny utan konto · Spara gratis med konto</p></div></article>'
+      '<p class="sub">Prova en veckomeny utan konto · Spara gratis med konto</p>' + (globalThis.privacyTools?.link||'') + '</div></article>'
     )
   }
   el.addEventListener(
@@ -5573,7 +5583,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         (allergy
           ? '<p>Vilka allergener vill du undvika?</p><div class="chips">' +
             chips(allergens, 'allergy') +
-            '</div><p class="sub">Allergenuppgifterna är ofullständiga. Använd inte filtret som en garanti. Kontrollera alltid innehållet själv.</p>'
+            '</div><p class="sub">Allergenuppgifterna är ofullständiga. Använd inte filtret som en garanti. Kontrollera alltid innehållet själv.</p>'+allergyNotice()
           : '<label class="batch"><input type="checkbox" name="vegan" ' + (prefs?.vegan ? 'checked' : '') + '> Bara veganska recept</label><p class="sub">Visar veganska recept i Utforska och veckomenyn. Egna recept utan vegansk märkning ingår inte i förslag. Kontrollera innehållet i färdiga varor och rester.</p><p>Vilka ingredienser vill du helst slippa i din meny?</p><div class="stockform"><input data-avoid-filter aria-label="Sök råvara" placeholder="Sök bland alla råvaror"></div><div class="chips avoidFoods">' +
             chips(foods, 'avoid') +
             '</div>') +
@@ -6001,6 +6011,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   }
   let prev = 'home'
   el.onchange = (e) => {
+    if(e.target.name==='allergy'){
+      const notice=el.querySelector('.consent')
+      if(notice){
+        notice.hidden=!el.querySelector('[name=allergy]:checked')
+        notice.querySelector('input').checked=false
+        notice.querySelector('[role=alert]').textContent=''
+      }
+    }
     let a = e.target
     if(a.dataset.task)return saveTasks(a.dataset.task)
     if (a.dataset.poolUnit !== undefined || a.hasAttribute('data-mince-unit'))
@@ -6385,6 +6403,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (to) moveDinner(from, Number(to.dataset.day ?? to.dataset.emptyDay), true)
   }
   el.onclick = (e) => {
+    const privateAction=e.target.closest('[data-private]')?.dataset.private
+    if(privateAction && page==='profile' && user)return accounts.manage(privateAction,user)
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
@@ -7135,6 +7155,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               el.querySelectorAll('input[name="' + name + '"]:checked'),
               (n) => arr[n.value]
             )
+      if(prefKind==='allergy' && read('allergy',allergens).length && !el.querySelector('[name=allergyConsent]')?.checked){
+        el.querySelector('.consent [role=alert]').textContent=lang.en?'Confirm your consent or clear the allergy choices.':'Bekräfta ditt samtycke eller avmarkera allergierna.'
+        el.querySelector('[name=allergyConsent]').focus()
+        return
+      }
       if (!prefs && prefKind === 'allergy') {
         firstAllergies = read('allergy', allergens)
         prefKind = 'avoid'
@@ -7149,6 +7174,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         vegan: prefKind === 'avoid' ? a !== 'skip' && !!el.querySelector('[name=vegan]')?.checked : !!prefs?.vegan,
         [prefKind]: read(prefKind, prefKind === 'allergy' ? allergens : foods),
       }
+      prefs.allergyConsent=prefs.allergy.length
+        ? (prefKind==='allergy'||!previousPrefs?{version:1,at:new Date().toISOString()}:previousPrefs.allergyConsent)
+        : null
       const clashes = (k, date) =>
         date >= today() && !cooked[date] && blocked(k)
       if (

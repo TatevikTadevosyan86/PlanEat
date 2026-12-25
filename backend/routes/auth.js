@@ -17,6 +17,7 @@ function validEmail(email) {
 
 const mail = require('./accountMail');
 mail.install(router,auth,validEmail);
+require('./accountPrivacy')(router);
 
 // Creates a new user account after validating basic registration input.
 router.post('/register', async (req, res, next) => {
@@ -83,7 +84,7 @@ router.post('/login', async (req, res, next) => {
 
     const normalizedEmail = email?.trim().toLowerCase();
 
-    if (!validEmail(normalizedEmail) || !password) {
+    if (!validEmail(normalizedEmail) || !password || bcrypt.truncates(password)) {
       return res.status(400).json({
         message: 'Email and password are required.',
       });
@@ -112,7 +113,6 @@ router.post('/login', async (req, res, next) => {
       {
         userId: user._id,
         sessionVersion: user.sessionVersion,
-        email: user.email,
       },
       process.env.JWT_SECRET,
       {

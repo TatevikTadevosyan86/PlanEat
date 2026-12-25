@@ -2543,3 +2543,14 @@ dialog.moveSheet {padding:20px;max-height:85dvh;overflow:auto}
 .welcome .languageChoice{font-size:0;margin:0}
 .welcome .languageChoice select{font-size:14px;padding:4px}
 :lang(en) .A nav button{font-size:11px;overflow-wrap:anywhere}
+
+.privacyActions {border-top:1px solid #d5dedb;margin-top:24px;padding-top:12px}
+.privacyActions button.link,.privacyLink {display:block;color:#285947;text-align:left;min-height:44px;padding:12px 0;font:inherit;font-weight:600}
+.privacyActions [data-private="delete-account"] {color:#963d25}
+.privacyForm .cta[data-danger] {background:#963d25;color:white}
+.privacyForm p,.consent {font-size:14px;line-height:1.55}
+.privacyForm strong {overflow-wrap:anywhere}
+.consent {padding:14px;background:#f3f5ef;border-radius:14px}
+.consent input,.privacyForm input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#305947}
+.consent [role=alert],.privacyForm [role=alert]{color:#963d25}
+.welcome .privacyLink {font-size:13px;text-align:center;padding:6px;min-height:32px}

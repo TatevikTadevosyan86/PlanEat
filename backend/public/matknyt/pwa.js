@@ -153,9 +153,10 @@
     }
   }
   async function post(action, sub, secret, events) {
+    const token = action === 'save' && sessionStorage.getItem('matknyt.session.v1')
     const res = await fetch('/api/push/' + action, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(token?{Authorization:'Bearer '+token}:{}) },
       body: JSON.stringify({ subscription: sub.toJSON(), secret, events }),
       signal: AbortSignal.timeout(60000),
     })

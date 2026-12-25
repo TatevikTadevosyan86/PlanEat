@@ -13,6 +13,7 @@ router.get('/latest', async (req, res, next) => {
       userId: req.user.userId,
     }
 
+    if (req.query.planningMode && typeof req.query.planningMode !== 'string') return res.sendStatus(400);
     if (req.query.planningMode) {
       query.planningMode = req.query.planningMode
     }
