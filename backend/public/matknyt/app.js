@@ -1,5 +1,5 @@
-const appBuild = 'fbbf62394b7c5d33'
-const appVersion = '1.11.0'
+const appBuild = '0c7ae28d2a4086a1'
+const appVersion = '1.11.1'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [

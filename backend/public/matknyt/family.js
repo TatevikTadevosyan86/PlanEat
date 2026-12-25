@@ -3,10 +3,21 @@ function familyAccess(user, send) {
   const selected = localStorage.getItem(key)
   const active = /^[a-f0-9]{24}$/.test(selected) ? selected : null
   const setSpace = async (id) => {
-    if (mealAlerts) await mealAlerts.clear()
     if (id) localStorage.setItem(key, id)
     else localStorage.removeItem(key)
-    location.reload()
+    // A pending push registration must never keep revoked data on screen.
+    document.body.replaceChildren()
+    document.body.inert = true
+    try {
+      if (mealAlerts) await Promise.race([
+        mealAlerts.clear(),
+        new Promise(resolve => setTimeout(resolve, 1500)),
+      ])
+    } catch {
+      // Notification cleanup is best effort when the connection is unstable.
+    } finally {
+      location.reload()
+    }
   }
   function forget(id) {
     localStorage.removeItem('matknyt.local.v1.' + user.id + '.family.' + id)
