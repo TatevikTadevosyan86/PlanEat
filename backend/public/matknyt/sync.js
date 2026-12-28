@@ -26,6 +26,15 @@ async function createSync(user, request) {
   bar.hidden = true
   main.before(bar)
   const shared = !!user.family.active
+  // Keep the original allergy selection across offline edits and restarts.
+  let baseAllergy = shared ? meta?.baseAllergy ?? (dirty ? undefined : local?.allergy) : undefined
+  function allergyConflict() {
+    if (!shared || !remote) return false
+    const key = list => JSON.stringify([...new Set(list || [])].sort())
+    const cloud = key(remote.state.allergy)
+    return cloud !== key(JSON.parse(state).allergy) ||
+      (baseAllergy !== undefined && cloud !== key(baseAllergy))
+  }
   const notice = document.createElement('div')
   notice.className = 'familyOffline'
   notice.hidden = true
@@ -115,8 +124,9 @@ async function createSync(user, request) {
         adopt(remote)
         location.reload()
       })
-      if (dirty)
+      if (dirty && !allergyConflict())
         button('Behåll denna enhet', () => {
+          if (!remote || allergyConflict() || !checkTab()) return
           if (
             !confirm(
               'Ersätt hela molnversionen med denna enhets data? Ändringar från andra enheter kan försvinna.'
@@ -148,18 +158,26 @@ async function createSync(user, request) {
     if (!checkTab()) return
     const next = JSON.stringify({
       ...JSON.parse(state),
-      _sync: { revision, dirty },
+      _sync: { revision, dirty, baseAllergy },
     })
     localStorage.setItem(key, next)
     raw = next
   }
   function adopt(snapshot) {
+    if (shared) baseAllergy = snapshot.state.allergy || []
     state = JSON.stringify(snapshot.state)
     revision = snapshot.revision
     dirty = false
     persist()
   }
   function conflict() {
+    if (allergyConflict()) {
+      showNotice()
+      display(globalThis.matknytLocale?.en
+        ? 'Allergy settings differ. Download the family version before planning. Unsynced edits will be lost.'
+        : 'Allergivalen skiljer sig. Hämta familjens version innan du planerar. Osynkade ändringar försvinner.', true)
+      return
+    }
     display(
       'Båda enheterna har ändringar. Välj vilken version du vill behålla.',
       true
@@ -202,6 +220,7 @@ async function createSync(user, request) {
           result = await request('PUT', {
             revision,
             state: JSON.parse(sending),
+            ...(shared && { baseAllergy }),
           })
         } catch (error) {
           if (error.status !== 409) throw error
@@ -216,6 +235,7 @@ async function createSync(user, request) {
         if (!checkTab()) return
         if (result?.revision !== revision + 1) throw Error()
         revision = result.revision
+        if (shared) baseAllergy = JSON.parse(sending).allergy || []
         checkedConnection = started
         dirty = state !== sending
         persist()

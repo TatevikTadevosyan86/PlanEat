@@ -148,6 +148,18 @@ module.exports = (valid) => {
       !safe(state)
     )
       return res.sendStatus(400)
+    // Older clients can retry a stale snapshot with a newer revision.
+    // Removing an allergy requires knowledge of the original selection.
+    const current = await Family.findOne({ ...req.membership, revision }).select('payload').lean()
+    if (!current)
+      return res.sendStatus((await Family.exists(req.membership)) ? 409 : 403)
+    const previous = JSON.parse(current.payload).allergy || []
+    const next = state.allergy ?? []
+    if (!Array.isArray(next) || !next.every(item => typeof item === 'string'))
+      return res.sendStatus(400)
+    if (previous.some(item => !next.includes(item)) &&
+        JSON.stringify(req.body.baseAllergy) !== JSON.stringify(previous))
+      return res.sendStatus(409)
     const result = await Family.updateOne(
       { ...req.membership, revision },
       {
