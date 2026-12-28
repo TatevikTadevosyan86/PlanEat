@@ -1,5 +1,49 @@
 // One account snapshot per revision. Local edits and their base revision are
 // persisted atomically so closing a tab mid-request never drops a queued edit.
+function familyLists(snapshot) {
+  return { stock: snapshot.stock || [], extras: snapshot.extras || [] }
+}
+
+// Only replay differences from the last confirmed lists. Generated groceries
+// are recalculated by the app from the cloud menu and the resulting pantry.
+function mergeFamilyLists(base, device, cloud) {
+  const result = { ...cloud }
+  const same = (a,b) => JSON.stringify(a) === JSON.stringify(b)
+  let applied = 0, skipped = 0
+  for (const field of ['stock', 'extras']) {
+    // Older pantry records acquire random IDs on opening the app. Avoid
+    // interpreting an automatic migration as a second purchase.
+    if (field === 'stock' && base.stock.some(row => !row.id)) {
+      if (!same(base.stock,device.stock)) skipped++
+      continue
+    }
+    const key = row => row.id || (field === 'extras' && row.name.trim().toLowerCase())
+    const group = rows => {
+      const groups = new Map()
+      for (const row of rows || []) {
+        const k = key(row)
+        if (!groups.has(k)) groups.set(k, [])
+        groups.get(k).push(row)
+      }
+      return groups
+    }
+    const before = group(base[field]), local = group(device[field]), latest = group(cloud[field])
+    for (const k of new Set([...before.keys(), ...local.keys()])) {
+      const old = before.get(k), edit = local.get(k), current = latest.get(k)
+      if (same(old,edit) || same(edit,current)) continue
+      if (!k || !same(old,current) || old?.length > 1 || edit?.length > 1) {
+        skipped++
+        continue
+      }
+      if (edit) latest.set(k,edit)
+      else latest.delete(k)
+      applied++
+    }
+    if (latest.size || cloud[field]) result[field] = [...latest.values()].flat()
+  }
+  return { result, applied, skipped }
+}
+
 async function createSync(user, request) {
   const key = user.storageKey
   let raw, local
@@ -26,6 +70,7 @@ async function createSync(user, request) {
   bar.hidden = true
   main.before(bar)
   const shared = !!user.family.active
+  let baseLists = shared && local ? (dirty ? meta?.baseLists : familyLists(local)) : undefined
   // Keep the original allergy selection across offline edits and restarts.
   let baseAllergy = shared ? meta?.baseAllergy ?? (dirty ? undefined : local?.allergy) : undefined
   function allergyConflict() {
@@ -124,7 +169,27 @@ async function createSync(user, request) {
         adopt(remote)
         location.reload()
       })
-      if (dirty && !allergyConflict())
+      if (dirty && shared && baseLists) {
+        const { result, applied, skipped } = mergeFamilyLists(baseLists, JSON.parse(state), remote.state)
+        const en = globalThis.matknytLocale?.en
+        if (applied) button(en ? 'Keep shopping & pantry edits' : 'Behåll inköp och skafferi', () => {
+          if (!navigator.onLine) return alert(en ? 'Reconnect to sync your edits.' : 'Anslut till internet för att synka ändringarna.')
+          if (!checkTab()) return
+          const message = en
+            ? `Keep ${applied} shopping and pantry changes? The family’s allergies and menu will stay. Conflicting items skipped: ${skipped}. Other offline edits will be lost.`
+            : `Behåll ${applied} ändringar i inköpslistan och skafferiet? Familjens allergier och meny behålls. Överhoppade konflikter: ${skipped}. Övriga offlineändringar försvinner.`
+          if (!confirm(message) || !checkTab()) return
+          // Queue against exactly the version we compared. Another owner
+          // update will conflict again, even if the app closes during reload.
+          baseLists = familyLists(remote.state)
+          baseAllergy = remote.state.allergy || []
+          revision = remote.revision
+          state = JSON.stringify(result)
+          persist()
+          location.reload()
+        })
+      }
+      if (dirty && !shared)
         button('Behåll denna enhet', () => {
           if (!remote || allergyConflict() || !checkTab()) return
           if (
@@ -158,12 +223,13 @@ async function createSync(user, request) {
     if (!checkTab()) return
     const next = JSON.stringify({
       ...JSON.parse(state),
-      _sync: { revision, dirty, baseAllergy },
+      _sync: { revision, dirty, baseAllergy, baseLists: dirty ? baseLists : undefined },
     })
     localStorage.setItem(key, next)
     raw = next
   }
   function adopt(snapshot) {
+    if (shared) baseLists = familyLists(snapshot.state)
     if (shared) baseAllergy = snapshot.state.allergy || []
     state = JSON.stringify(snapshot.state)
     revision = snapshot.revision
@@ -171,11 +237,12 @@ async function createSync(user, request) {
     persist()
   }
   function conflict() {
-    if (allergyConflict()) {
+    if (shared) {
       showNotice()
+      const changed = allergyConflict()
       display(globalThis.matknytLocale?.en
-        ? 'Allergy settings differ. Download the family version before planning. Unsynced edits will be lost.'
-        : 'Allergivalen skiljer sig. Hämta familjens version innan du planerar. Osynkade ändringar försvinner.', true)
+        ? (changed ? 'Allergy settings differ. ' : '') + 'The family version takes priority. Downloading alone discards offline edits.'
+        : (changed ? 'Allergivalen skiljer sig. ' : '') + 'Familjens version gäller. Om du bara hämtar försvinner dina offlineändringar.', true)
       return
     }
     display(
@@ -235,7 +302,11 @@ async function createSync(user, request) {
         if (!checkTab()) return
         if (result?.revision !== revision + 1) throw Error()
         revision = result.revision
-        if (shared) baseAllergy = JSON.parse(sending).allergy || []
+        if (shared) {
+          const confirmed = JSON.parse(sending)
+          baseAllergy = confirmed.allergy || []
+          baseLists = familyLists(confirmed)
+        }
         checkedConnection = started
         dirty = state !== sending
         persist()
