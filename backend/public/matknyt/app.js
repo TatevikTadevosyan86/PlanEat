@@ -1,5 +1,5 @@
-const appBuild = '94737e579dbbbc70'
-const appVersion = '1.11.2'
+const appBuild = '7ab1f5ed6d816c8c'
+const appVersion = '1.11.3'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -122,7 +122,27 @@ function sideAllowed(option, choices){
   return !choices.some(a=>risks.has(a))
 }
 // A leftover's name cannot establish what went into the original dish.
-const usableLot = (x, choices) => !choices?.length || !x.left
+function portionHistory(x) {
+  const h=x.history
+  if(!x.left || x.unit!=='portion' || h?.version!==1 || h.followed!==true ||
+    !Number.isSafeInteger(h.recipe) || h.title!==x.name ||
+    !Array.isArray(h.ingredients) || !h.ingredients.length ||
+    !h.ingredients.every(n=>typeof n==='string' && n.trim()) ||
+    !Array.isArray(h.allergens) || !h.allergens.every(a=>allergens.includes(a)))return null
+  return h
+}
+function usableLot(x,choices){
+  if(!choices?.length || !x.left)return true
+  const h=portionHistory(x)
+  if(!h)return false
+  const risks=ingredientRisks(h.ingredients.map(name=>({name})),h.allergens)
+  return choices.every(a=>allergens.includes(a)&&!risks.has(a))
+}
+function retainHistory(old,name,q,unit,left){
+  if(!old?.left || !left)return {}
+  return {from:old.from,...(old.history && old.name===name && unit===old.unit && q<=old.q
+    ? {history:old.history}:{})}
+}
 
 const tags = [
   ['Vete'],
@@ -324,6 +344,8 @@ function supplies(stock) {
     const lots = inventory.get(key) || []
     lots.push({
       stockId: item.id,
+      recipe: portionHistory(item)?.recipe,
+      servedWith: portionHistory(item)?.side,
       purchaseWeek: item.purchaseWeek,
       from: item.from,
       date: item.expiry || '',
@@ -351,7 +373,7 @@ function allocate(
   let score = 0,
     earliest = '',
     urgency = 0
-  function take(name, unit, wanted, cookedOnly = false, useDate = date, pantryOnly = false) {
+  function take(name, unit, wanted, cookedOnly = false, useDate = date, pantryOnly = false, servedWith) {
     const id = canonicalFood(name).toLowerCase() + '|' + unit
     let amount = 0,
       ready = 0
@@ -361,6 +383,7 @@ function allocate(
       id,
       lots.map((lot) => {
         if (
+          (unit==='portion' && ((lot.recipe!=null && lot.recipe!==k) || lot.servedWith!==servedWith)) ||
           (cookedOnly && !lot.left) || (pantryOnly && lot.left) ||
           amount >= wanted ||
           !lot.q ||
@@ -396,14 +419,26 @@ function allocate(
     return { amount, ready }
   }
   let ingredients = needs(k, date).map(ingredientWeight)
-  const portions = ingredients[0]?.batch
-    ? 0
-    : take(recipes[k][0], 'portion', people).amount
-  if (portions) score += 10
   const rule = needs.sideRule?.(k, date)
-  const side = ingredients.some((x) => x.name === rule?.side)
-    ? chooseSide(rule, inventory, date, people - portions)
-    : null
+  let portions = ingredients[0]?.batch ? 0 : take(recipes[k][0], 'portion', people).amount
+  let side=null
+  if(rule && ingredients.some(x=>x.name===rule.side)){
+    // Only serve an adapted dish as a whole when its original side matches.
+    if(!portions && !ingredients[0]?.batch && people>0){
+      for(const option of rule.options){
+        const lots=inventory.get(canonicalFood(option.title).toLowerCase()+'|portion') || []
+        const total=lots.filter(l=>l.recipe===k && l.servedWith===option.use &&
+          (!l.from || l.from<=date) && (!l.date || l.date>=date) && date>=today())
+          .reduce((n,l)=>n+l.q,0)
+        if(total<people)continue
+        portions=take(option.title,'portion',people,true,date,false,option.use).amount
+        side={...option,original:rule.side,q:sideSpec(option.use).grams}
+        break
+      }
+    }
+    side ??= chooseSide(rule,inventory,date,people-portions)
+  }
+  if(portions)score+=10
   if (side) {
     ingredients = ingredients.map((x) =>
       x.name === rule.side ? { name: side.use, unit: 'g', q: side.q, side } : x
@@ -1793,6 +1828,10 @@ function mountApp(user, sync, resume) {
     bought = new Set(data.bought || [])
     confirmed = data.confirmed?.slice() || []
     carry = confirmed.slice()
+    if(!plan.length && mode==='smart'){
+      for(const x of stock)if(portionHistory(x) && usableLot(x,prefs?.allergy) &&
+        (!x.expiry || x.expiry>=date) && !carry.includes(x.id))carry.push(x.id)
+    }
     resetDays()
   }
   function invalidate(test) {
@@ -3206,9 +3245,13 @@ function mountApp(user, sync, resume) {
       (small ? 'För lite till hela middagen. ' : 'Ingen matchande middag. ') + tip + '</p>'
   }
   function reuseIdeas(x) {
-    if (mode !== 'smart' || prefs?.allergy?.length) return ''
+    if (mode !== 'smart' || !usableLot(x,prefs?.allergy)) return ''
     const matches = eligible(checked).filter(k => {
-      if (x.unit === 'portion') return recipes[k][0].toLowerCase() === x.name.toLowerCase()
+      if (x.unit === 'portion') {
+        const h=portionHistory(x)
+        if(h?.side)return h.recipe===k && !!needs.sideRule(k,week)?.options.some(o=>o.use===h.side && o.title===x.name)
+        return (h?.recipe ?? k)===k && recipes[k][0].toLowerCase()===x.name.toLowerCase()
+      }
       if (baseUnit(x.unit) !== 'g') return false
       const rule = sideDB.recipes[k]
       return publishedDishes[k]?.reuse?.name === x.name ||
@@ -3225,17 +3268,17 @@ function mountApp(user, sync, resume) {
       ideas.slice(0, 3).map(k => escapeText(recipes[k][0])).join(' · ') + '</p>'
   }
   function leftoverChoices() {
-    if(prefs?.allergy?.length)return '<p translate="no" class="sub">'+(lang.en
-      ? 'With allergy filters on, leftovers are excluded because their ingredients are unknown. Check packaged foods and traces yourself.'
-      : 'Med allergifilter används inte rester eftersom innehållet är okänt. Kontrollera alltid förpackningar och spår av allergener.')+'</p>'
+    const notice=prefs?.allergy?.length?'<p translate="no" class="sub">'+(lang.en
+      ? 'Only confirmed leftovers that match your allergy settings are shown. Check ingredients and labels before use.'
+      : 'Här visas bara bekräftade rester som matchar dina allergival. Kontrollera ingredienser och förpackningar före användning.')+'</p>':''
     const rows = availableStock(
       week,
       stock.filter((x) => x.left).map((x) => x.id)
     ).filter(
       (x) => x.left && (!x.expiry || (x.expiry >= week && x.expiry >= today()))
     )
-    if (!rows.length) return btn('left', '＋ Lägg till rester', 'mini')
-    return (
+    if (!rows.length) return notice || btn('left', '＋ Lägg till rester', 'mini')
+    return notice + (
       '<div class="batch"><h2>Har du rester kvar?</h2><p class="sub">' +
       (rows.length
         ? 'Markera det du har kvar. Smart prioriterar varor och rester med närmast datum.'
@@ -4657,6 +4700,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             (grouped ? '' : '<span class="pantryName">' + foodIcon(icon)) +
               '<span>' +
               label +
+              (left && prefs?.allergy?.length && !usableLot(x,prefs.allergy)
+                ? '<br><small translate="no">'+(lang.en?'Excluded by allergy filter':'Utesluten av allergifiltret')+'</small>':'') +
               date +
               '</span>' +
               (grouped ? '' : '</span>') +
@@ -4667,7 +4712,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           )
         })
         .join('')
-      const tip = left && valid.length ? reuseIdeas({ ...x, unit, q:total, expiry:valid[0].x.expiry }) : ''
+      const matching=valid.filter(row=>usableLot(row.x,prefs?.allergy))
+      const tip = left && matching.length ? reuseIdeas({ ...matching[0].x, unit,
+        q:matching.reduce((n,row)=>n+row.x.q*stockFactor(row.x),0) }) : ''
       if (!grouped) return entries + tip
       return (
         '<details class="lots"><summary class="row"><span class="pantryName">' +
@@ -5238,6 +5285,27 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       '</div>'
     )
   }
+  function portionSnapshot(k,date,allocation,followed){
+    const d=publishedDishes[k]
+    if(!d || custom(k) || unreviewed.has(k))return
+    const {side,used}=allocation
+    const batch=sundayFor(k,date)
+    const ingredients=needs(k,date).map(x=>side && x.name===side.original?side.use:x.name)
+    const steps=[...d.steps]
+    if(side)steps.push(side.step)
+    if(batch)steps.push(prepHow(batch.i,batch.shared),
+      ...(d.prep?.steps || d.meatballs?.steps || d.reuse?.steps || []))
+    const declared=[...d.allergens,...(side?sideSpec(side.use)?.allergens||[]:[])]
+    for(const row of used.filter(x=>x.left)){
+      const previous=stock.find(x=>x.id===row.stockId)
+      const h=previous && portionHistory(previous)
+      if(!h)followed=false
+      else { ingredients.push(...h.ingredients); declared.push(...h.allergens) }
+    }
+    const risks=ingredientRisks(ingredients.map(name=>({name})),declared,steps.filter(Boolean))
+    return {version:1,recipe:k,title:side?.title||recipes[k][0],side:side?.use,followed,
+      ingredients:[...new Set(ingredients)],allergens:[...risks]}
+  }
   function finishDinner() {
     const date = today(),
       k = plan[weekday()]
@@ -5257,11 +5325,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         <label>Rester<input name="left" type="number" min="0" required value="0"></label></div>
         <p class="sub">Räkna med resterna i det totala antalet portioner.</p>
         <div data-expiry hidden><label>Utgångsdatum (valfritt)<input type="date" name="expiry" min="${date}"></label></div>
+        <div data-follow hidden translate="no"><p class="sub" data-ingredients></p><label class="consent"><input type="checkbox" name="followed">${lang.en?'I used the ingredients shown without changes.':'Jag använde ingredienserna som visas utan ändringar.'}</label><p class="sub">${lang.en?'Leave unchecked if unsure. With allergy filters, only confirmed portions can be reused.':'Lämna tomt om du är osäker. Med allergifilter kan bara bekräftade portioner återanvändas.'}</p></div>
         <div data-preview></div><p role="alert"></p>
         <button type="submit" class="cta">Bekräfta</button><button type="button" class="link">Avbryt</button></form>`
     document.body.append(box)
     const form = box.querySelector('form'),
       fields = form.elements
+    let snapshot
     const preview = () => {
       const count = fields.total.valueAsNumber,
         n = fields.left.valueAsNumber
@@ -5277,7 +5347,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         date,
         true
       )
+      if(servingSide?.use!==side?.use || !(n>0) || !snapshot?.followed && fields.followed.disabled)fields.followed.checked=false
       servingSide = side
+      snapshot=n>0?portionSnapshot(k,date,{side,used},true):null
+      const follow=box.querySelector('[data-follow]')
+      follow.hidden=!snapshot?.followed
+      follow.querySelector('[data-ingredients]').textContent=snapshot?.ingredients.map(name=>lang.en?lang.exact(name):name).join(', ') || ''
+      fields.followed.disabled=follow.hidden
+      if(snapshot)snapshot.followed=!!(snapshot.followed && fields.followed.checked)
       box.querySelector('small').textContent = side?.title || recipes[k][0]
       box.querySelector('[data-preview]').innerHTML = used.length
         ? '<b>Dras från skafferiet</b><ul>' +
@@ -5323,6 +5400,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       confirmed = confirmed.filter((id) => stock.some((x) => x.id === id))
       if (left) {
         const item = {
+          ...(snapshot?{history:snapshot}:{}),
           id: crypto.randomUUID(),
           name: servingSide?.title || recipes[k][0],
           from: shift(date, 1),
@@ -7208,6 +7286,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           q,
           unit,
           left: addingLeft,
+          ...retainHistory(stock[editing],name,q,unit,addingLeft),
           purchaseWeek: stock[editing]?.purchaseWeek,
           expiry: field('expiry'),
           id: stock[editing]?.id || crypto.randomUUID(),

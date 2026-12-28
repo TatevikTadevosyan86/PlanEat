@@ -360,7 +360,8 @@ function chooseFamilyData(box, source, button) {
     }
     if (pantry)
       state.stock = stock.map(
-        ({ name, q, unit, left, id, expiry, purchaseWeek, from }) => ({
+        ({ name, q, unit, left, id, expiry, purchaseWeek, from, history }) => ({
+          ...(left && history ? { history } : {}),
           name,
           q,
           unit,
