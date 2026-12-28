@@ -44,6 +44,7 @@ const allergens = [
   'Skaldjur',
   'Sesam',
   'Senap',
+  'Gluten', 'Selleri', 'Blötdjur', 'Lupin', 'Sulfiter',
 ]
 const groups = [
   'Kyckling',

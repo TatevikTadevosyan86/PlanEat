@@ -1,5 +1,5 @@
-const appBuild = '0c7ae28d2a4086a1'
-const appVersion = '1.11.1'
+const appBuild = '94737e579dbbbc70'
+const appVersion = '1.11.2'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -62,7 +62,68 @@ const allergens = [
   'Skaldjur',
   'Sesam',
   'Senap',
+  'Gluten', 'Selleri', 'Blötdjur', 'Lupin', 'Sulfiter',
 ]
+// Preserve existing preference keys and chip indices across upgrades.
+const allergyLabels = {
+  Vete:'Wheat', Mjölk:'Milk', Ägg:'Egg', Soja:'Soy', Jordnötter:'Peanuts',
+  Nötter:'Tree nuts', Fisk:'Fish', Skaldjur:'Shellfish', Sesam:'Sesame',
+  Senap:'Mustard', Gluten:'Gluten', Selleri:'Celery', Blötdjur:'Molluscs',
+  Lupin:'Lupin', Sulfiter:'Sulphites',
+}
+const allergyLabel = x => lang.en ? allergyLabels[x] || x : x
+// Include plausible product-dependent risks. An exclusion is not a claim
+// that every brand contains the ingredient. Never erase declared tags.
+const allergyRules = [
+  ['Vete',/vete|bröd|baguette|bulgur|couscous|filodeg|fusilli|gnocchi|gyozaplatt|lasagneplatt|makaron|pajdeg|panko|pizzadeg|spaghetti|tagliatelle|chapati|dumplingsark|ramennud|äggnud|tortillabröd|soja|kecap|gochujang|doubanjiang|misopasta|färska köttbullar|\bpasta\b|\bpastan\b/],
+  ['Gluten',/havre|råg|kornmjöl|kornmalt|dinkel/],
+  ['Mjölk',/mjölk|grädde|gräddfil|smör|yoghurt|kvarg|keso|crème fra[iî]che|mozzarella|parmesan|pecorino|halloumi|cheddar|fetaost|salladsost|färskost|texmexost|ädelost|\bost(en)?\b|färska köttbullar|pajdeg|gnocchi/],
+  ['Ägg',/(^|[^a-zåäö])ägg|majonnäs|gnocchi|gyozaplatt|färska köttbullar|pajdeg|tagliatelle|fusilli|spaghetti|lasagneplatt|makaron|\bpasta\b|\bpastan\b|hamburgerbröd/],
+  ['Soja',/soja|tofu|miso|kecap|gochujang|doubanjiang|kimchi/],
+  ['Jordnötter',/jordnöt/],
+  ['Nötter',/valnöt|hasselnöt|cashew|mandel|pistasch|pistage|pekannöt|paranöt|macadamia/],
+  ['Fisk',/fisksås|fiskbuljong|tonfisk|lax|torsk|kimchi|röd currypasta/],
+  ['Skaldjur',/räk(or|a|stjärt|pasta|buljong|skal)|kräftor|krabba|hummer|kimchi|röd currypasta/],
+  ['Blötdjur',/muss(?:el|l)|bläckfisk|ostron/],
+  ['Senap',/senap|majonnäs|barbecuesås|curry|tacokrydda/],
+  ['Sesam',/sesam|tahini|hamburgerbröd|pitabröd|falafel/],
+  ['Selleri',/selleri|buljong|tacokrydda/],
+  ['Sulfiter',/rödvin|vitt vin|vinäger|torkade aprikoser|katrinplommon/],
+  ['Lupin',/lupin/],
+]
+function ingredientRisks(items, declared = [], steps = []) {
+  const risks = new Set(declared)
+  for(const entry of [...items.map(x=>x.name), ...steps]){
+    const text=entry.toLowerCase()
+      .replace(/äggfria|utan fiskbuljong|ají amarillo-pasta/g,'')
+      .replace(/kokosmjölk|havregrädde|jordnötssmör/g,
+      s=>s.startsWith('kokos')?'kokos':s.startsWith('havre')?'havre':'jordnöt')
+    for(const [a,pattern] of allergyRules){
+      if(a==='Ägg' && /^vegansk(a)? (pasta|makaroner)$/.test(text))continue
+      if(pattern.test(text))risks.add(a)
+    }
+  }
+  if(risks.has('Vete'))risks.add('Gluten')
+  if(risks.has('Blötdjur'))risks.add('Skaldjur')
+  return risks
+}
+const recipeRisks = new WeakMap()
+function allergyConflict(d, choices) {
+  if(!choices?.length)return false
+  if(!d?.items?.length || !Array.isArray(d.allergens) || !d.steps?.length)return true
+  if(!recipeRisks.has(d))recipeRisks.set(d,ingredientRisks(d.items,d.allergens,d.steps))
+  return choices.some(a=>!Object.hasOwn(allergyLabels,a)||recipeRisks.get(d).has(a))
+}
+function sideAllowed(option, choices){
+  if(!choices?.length)return true
+  const spec=sideSpec(option.use)
+  if(!spec || !option.pantry)return false
+  const risks=ingredientRisks([{name:option.use}],spec.allergens,[spec.step,option.step].filter(Boolean))
+  return !choices.some(a=>risks.has(a))
+}
+// A leftover's name cannot establish what went into the original dish.
+const usableLot = (x, choices) => !choices?.length || !x.left
+
 const tags = [
   ['Vete'],
   ['Vete', 'Mjölk', 'Ägg'],
@@ -618,6 +679,10 @@ function mountApp(user, sync, resume) {
       d.items.map((x) => x.name).join(', '),
     ]
   }
+  // A new or edited recipe needs review before entering allergy-filtered menus.
+  const signature = d => JSON.stringify([d.items.map(x=>x.name),d.steps,d.allergens,d.prep,d.meatballs,d.reuse])
+  const reviewed = new Map(offlineRecipes.map(d=>[d.id,signature(d)]))
+  const unreviewed = new Set(Object.values(publishedDishes).filter(d=>reviewed.get(d.id)!==signature(d)).map(d=>d.id))
   const recipeIds = () => Object.keys(recipes).map(Number)
   const custom = (k) => personal[k - base.length]
   const needs = (k, date) => {
@@ -695,7 +760,7 @@ function mountApp(user, sync, resume) {
       options: rule.options.filter(
         (o) =>
           (!(prefs?.vegan || isVegan(k)) || ['Ris','Basmatiris','Jasminris','Potatis','Kokt ris','Kokt potatis'].includes(o.use)) &&
-          !prefs?.allergy.some(a => sideSpec(o.use).allergens?.includes(a)) &&
+          sideAllowed(o,prefs?.allergy) &&
           ![o.use, ...(sideSpec(o.use).aliases || []), ...(/ris$/i.test(o.use) ? ['Ris'] : [])].some((n) =>
             prefs?.avoid.some((a) => canonicalFood(a).toLowerCase() === canonicalFood(n).toLowerCase())
           )
@@ -799,15 +864,13 @@ function mountApp(user, sync, resume) {
           prefs?.avoid.includes('Nötfärs'))) ||
       (custom(k)
         ? prefs.allergy.length > 0
-        : (dinnerCatalog[k]?.allergens || tags[k]).some((x) =>
-            prefs?.allergy.includes(x)
-          )) ||
+        : (prefs?.allergy?.length && unreviewed.has(k)) || allergyConflict(publishedDishes[k] || dinnerCatalog[k],prefs?.allergy)) ||
       recipes[k][4].split(', ').some((x) => prefs?.avoid.some(n=>foodVariants(x).includes(foodKey(canonicalFood(n))))))
   const chips = (arr, name) =>
     arr
       .map(
         (x, k) =>
-          `<label><input type="checkbox" name="${name}" value="${k}" ${prefs?.[name].includes(x) ? 'checked' : ''}>${escapeText(lang.en && name==='allergy' && x==='Soja'?'Soy':x)}</label>`
+          `<label><input type="checkbox" name="${name}" value="${k}" ${prefs?.[name].includes(x) ? 'checked' : ''}>${escapeText(name==='allergy'?allergyLabel(x):x)}</label>`
       )
       .join('')
   const icon = (path) =>
@@ -893,7 +956,7 @@ function mountApp(user, sync, resume) {
     return allocate(
       k,
       detailCount(),
-      supplies(detailDate ? availableStock(detailDate, confirmed) : stock),
+      supplies(detailDate ? availableStock(detailDate, confirmed) : stock.filter(x=>usableLot(x,prefs?.allergy))),
       recipes,
       detailDate ? needs : (id, date) => needs(id, date),
       detailDate || today()
@@ -1562,7 +1625,7 @@ function mountApp(user, sync, resume) {
       '<span>'+title+'<small>'+escapeText(summary)+'</small></span></summary><div class="foldBody">'+body+'</div></details>'
     const groups = Object.keys(picks)
 
-    const available = stock.filter(x=>!isWater(x.name) && x.left && (!x.expiry || x.expiry >= (week > today()?week:today())))
+    const available = stock.filter(x=>usableLot(x,prefs?.allergy) && !isWater(x.name) && x.left && (!x.expiry || x.expiry >= (week > today()?week:today())))
     const leftovers = available.filter(x=>carry.includes(x.id))
     const sourceLabel = scope ? (collections[Number(scope)]?.name || ({mine:'Mina recept',newDinners:'Nya recept',fav:'Endast favoriter'})[scope] || 'Eget urval')
       : checked.every(Boolean) ? 'Alla recept' : sources.filter((_,i)=>checked[i]).join(', ') || 'Inga valda'
@@ -1634,7 +1697,7 @@ function mountApp(user, sync, resume) {
   }
   // Replay earlier reservations on copies. Only cooking ever consumes actual pantry lots.
   function availableStock(target, allowed, source = stock) {
-    const remaining = new Map(source.map((x) => [x.id, { ...x }]))
+    const remaining = new Map(source.filter(x=>usableLot(x,prefs?.allergy)).map((x) => [x.id, { ...x }]))
     const available = (ids) =>
       Array.from(remaining.values()).filter(
         (x) => x.q > 1e-8 && (!x.left || ids.includes(x.id))
@@ -1794,7 +1857,7 @@ function mountApp(user, sync, resume) {
   const ballExcluded = new Set()
   const ballSafe = () =>
     !ballBase.some((x) => prefs?.avoid.includes(x.name)) &&
-    !['Vete', 'Mjölk', 'Ägg'].some((a) => prefs?.allergy.includes(a))
+    !prefs?.allergy?.some(a=>ingredientRisks(ballBase).has(a))
   const batchOrder = {
     1: [100024, 100022, 100048, 100049, 100023],
     18: [100051, 100052, 100053, 100054, 100055, 100050],
@@ -2283,10 +2346,19 @@ function mountApp(user, sync, resume) {
   const prepDate = () => sunday?.start || shift(week, sunday?.day === 'Lördag' ? -2 : -1)
   // Use only recipes with a compatible prepared version. A roast substitution
   // is never inferred just because another cut of beef is on the menu.
+  function prepAllowed(k,i,shared) {
+    if(!prefs?.allergy?.length)return true
+    if(i<0 || blocked(k))return false
+    const d=publishedDishes[k]
+    const ingredients=preparedItems(i,500,{shared})
+    const steps=d.prep?.steps || d.meatballs?.steps || d.reuse?.steps || []
+    const risks=ingredientRisks([...ingredients,...(d.meatballs?.sides || [])],[],[prepHow(i,shared),...steps].filter(Boolean))
+    return !prefs.allergy.some(a=>risks.has(a))
+  }
   function taskType(k) {
     if(k==null || blocked(k))return -1
     const i=meatIndex(k)
-    if(i<0 || prefs.avoid.includes(roastNames[i]))return -1
+    if(i<0 || !prepAllowed(k,i) || prefs.avoid.includes(roastNames[i]))return -1
     if(i===0 && ingredientOf(k)?.cut!=='Rostbiff')return -1
     if(i===3 && (!ballSafe() || ingredientOf(k)?.cut!=='Nötfärs'))return -1
     return i
@@ -2778,7 +2850,7 @@ function mountApp(user, sync, resume) {
       if (k == null) continue
       const i = meatIndex(k),
         idx = reserved.indexOf(k)
-      if (i < 0 || idx < 0 || (dated && slots[j] !== k)) continue
+      if (i < 0 || idx < 0 || !prepAllowed(k,i,w.sunday.shared) || (dated && slots[j] !== k)) continue
       const date = shift(start, j),
         n = dateCount(date, w.people)
       const needed =
@@ -3134,7 +3206,7 @@ function mountApp(user, sync, resume) {
       (small ? 'För lite till hela middagen. ' : 'Ingen matchande middag. ') + tip + '</p>'
   }
   function reuseIdeas(x) {
-    if (mode !== 'smart') return ''
+    if (mode !== 'smart' || prefs?.allergy?.length) return ''
     const matches = eligible(checked).filter(k => {
       if (x.unit === 'portion') return recipes[k][0].toLowerCase() === x.name.toLowerCase()
       if (baseUnit(x.unit) !== 'g') return false
@@ -3153,6 +3225,9 @@ function mountApp(user, sync, resume) {
       ideas.slice(0, 3).map(k => escapeText(recipes[k][0])).join(' · ') + '</p>'
   }
   function leftoverChoices() {
+    if(prefs?.allergy?.length)return '<p translate="no" class="sub">'+(lang.en
+      ? 'With allergy filters on, leftovers are excluded because their ingredients are unknown. Check packaged foods and traces yourself.'
+      : 'Med allergifilter används inte rester eftersom innehållet är okänt. Kontrollera alltid förpackningar och spår av allergener.')+'</p>'
     const rows = availableStock(
       week,
       stock.filter((x) => x.left).map((x) => x.id)
@@ -3259,6 +3334,18 @@ function mountApp(user, sync, resume) {
       : (resume?.week ??
           (previewWeek || (weeks[transferred] ? transferred : current)))
   )
+  // An older saved plan may predate the current ingredient checks.
+  let hiddenAllergyMeals=false
+  if(prefs?.allergy?.length){
+    const conflict=(k,date)=>date>=today()&&!cooked[date]&&(
+      !!custom(k)||unreviewed.has(k)||allergyConflict(publishedDishes[k],prefs.allergy)
+    )
+    if(Object.entries(weeks).some(([start,w])=>w.plan.some((k,j)=>k!=null&&conflict(k,shift(start,j))))){
+      // Do not write to the user's cloud account just by opening the app.
+      hiddenAllergyMeals=true
+      invalidate(conflict)
+    }
+  }
   if (previewWeek || weeks[transferred]) page = 'week'
   if (prefs && !prefs.weeks) save()
   function prep(batches) {
@@ -3809,7 +3896,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const counts = new Map(
         ids.map((k) => [
           k,
-          shopping([k], people, stock, [], recipes, needs, today()).length,
+          shopping([k], people, stock.filter(x=>usableLot(x,prefs?.allergy)), [], recipes, needs, today()).length,
         ])
       )
       const rail = (name, list, pantry = false) =>
@@ -4989,7 +5076,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   function profilePage() {
     const summary = (values) =>
       values.length
-        ? values.slice(0, 3).map(x=>lang.en && values===prefs.allergy && x==='Soja'?'Soy':x).join(', ') +
+        ? values.slice(0, 3).map(x=>values===prefs.allergy?allergyLabel(x):x).join(', ') +
           (values.length > 3 ? ' +' + (values.length - 3) : '')
         : 'Inga val gjorda'
     return (
@@ -5308,7 +5395,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (next && nextDate <= limit) {
       const inventory = supplies(
         stock
-          .filter((x) => !x.left || next.confirmed.includes(x.id))
+          .filter((x) => usableLot(x,prefs?.allergy) && (!x.left || next.confirmed.includes(x.id)))
           .map((x) => ({ ...x, q: leftOver(x) / stockFactor(x) }))
       )
       next.plan.forEach((k, j) => {
@@ -5349,7 +5436,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           'link'
         )
       }
-      if (remaining > 0.0001) {
+      if (remaining > 0.0001 && usableLot(x,prefs?.allergy)) {
         const inventory = supplies([{ ...x, q: remaining / stockFactor(x) }])
         const small = x.left && x.unit === 'portion' && remaining < dateCount(now)
         const matches = small ? [] : candidates.filter(
@@ -5950,13 +6037,23 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         btn('modify', 'Ändra recept', 'cta') +
         btn('deleteRecipe', 'Ta bort recept')
     }
-    if (page.startsWith('recipe'))
+    if(page.startsWith('recipe') && prefs?.allergy?.length){
+      const warning=blocked(i)
+        ? (lang.en?'Excluded by your preferences or missing allergy information.':'Uteslutet av dina val eller ofullständiga allergenuppgifter.')
+        : (lang.en?'Check product labels, ingredients and traces every time.':'Kontrollera alltid innehåll och spår av allergener på förpackningen.')
+      html='<p role="note" translate="no" class="consent">'+warning+'</p>'+html
+    } else if (page.startsWith('recipe'))
       html +=
         custom(i) && prefs.allergy.length
           ? '<p>Allergener saknar verifiering. Receptet ingår inte i automatiska förslag när allergier är valda.</p>'
           : blocked(i)
             ? '<p>Matchar något du vill undvika. Ingår inte i menyförslag.</p>'
             : ''
+    if(hiddenAllergyMeals && (page==='week'||page==='home')){
+      html='<p role="status" class="consent" translate="no">'+(lang.en
+        ? 'Some planned dinners were excluded by the allergy filter. Check the empty days before saving changes.'
+        : 'Vissa planerade middagar har uteslutits av allergifiltret. Kontrollera tomma dagar innan du sparar ändringar.')+'</p>'+html
+    }
     const navPage = page.startsWith('recipe')
       ? ['home', 'week', 'stock'].includes(prev)
         ? prev
