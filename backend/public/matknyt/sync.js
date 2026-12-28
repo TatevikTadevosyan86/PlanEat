@@ -8,6 +8,7 @@ function familyLists(snapshot) {
 // are recalculated by the app from the cloud menu and the resulting pantry.
 function mergeFamilyLists(base, device, cloud) {
   const result = { ...cloud }
+  const purchases = []
   const same = (a,b) => JSON.stringify(a) === JSON.stringify(b)
   let applied = 0, skipped = 0
   for (const field of ['stock', 'extras']) {
@@ -28,6 +29,10 @@ function mergeFamilyLists(base, device, cloud) {
       return groups
     }
     const before = group(base[field]), local = group(device[field]), latest = group(cloud[field])
+    // Both devices assign a fresh lot ID when checking the same grocery.
+    // Pair only newly added shopping purchases, never existing or manual lots.
+    const concurrent = field === 'stock' ? (cloud.stock || []).filter(row =>
+      row.purchaseWeek && !before.has(row.id) && !local.has(row.id)) : []
     for (const k of new Set([...before.keys(), ...local.keys()])) {
       const old = before.get(k), edit = local.get(k), current = latest.get(k)
       if (same(old,edit) || same(edit,current)) continue
@@ -35,13 +40,24 @@ function mergeFamilyLists(base, device, cloud) {
         skipped++
         continue
       }
+      const purchase = edit?.[0]
+      if (!old && purchase?.purchaseWeek) {
+        const index = concurrent.findIndex(row =>
+          row.purchaseWeek === purchase.purchaseWeek && row.name === purchase.name)
+        if (index >= 0) {
+          concurrent.splice(index,1)
+          purchases.push(purchase.name)
+          skipped++
+          continue
+        }
+      }
       if (edit) latest.set(k,edit)
       else latest.delete(k)
       applied++
     }
     if (latest.size || cloud[field]) result[field] = [...latest.values()].flat()
   }
-  return { result, applied, skipped }
+  return { result, applied, skipped, purchases }
 }
 
 async function createSync(user, request) {
@@ -170,14 +186,20 @@ async function createSync(user, request) {
         location.reload()
       })
       if (dirty && shared && baseLists) {
-        const { result, applied, skipped } = mergeFamilyLists(baseLists, JSON.parse(state), remote.state)
+        const { result, applied, skipped, purchases } = mergeFamilyLists(baseLists, JSON.parse(state), remote.state)
         const en = globalThis.matknytLocale?.en
+        if (purchases.length) {
+          const names = purchases.join(', ')
+          info.textContent += en
+            ? ` Both checked off ${names}. The family quantity will be kept. If you bought extra, add it separately.`
+            : ` Båda har bockat av ${names}. Familjens mängd behålls. Lägg till eventuella extra inköp separat.`
+        }
         if (applied) button(en ? 'Keep shopping & pantry edits' : 'Behåll inköp och skafferi', () => {
           if (!navigator.onLine) return alert(en ? 'Reconnect to sync your edits.' : 'Anslut till internet för att synka ändringarna.')
           if (!checkTab()) return
           const message = en
-            ? `Keep ${applied} shopping and pantry changes? The family’s allergies and menu will stay. Conflicting items skipped: ${skipped}. Other offline edits will be lost.`
-            : `Behåll ${applied} ändringar i inköpslistan och skafferiet? Familjens allergier och meny behålls. Överhoppade konflikter: ${skipped}. Övriga offlineändringar försvinner.`
+            ? `Keep ${applied} shopping and pantry ${applied === 1 ? "change" : "changes"}? The family’s allergies and menu will stay. Conflicting items skipped: ${skipped}. Other offline edits will be lost.`
+            : `Behåll ${applied} ${applied === 1 ? "ändring" : "ändringar"} i inköpslistan och skafferiet? Familjens allergier och meny behålls. Överhoppade konflikter: ${skipped}. Övriga offlineändringar försvinner.`
           if (!confirm(message) || !checkTab()) return
           // Queue against exactly the version we compared. Another owner
           // update will conflict again, even if the app closes during reload.
