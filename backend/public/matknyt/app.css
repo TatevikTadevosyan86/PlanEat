@@ -2554,3 +2554,19 @@ dialog.moveSheet {padding:20px;max-height:85dvh;overflow:auto}
 .consent input,.privacyForm input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#305947}
 .consent [role=alert],.privacyForm [role=alert]{color:#963d25}
 .welcome .privacyLink {font-size:13px;text-align:center;padding:6px;min-height:32px}
+
+.familyOffline:not([hidden]) {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 8;
+  max-width: 540px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 10px 16px 11px 20px;
+  background: #fff0d9;
+  box-shadow: inset 4px 0 #ba581b;
+  color: #553410;
+  font: 500 14px/1.4 var(--ui);
+}
+.familyOffline strong { display: block; font-weight: 750; margin-bottom: 2px; }
+html:has(.familyOffline:not([hidden])) { scroll-padding-top: calc(132px + env(safe-area-inset-top, 0px)); }

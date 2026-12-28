@@ -23,7 +23,43 @@ async function createSync(user, request) {
     connected = false
   const bar = document.createElement('div')
   bar.className = 'syncBar'
+  bar.hidden = true
   main.before(bar)
+  const shared = !!user.family.active
+  const notice = document.createElement('div')
+  notice.className = 'familyOffline'
+  notice.hidden = true
+  notice.setAttribute('translate','no')
+  notice.setAttribute('role','status')
+  notice.setAttribute('aria-atomic','true')
+  if (shared) bar.before(notice)
+  let connection = 0, checkedConnection = 0
+  function showNotice() {
+    if (!shared) return
+    const en = globalThis.matknytLocale?.en
+    const offline = !navigator.onLine
+    const title = offline
+      ? (en ? 'You’re offline' : 'Du är offline')
+      : (en ? 'Family updates pending' : 'Väntar på familjens uppdateringar')
+    const text = en
+      ? 'Your family’s allergy settings and weekly menu may have changed.'
+      : 'Familjens allergival och veckomeny kan ha ändrats.'
+    const heading = document.createElement('strong')
+    heading.textContent = title
+    notice.replaceChildren(heading, text + (offline
+      ? (en ? ' Reconnect to check for updates.' : ' Anslut till internet för att hämta ändringar.')
+      : ''))
+    notice.hidden = false
+  }
+  function offlineFamily() {
+    connection++
+    showNotice()
+    if (!remote && !stale) bar.hidden = true
+  }
+  if (shared) {
+    window.addEventListener('offline', offlineFamily)
+    if (!navigator.onLine) offlineFamily()
+  }
   const synced = 'Synkad'
   let status = ''
   let view, pending, retry
@@ -50,6 +86,9 @@ async function createSync(user, request) {
     display(synced)
   }
   function display(text, warning = false) {
+    if (shared && text === synced && navigator.onLine &&
+        checkedConnection === connection && !dirty && !pending && !remote && !stale)
+      notice.hidden = true
     status = text
     bar.hidden = !warning
     bar.replaceChildren()
@@ -127,8 +166,10 @@ async function createSync(user, request) {
     )
   }
   async function run(initial = false) {
+    if (shared && !navigator.onLine) return
     if (busy || remote || !checkTab()) return
     if (pending) return applyPending()
+    const started = connection
     busy = true
     display('Synkar…')
     try {
@@ -138,6 +179,7 @@ async function createSync(user, request) {
         if (result !== null && !Number.isSafeInteger(result?.revision))
           throw Error()
         connected = true
+        checkedConnection = started
         if (result && result.revision !== revision) {
           if (!result.state) throw Error()
           if (JSON.stringify(result.state) === state || (initial && !dirty)) {
@@ -174,6 +216,7 @@ async function createSync(user, request) {
         if (!checkTab()) return
         if (result?.revision !== revision + 1) throw Error()
         revision = result.revision
+        checkedConnection = started
         dirty = state !== sending
         persist()
       }
@@ -192,7 +235,8 @@ async function createSync(user, request) {
         user.family.denied()
         return
       }
-      if (!stale)
+      if (shared && !stale) showNotice()
+      if (!stale && (!shared || navigator.onLine))
         display(
           {
             400: 'Kunde inte synka. Kontrollera innehållet och undvik tecknen < och >.',
@@ -205,18 +249,26 @@ async function createSync(user, request) {
         )
     } finally {
       busy = false
+      if (shared && started !== connection && navigator.onLine && !stale) void run()
     }
   }
-  if (!navigator.onLine && local)
+  if (!navigator.onLine && local && !shared)
     display('Offline · Ändringar sparas på enheten tills du är online.', true)
   // A returning user already passed /me. Reconcile cached personal data
   // through the normal conflict-aware path without blocking the first screen.
   else if (local && meta?.revision && !user.family.active) void run()
   else await run(true)
   if (stale) return null
-  window.addEventListener('online', () => run())
+  window.addEventListener('online', () => {
+    if (shared && !notice.hidden) showNotice()
+    run()
+  })
+  if (shared && navigator.onLine && checkedConnection !== connection) void run()
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) run()
+    if (!document.hidden) {
+      if (shared && !navigator.onLine) showNotice()
+      run()
+    }
   })
   setInterval(() => {
     if (!document.hidden) run()
