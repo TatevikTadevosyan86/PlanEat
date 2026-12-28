@@ -9,6 +9,7 @@ function familyLists(snapshot) {
 function mergeFamilyLists(base, device, cloud) {
   const result = { ...cloud }
   const purchases = []
+  const pairs = []
   const same = (a,b) => JSON.stringify(a) === JSON.stringify(b)
   let applied = 0, skipped = 0
   for (const field of ['stock', 'extras']) {
@@ -45,7 +46,8 @@ function mergeFamilyLists(base, device, cloud) {
         const index = concurrent.findIndex(row =>
           row.purchaseWeek === purchase.purchaseWeek && row.name === purchase.name)
         if (index >= 0) {
-          concurrent.splice(index,1)
+          const [family] = concurrent.splice(index,1)
+          pairs.push({family, mine: purchase})
           purchases.push(purchase.name)
           skipped++
           continue
@@ -57,7 +59,111 @@ function mergeFamilyLists(base, device, cloud) {
     }
     if (latest.size || cloud[field]) result[field] = [...latest.values()].flat()
   }
-  return { result, applied, skipped, purchases }
+  return { result, applied, skipped, purchases, pairs }
+}
+
+function reviewPurchases(pairs, result, skipped, commit) {
+  const lang = globalThis.matknytLocale
+  const t = (sv,en) => lang.en ? en : sv
+  const unit = u => lang.en && u === 'st' ? 'pcs' : u
+  const amount = (q,u) => {
+    if (q>=1000 && Number.isInteger(q) && (u==='g'||u==='ml')) {
+      q/=1000
+      u=u==='g'?'kg':'l'
+    }
+    return Number(q).toLocaleString(lang.locale,{maximumFractionDigits:3})+' '+unit(u)
+  }
+  const box = document.createElement('dialog')
+  box.className = 'purchaseReview'
+  box.translate = false
+  box.setAttribute('aria-labelledby','purchaseHeading')
+  function add(parent,tag,text) {
+    const node = document.createElement(tag)
+    if (text !== undefined) node.textContent = text
+    parent.append(node)
+    return node
+  }
+  const form = add(box,'form')
+  add(form,'h2',t('Har ni köpt samma vara?','Did you buy the same item?')).id='purchaseHeading'
+  const reads = pairs.map(({family,mine},i)=>{
+    const group = add(form,'fieldset')
+    add(group,'legend',lang.en ? lang.translate(mine.name) : mine.name)
+    for (const [label,row] of [[t('Du','You'),mine],[t('Familjen','Family'),family]]) {
+      add(group,'p',label+' · '+amount(row.q,row.unit)+(row.expiry ? ' · '+row.expiry : ''))
+    }
+    const u = baseUnit(family.unit)
+    const total = u === baseUnit(mine.unit)
+      ? amount(family.q*factors[family.unit]+mine.q*factors[mine.unit],u)
+      : amount(family.q,family.unit)+' + '+amount(mine.q,mine.unit)
+    function option(value,label) {
+      const line = add(group,'label')
+      const input = add(line,'input')
+      input.type='radio'
+      input.name='choice'+i
+      input.value=value
+      input.checked=value==='same'
+      line.append(label)
+      return input
+    }
+    option('same',t('Samma köp','Same purchase')+' · '+amount(family.q,family.unit))
+    const both = option('both',t('Två separata köp','Two purchases')+' · '+total)
+    const custom = option('custom',t('Annan mängd','Different total'))
+    const edit = add(group,'div')
+    const label = add(edit,'label',t('Totalt','Total'))
+    const qty = add(label,'input')
+    qty.inputMode='decimal'
+    qty.required=true
+    qty.name='total'+i
+    const measure = add(edit,'select')
+    measure.setAttribute('aria-label',t('Enhet','Unit'))
+    const units = base => base==='g' ? ['g','kg'] : base==='ml' ? ['ml','dl','l'] : [base]
+    for (const v of new Set([...units(u),...units(baseUnit(mine.unit))]))
+      measure.add(new Option(unit(v),v))
+    measure.value=family.unit
+    const dates = [...new Set([family.expiry,mine.expiry].filter(Boolean))].sort()
+    const dateLabel = add(group,'label',t('Behåll datum','Keep date'))
+    const date = add(dateLabel,'select')
+    for (const d of dates) date.add(new Option(d,d))
+    function update() {
+      edit.hidden=qty.disabled=!custom.checked
+      dateLabel.hidden=both.checked || dates.length<2
+      const raw=qty.value.trim().replace(',','.')
+      const valid=/^\d+(\.\d{1,3})?$/.test(raw) && +raw>0 && +raw<=1000000 &&
+        (!['st','portion'].includes(measure.value) || Number.isInteger(+raw))
+      qty.setCustomValidity(valid ? '' : t('Ange en giltig mängd. Använd heltal för styck.','Enter a valid quantity. Use whole numbers for pieces.'))
+    }
+    group.onchange=group.oninput=update
+    update()
+    return stock=>{
+      if (both.checked) return stock.push(mine)
+      const index=stock.findIndex(x=>x.id===family.id)
+      const row={...family,expiry:date.value || ''}
+      if (custom.checked) {
+        row.q=Number(qty.value.trim().replace(',','.'))
+        row.unit=measure.value
+      }
+      stock[index]=row
+    }
+  })
+  add(form,'p',t('Familjens allergier och meny behålls. Övriga offlineändringar utanför inköp och skafferi försvinner.',
+    'Family allergies and menu stay unchanged. Offline edits outside shopping and pantry will be lost.'))
+  if (skipped) add(form,'p',t('Andra konflikter som hoppas över','Other conflicts skipped')+' · '+skipped)
+  add(form,'button',t('Bekräfta och synka','Confirm and sync')).className='cta'
+  const cancel=add(form,'button',t('Avbryt','Cancel'))
+  cancel.type='button'
+  cancel.className='link'
+  cancel.onclick=()=>box.close()
+  form.onsubmit=e=>{
+    e.preventDefault()
+    if (!box.open) return
+    const stock=result.stock.slice()
+    for(const read of reads) read(stock)
+    box.close()
+    commit({...result,stock})
+  }
+  box.onclose=()=>box.remove()
+  document.body.append(box)
+  box.showModal()
 }
 
 async function createSync(user, request) {
@@ -186,29 +292,30 @@ async function createSync(user, request) {
         location.reload()
       })
       if (dirty && shared && baseLists) {
-        const { result, applied, skipped, purchases } = mergeFamilyLists(baseLists, JSON.parse(state), remote.state)
+        const { result, applied, skipped, pairs } = mergeFamilyLists(baseLists, JSON.parse(state), remote.state)
         const en = globalThis.matknytLocale?.en
-        if (purchases.length) {
-          const names = purchases.join(', ')
-          info.textContent += en
-            ? ` Both checked off ${names}. The family quantity will be kept. If you bought extra, add it separately.`
-            : ` Båda har bockat av ${names}. Familjens mängd behålls. Lägg till eventuella extra inköp separat.`
+        const captured=raw, snapshot=remote
+        function commit(merged) {
+          if (!navigator.onLine) return alert(en ? 'Reconnect to sync your edits.' : 'Anslut till internet för att synka ändringarna.')
+          if (!checkTab() || captured!==raw || snapshot!==remote) return
+          baseLists = familyLists(remote.state)
+          baseAllergy = remote.state.allergy || []
+          revision = remote.revision
+          state = JSON.stringify(merged)
+          persist()
+          location.reload()
         }
-        if (applied) button(en ? 'Keep shopping & pantry edits' : 'Behåll inköp och skafferi', () => {
+        if (pairs.length) {
+          info.textContent += en ? ' Review possible duplicate purchases.' : ' Granska möjliga dubbelköp.'
+          button(en ? 'Review purchases' : 'Granska inköp', ()=>
+            reviewPurchases(pairs,result,skipped-pairs.length,commit))
+        } else if (applied) button(en ? 'Keep shopping & pantry edits' : 'Behåll inköp och skafferi', () => {
           if (!navigator.onLine) return alert(en ? 'Reconnect to sync your edits.' : 'Anslut till internet för att synka ändringarna.')
           if (!checkTab()) return
           const message = en
             ? `Keep ${applied} shopping and pantry ${applied === 1 ? "change" : "changes"}? The family’s allergies and menu will stay. Conflicting items skipped: ${skipped}. Other offline edits will be lost.`
             : `Behåll ${applied} ${applied === 1 ? "ändring" : "ändringar"} i inköpslistan och skafferiet? Familjens allergier och meny behålls. Överhoppade konflikter: ${skipped}. Övriga offlineändringar försvinner.`
-          if (!confirm(message) || !checkTab()) return
-          // Queue against exactly the version we compared. Another owner
-          // update will conflict again, even if the app closes during reload.
-          baseLists = familyLists(remote.state)
-          baseAllergy = remote.state.allergy || []
-          revision = remote.revision
-          state = JSON.stringify(result)
-          persist()
-          location.reload()
+          if (confirm(message)) commit(result)
         })
       }
       if (dirty && !shared)
