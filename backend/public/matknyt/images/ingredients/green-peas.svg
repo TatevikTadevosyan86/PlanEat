@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<defs><g id="pea"><circle r="6.8" fill="#39703b"/><circle cx="-.6" cy="-1" r="5.9" fill="#8aba50"/><ellipse cx="-2.4" cy="-3.3" rx="2.4" ry="1.5" fill="#d2e89b"/></g></defs>
+<path d="M3 32C7 17 20 7 39 7L45 3L43 10Q41 33 11 36Z" fill="#32633d"/>
+<path d="M4 31Q12 11 40 9Q32 26 4 31" fill="#b3d66f"/>
+<use href="#pea" x="33" y="15"/><use href="#pea" x="22" y="21"/><use href="#pea" x="12" y="28"/>
+<path d="M4 32Q28 28 42 10Q35 36 4 34" fill="#5a963e"/>
+<use href="#pea" x="36" y="34"/><use href="#pea" x="22" y="39"/>
+</svg>

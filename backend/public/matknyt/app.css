@@ -2599,3 +2599,8 @@ dialog.purchaseReview {
 .packageSheet .stockform select,.packageSheet .stockform input[type=date] { width:100%; min-width:0; font-size:16px }
 .packageSheet .stockform label:has(input[type=checkbox]) { padding:8px; line-height:1.35 }
 .packageSheet .stockform input[type=checkbox] { flex:none; width:20px; height:20px }
+.A .dateFilters { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 }
+.A .dateFilters:empty {display:none}
+.A .dateFilters button.expiry { border:1px solid transparent; margin:0; min-height:40px; padding:7px 10px; white-space:normal; font-size:13px }
+.A .dateFilters button[aria-pressed=true] {border-color:currentColor}
+.A .expiry.past {color:#893321;background:#fbe2db}

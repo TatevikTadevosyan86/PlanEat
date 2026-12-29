@@ -1,5 +1,5 @@
-const appBuild = '7c6773fc085e2131'
-const appVersion = '1.12.0'
+const appBuild = '7872f341b299a0e2'
+const appVersion = '1.12.1'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -77,7 +77,7 @@ const allergyLabel = x => lang.en ? allergyLabels[x] || x : x
 const allergyRules = [
   ['Vete',/vete|bröd|baguette|bulgur|couscous|filodeg|fusilli|gnocchi|gyozaplatt|lasagneplatt|makaron|pajdeg|panko|pizzadeg|spaghetti|tagliatelle|chapati|dumplingsark|ramennud|äggnud|tortillabröd|soja|kecap|gochujang|doubanjiang|misopasta|färska köttbullar|\bpasta\b|\bpastan\b/],
   ['Gluten',/havre|råg|kornmjöl|kornmalt|dinkel/],
-  ['Mjölk',/mjölk|grädde|gräddfil|smör|yoghurt|kvarg|keso|crème fra[iî]che|mozzarella|parmesan|pecorino|halloumi|cheddar|fetaost|salladsost|färskost|texmexost|ädelost|\bost(en)?\b|färska köttbullar|pajdeg|gnocchi/],
+  ['Mjölk',/mjölk|grädde|gräddfil|smör|yoghurt|kvarg|keso|cottage cheese|crème fra[iî]che|mozzarella|parmesan|pecorino|halloumi|cheddar|fetaost|salladsost|färskost|texmexost|ädelost|\bost(en)?\b|färska köttbullar|pajdeg|gnocchi/],
   ['Ägg',/(^|[^a-zåäö])ägg|majonnäs|gnocchi|gyozaplatt|färska köttbullar|pajdeg|tagliatelle|fusilli|spaghetti|lasagneplatt|makaron|\bpasta\b|\bpastan\b|hamburgerbröd/],
   ['Soja',/soja|tofu|miso|kecap|gochujang|doubanjiang|kimchi/],
   ['Jordnötter',/jordnöt/],
@@ -623,14 +623,14 @@ function expiryBadge(date) {
           : 'later'
   const relative =
     daysLeft === 1
-      ? 'Imorgon · '
+      ? (lang.en?'Tomorrow · ':'Imorgon · ')
       : daysLeft > 1 && daysLeft <= 3
-        ? 'Om ' + daysLeft + ' dagar · '
+        ? (lang.en?'In '+daysLeft+' days · ':'Om ' + daysLeft + ' dagar · ')
         : ''
   return (
     '<br><span class="expiry ' +
     tone +
-    '">' +
+    '" translate="no">' +
     relative +
     expiryLabel(date) +
     '</span>'
@@ -639,7 +639,7 @@ function expiryBadge(date) {
 function expiryLabel(date) {
   if (!date) return ''
   const prefix =
-    date < today() ? 'Datum passerat · ' : date === today() ? 'Idag · ' : ''
+    date < today() ? (lang.en?'Date passed · ':'Datum passerat · ') : date === today() ? (lang.en?'Today · ':'Idag · ') : ''
   return (
     prefix +
     new Date(date).toLocaleDateString(lang.locale, {
@@ -1000,7 +1000,8 @@ function mountApp(user, sync, resume) {
               : `<img src="images/recipes/${recipes[i][1]}.png" alt="${recipes[i][0]}">`
   function plannedMinutes(i, action) {
     const day = /^dinnerDay([0-6])$/.exec(action)
-    if (day && sundayFor(i, dateAt(+day[1]))) {
+    const batch=day && sundayFor(i,dateAt(+day[1]))
+    if (batch && !(batch.done && batch.covered<batch.n)) {
       const dish = publishedDishes[i]
       return dish?.prep?.minutes || dish?.meatballs?.minutes || recipes[i][2]
     }
@@ -1239,6 +1240,11 @@ function mountApp(user, sync, resume) {
       ...step,text:servingText(k,step.text,ratio),
       scratch:step.scratch && servingText(k,step.scratch,ratio)
     })) : [{text:'Använd de färdiga portionerna från skafferiet.'}]
+    const batch=sundayFor(k,detailDate)
+    if(ratio && batch?.savedLot && batch.covered<detailCount()){
+      const how=prepHow(batch.i,batch.shared)
+      sequence.unshift({text:partialMessage(batch,detailCount())+' '+(lang.en?lang.translate(how):how)})
+    }
     if (!video && !sequence.length) return '<p>Inga instruktioner tillagda.</p>'
     return (
       '<div class="cookHeading"><h2>Gör så här</h2><label><input type="checkbox" role="switch" data-awake>Håll skärmen vaken</label></div><p class="cookStatus" data-status role="status"></p>' +
@@ -1559,7 +1565,7 @@ function mountApp(user, sync, resume) {
     const usedMeals = fixed.slice()
     const pending = new Set(requested())
     // Ignore any previous week's batches and side overrides while pricing a replacement.
-    const assignedElsewhere = new Set(savedReservations().filter(r=>r.date<week || r.date>=shift(week,7)).map(r=>r.savedLot.id))
+    const assignedElsewhere = new Set(savedReservations().filter(r=>r.date<week || r.date>=shift(week,7)).flatMap(r=>r.packages.map(x=>x.id)))
     const packages = stock.filter(x=>x.prepLot && !assignedElsewhere.has(x.id)).sort((a,b)=>byDate(a.expiry,b.expiry))
     trialPackages=mode==='smart'?packages:[]
     const prior = {sunday, originalsOnly}
@@ -1641,7 +1647,7 @@ function mountApp(user, sync, resume) {
                   date
                 )
               : null
-          if(trial && matchingPackage(packages,k,date,dateCount(date))) trial.score+=6
+          if(trial && matchingPackages(packages,k,date,dateCount(date)).length) trial.score+=6
           return { k, trial, score: dinnerScore(k, j, trial) }
         })
         ranked.sort((a, b) => {
@@ -1656,9 +1662,9 @@ function mountApp(user, sync, resume) {
         })
         const meal = ranked[0]?.k ?? ids[0]
         if (mode === 'smart') {
-          const pack=matchingPackage(packages,meal,date,dateCount(date))
+          const packs=matchingPackages(packages,meal,date,dateCount(date))
           allocate(meal, dateCount(date), remaining, recipes, needs, date)
-          if(pack)packages.splice(packages.indexOf(pack),1)
+          for(const pack of packs)packages.splice(packages.indexOf(pack),1)
         }
         usedMeals.push(meal)
         pending.delete(preferenceKey(meal))
@@ -2988,23 +2994,37 @@ function mountApp(user, sync, resume) {
   }
   // Saved packages stay in inventory until cooking. Recompute reservations in
   // date order so both devices reach the same result after a move or swap.
-  function matchingPackage(pool,k,date,n) {
-    if (!pool.length || !publishedDishes[k] || blocked(k)) return
+  function matchingPackages(pool,k,date,n) {
+    if (!pool.length || !publishedDishes[k] || blocked(k)) return []
     const i=taskType(k)
-    if(i<0)return
+    if(i<0)return []
     const raw=taskGrams(k,0,n)
-    return pool.find(x=>{
+    const matches=[]
+    let remaining=raw
+    for(const x of pool){
       const b=x.prepLot
-      return b.index===i && b.raw===raw && b.date<=date &&
+      if(b.index!==i || !(b.raw>0 && b.raw<=remaining) || x.unit!=='portion' || !(x.q>0))continue
+      // A shared mince mix or sauce may have different ingredients.
+      const first=matches[0]?.prepLot
+      if(first && (first.shared?.mix!==b.shared?.mix || first.shared?.sauce!==b.shared?.sauce))continue
+      if(b.date<=date &&
         (!x.expiry || x.expiry>=date) && usableLot(x,prefs?.allergy) &&
         prepAllowed(k,i,b.shared) && !b.ingredients.some(name=>
-          prefs?.avoid?.some(a=>foodKey(canonicalFood(a))===foodKey(canonicalFood(name))))
-    })
+          prefs?.avoid?.some(a=>foodKey(canonicalFood(a))===foodKey(canonicalFood(name))))){
+        matches.push(x)
+        remaining-=b.raw
+        if(!remaining)break
+      }
+    }
+    return matches
   }
-  function reservation(x,k,date,n) {
+  function reservation(packages,k,date,n) {
+    const x=packages[0]
     const b=x.prepLot
-    return {date,k,n,i:b.index,raw:b.raw,reservedRaw:b.raw,covered:n,done:true,
-      shared:b.shared,prep:b.date,savedLot:x,freeze:x.storage==='freezer',thaw:shift(date,-1)}
+    const raw=taskGrams(k,0,n)
+    const reservedRaw=packages.reduce((sum,p)=>sum+p.prepLot.raw,0)
+    return {date,k,n,i:b.index,raw,reservedRaw,covered:n*reservedRaw/raw,done:true,
+      shared:b.shared,prep:b.date,savedLot:x,packages,freeze:packages.some(p=>p.storage==='freezer'),thaw:shift(date,-1)}
   }
   function savedReservations() {
     const pool=stock.filter(x=>x.prepLot).sort((a,b)=>byDate(a.expiry,b.expiry))
@@ -3018,10 +3038,10 @@ function mountApp(user, sync, resume) {
         const date=shift(start,j)
         if(k==null||date<today()||cooked[date]||scheduled.has(date))return
         const n=dateCount(date,w.people)
-        const x=matchingPackage(pool,k,date,n)
-        if(!x)return
-        pool.splice(pool.indexOf(x),1)
-        result.push(reservation(x,k,date,n))
+        const packs=matchingPackages(pool,k,date,n)
+        if(!packs.length)return
+        for(const x of packs)pool.splice(pool.indexOf(x),1)
+        result.push(reservation(packs,k,date,n))
       })
     }
     return result
@@ -3031,8 +3051,8 @@ function mountApp(user, sync, resume) {
     const start = shift(date, -((new Date(date).getUTCDay() + 6) % 7))
     if(trialPackages && start===week){
       const n=dateCount(date)
-      const pack=matchingPackage(trialPackages,k,date,n)
-      return pack && reservation(pack,k,date,n)
+      const packs=matchingPackages(trialPackages,k,date,n)
+      return packs.length ? reservation(packs,k,date,n) : undefined
     }
     const w = start === week ? { plan, sunday, people } : weeks[start]
     return sundayRows(start, w).find((r) => r.date === date && r.k === k) ||
@@ -4285,7 +4305,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   }
   function recipeHeader(k) {
     const r = recipes[k]
-    const timing = detailSide(k)?.minutes
+    const prep=sundayFor(k,detailDate)
+    const timing = prep?.done && prep.covered<detailCount()
+      ? 'Ca '+r[2]+' min · '
+      : detailSide(k)?.minutes
       ? 'Ca ' + detailSide(k).minutes + ' min · '
       : sundayFor(k, detailDate) && publishedDishes[k]?.prep
         ? 'Ca ' + publishedDishes[k].prep.minutes + ' min · '
@@ -4483,7 +4506,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   el.addEventListener('focusin', () => requestAnimationFrame(revealQuantity))
   // One picker for recipe rows, pantry lots, leftovers and shopping extras.
   const foodSelector = '[name=food], [name=product], .ingredient input[aria-label="Ingrediens"]'
-  let activeFood, suggestionBox
+  let activeFood, suggestionBox, pendingFoodTap
   function showPieceEstimate(){
     const note=el.querySelector('[data-piece-estimate]')
     if(!note) return
@@ -4572,10 +4595,17 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   }
   el.addEventListener('focusin',e=>{
     if(e.target.matches(foodSelector)) showFoods(e.target)
+    else if(pendingFoodTap && suggestionBox) return
     else if(!suggestionBox?.contains(e.target)) closeFood()
   })
   el.addEventListener('pointerdown',e=>{
-    if(e.target!==activeFood && !suggestionBox?.contains(e.target)) closeFood()
+    // Do not move the tapped control between pointerdown and click.
+    pendingFoodTap=!!suggestionBox && e.target!==activeFood && !suggestionBox.contains(e.target)
+  },true)
+  el.addEventListener('pointercancel',()=>{pendingFoodTap=false},true)
+  el.addEventListener('click',e=>{
+    pendingFoodTap=false
+    if(e.target!==activeFood && !suggestionBox?.contains(e.target) && !e.target.closest('label')?.contains(activeFood))closeFood()
   },true)
   el.addEventListener('keydown',e=>{
     if(!suggestionBox) return
@@ -4765,7 +4795,20 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         .map(k=>option(k,value,storageName(k)||(lang.en?'Unspecified':'Ej angivet'))).join('')+'</select></label>'
   }
   function visibleStock(x) {
+    if(storageFilter==='soon')return !!x.expiry && x.expiry>=today() && x.expiry<=shift(today(),3)
+    if(storageFilter==='past')return !!x.expiry && x.expiry<today()
     return !isWater(x.name) && (storageFilter==='all'||(storageFilter==='leftovers'?x.left:x.storage===storageFilter))
+  }
+  function dateFilters() {
+    const dated=stock.filter(x=>!isWater(x.name)&&x.expiry)
+    const past=dated.filter(x=>x.expiry<today()).length
+    const soon=dated.filter(x=>x.expiry>=today()&&x.expiry<=shift(today(),3)).length
+    return '<div class="dateFilters" translate="no">'+[
+      ['soon',soon,lang.en?'Due within 3 days':'Går ut inom 3 dagar'],
+      ['past',past,lang.en?'Date passed':'Datum passerat']
+    ].filter(([,n])=>n).map(([k,n,title])=>
+      '<button class="expiry '+k+'" data-action="storage-'+(storageFilter===k?'all':k)+'" aria-pressed="'+(k===storageFilter)+'">'+title+' · '+n+'</button>'
+    ).join('')+'</div>'
   }
   function prepCard(x,j,reservation) {
     const b=x.prepLot
@@ -4934,6 +4977,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   function productInfo(name) {
     const key=foodKey(name)
     const category=foodIndex.get(key)?.category
+    if(['grona artor','frysta artor','artor','green peas'].includes(key))return [category??0,'green-peas']
+    if(['keso','cottage cheese','cottage chees'].includes(key))return [category??2,'cottage-cheese']
+    if(['notbringa','oxbringa','beef brisket'].includes(key))return [category??1,'brisket']
     if (['rodbeta','rodbetor'].includes(key)) return [category??0,'beetroot']
     if (['kikartor','kokta kikartor','kikarta'].includes(key)) return [category??4,'chickpeas']
     if (['ost','skivad ost','ostskivor','ostskiva'].includes(key)) return [category??2,'sliced-cheese']
@@ -4962,6 +5008,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       icon +
       '.svg"></span>'
     )
+  }
+  function partialMessage(row,n) {
+    const extra=n-row.covered
+    const amount=fmt(Math.round(row.raw*extra/row.n),'g')
+    const portions=Number.isInteger(extra) && !byPortion(row.i)
+      ? (lang.en?' ('+amount+' raw weight)':' ('+amount+' råvikt)'):''
+    if(!Number.isInteger(extra))return lang.en?'Prepare another '+amount+' (raw weight).':'Tillaga ytterligare '+amount+' (råvikt).'
+    return lang.en
+      ? row.covered+' of '+n+' servings ready. Prepare '+extra+' more'+portions+'.'
+      : row.covered+' av '+n+' portioner klara. Tillaga '+extra+' till'+portions+'.'
   }
   function recipeStock(k) {
     const people = detailCount()
@@ -4994,14 +5050,15 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       : ''
     return (
       '<div class="recipeStock"><h2>Ingredienser</h2>' +
-      (prepRow?.savedLot ? '<p class="batch" translate="no">'+
-        (lang.en?'Use the saved package':'Använd den sparade förpackningen')+' · '+storageName(prepRow.savedLot.storage)+
-        ' · '+escapeText(lang.en?lang.translate(prepRow.savedLot.name):prepRow.savedLot.name)+'</p>' : '') +
+      (prepRow?.savedLot ? '<div class="batch" translate="no">'+
+        prepRow.packages.map(x=>storageName(x.storage)+' · '+escapeText(lang.en?lang.translate(x.name):x.name)+' · '+fmt(x.q,'portion').replace('portioner',lang.en?'servings':'portioner')).join('<br>')+
+        (prepRow.covered<people?'<p><b>'+partialMessage(prepRow,people)+'</b></p>'+
+          (lang.en?'Prepare sides for everyone.':'Tillaga tillbehören för alla.'):'')+'</div>' : '') +
       leftovers +
-      (prepRow?.done && prepRow.covered < people
+      (prepRow?.done && !prepRow.savedLot && prepRow.covered < people
         ? '<p class="batch">Delvis förberett. Tillaga ytterligare ' + fmt(prepRow.raw-prepRow.reservedRaw,'g') + ' (råvikt) enligt Laga från grunden. Mängderna nedan gäller det som återstår.</p>'
         : '') +
-      (sundayFor(k, detailDate) && publishedDishes[k]?.prep
+      (prepRow?.savedLot && prepRow.covered<people ? '' : sundayFor(k, detailDate) && publishedDishes[k]?.prep
         ? '<div class="batch">Använd helgens förberedelse · ' +
           (sundayFor(k, detailDate).shared?.sauce && meatIndex(k) === 17
             ? 'Färdig köttfärssås'
@@ -5480,8 +5537,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         date,
         true
       )
-      const pack=sundayFor(k,date)?.savedLot
-      if(pack && count>0)used.push({stockId:pack.id,name:pack.name,amount:pack.q,unit:pack.unit,date:pack.expiry,left:true})
+      const packs=sundayFor(k,date)?.packages||[]
+      for(const pack of packs)if(count>0)used.push({stockId:pack.id,name:pack.name,amount:pack.q,unit:pack.unit,date:pack.expiry,left:true})
       if(servingSide?.use!==side?.use || !(n>0) || !snapshot?.followed && fields.followed.disabled)fields.followed.checked=false
       servingSide = side
       snapshot=n>0?portionSnapshot(k,date,{side,used},true):null
@@ -6114,6 +6171,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const reservations=savedReservations()
       html =
         '<h1>Skafferi</h1>' +
+        dateFilters()+
         '<div class="storageFilters" translate="no">'+['all','fridge','freezer','cupboard','leftovers'].map(k=>
           '<button data-action="storage-'+k+'" aria-pressed="'+(k===storageFilter)+'">'+storageName(k)+'</button>').join('')+'</div>'+
         (storageFilter!=='all'&&!stock.some(visibleStock)?'<p class="sub" translate="no">'+
@@ -6125,9 +6183,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               'Börja med en råvara eller gårdagens rester. Smart använder det du har när du planerar veckan.'
             )
           : '') +
-        btn('new', '＋ Lägg till ingrediens', 'cta') +
+        (storageFilter==='leftovers'?'':btn('new', '＋ Lägg till ingrediens', 'cta')) +
         btn('left', '＋ Lägg till rester', 'cta leftoverAction') +
-        stock.map((x,j)=>x.prepLot&&visibleStock(x)?prepCard(x,j,reservations.find(r=>r.savedLot.id===x.id)):'').join('')+
+        stock.map((x,j)=>x.prepLot&&visibleStock(x)?prepCard(x,j,reservations.find(r=>r.packages.includes(x))):'').join('')+
         [false, true]
           .filter((left) => stock.some((x) => !x.prepLot && x.left === left && visibleStock(x)))
           .map(
@@ -6166,7 +6224,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             )
             .join('')}</select></label></div>
           <p hidden class="sub" data-piece-estimate></p>
-          ${storageField(x.storage ?? (['fridge','freezer','cupboard'].includes(storageFilter)?storageFilter:''))}
+          ${storageField(x.storage ?? (['fridge','freezer'].includes(storageFilter)?storageFilter:addingLeft?'fridge':storageFilter==='cupboard'?'cupboard':''),addingLeft)}
           <details ${x.expiry ? 'open' : ''}><summary>Utgångsdatum (valfritt)</summary>
           <input type="date" name="expiry" aria-label="Utgångsdatum" value="${x.expiry || ''}">
           <p class="sub">Smart prioriterar det som går ut först. Efter datumet räknas varan inte av från inköpslistan. Lämna tomt om du vill.</p></details></div>
@@ -7550,6 +7608,11 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       }
       if (a === 'store' && addingLeft && week === current && editing < 0)
         confirmed.push(stock[editing < 0 ? stock.length - 1 : editing].id)
+      if(a==='store'){
+        const saved=stock[editing<0?stock.length-1:editing]
+        if(addingLeft && editing<0)storageFilter='leftovers'
+        else if(!visibleStock(saved))storageFilter=saved.storage||'all'
+      }else if(!stock.some(visibleStock))storageFilter='all'
       carry = confirmed.slice()
       save()
       a = 'stock'
