@@ -62,6 +62,7 @@ const pantryInput=(()=>{
         return {original,name,q,unit,left,storage}
       })
   }
+  let micReadyAt=0
   function open(filter,storageName,cooked){
     return new Promise(resolveDraft=>{
       const t=(sv,en)=>lang.en?en:sv
@@ -83,47 +84,120 @@ const pantryInput=(()=>{
         '<button class="link back" type="button">'+t('Ändra text','Edit text')+'</button></form><p role="status" aria-live="polite"></p>'
       const get=s=>box.querySelector(s)
       const text=get('textarea'),draft=get('.bulkDraft'),mic=get('.bulkMic'),review=get('.review'),status=get('[role=status]'),form=get('form'),rows=get('.bulkRows')
-      let speech,result=null
-      function idle(){
+      let speech,result=null,listening=false,retry,quiet,release,attempts=0
+      const listeningText=t('Lyssnar… Pausa mellan varorna.','Listening… Pause between items.')
+      const failed=t('Kunde inte lyssna. Försök igen eller använd tangentbordets mikrofon.','Could not listen. Try again or use keyboard dictation.')
+      function finish(message=''){
+        const r=speech
         speech=null
+        listening=false
+        clearTimeout(retry)
+        clearTimeout(quiet)
+        clearTimeout(release)
+        if(r){
+          // Safari may still own the microphone until the aborted session ends.
+          micReadyAt=Date.now()+550
+          try{r.abort()}catch{}
+        }
         review.disabled=false
+        text.readOnly=false
+        mic.disabled=false
+        mic.setAttribute('aria-pressed','false')
         mic.textContent=t('Tala in','Start speaking')
+        status.textContent=message
       }
-      function failed(){
-        idle()
-        status.textContent=t('Taligenkänning fungerar inte just nu. Använd tangentbordets mikrofon eller klistra in text.','Speech recognition is unavailable. Use keyboard dictation or paste text.')
-        text.focus()
+      function stop(){
+        if(!listening)return
+        listening=false
+        clearTimeout(retry)
+        clearTimeout(quiet)
+        if(!speech){finish();return}
+        mic.disabled=true
+        status.textContent=t('Avslutar…','Finishing…')
+        // Accept final words, but never leave the form locked if onend is missing.
+        release=setTimeout(()=>finish(),1500)
+        try{speech.stop()}catch{finish()}
       }
-      mic.onclick=()=>{
-        if(speech){speech.stop();return}
+      function resetQuiet(){
+        clearTimeout(quiet)
+        if(listening)quiet=setTimeout(stop,20000)
+      }
+      function resume(){
+        if(!listening){finish();return}
+        if(++attempts>2){finish(failed);return}
+        retry=setTimeout(start,350*attempts)
+      }
+      function start(){
+        if(!listening||!box.open||document.hidden){finish();return}
+        const before=text.value.trimEnd()
+        const segments=[]
+        let r
         try{
-          const r=speech=new Speech()
+          r=speech=new Speech()
           r.lang=lang.en?'en-GB':'sv-SE'
-          r.continuous=false
-          r.interimResults=false
-          review.disabled=true
-          mic.textContent=t('Sluta lyssna','Stop listening')
-          status.textContent=t('Lyssnar…','Listening…')
+          r.continuous=true
+          r.interimResults=true
+          r.onstart=()=>{if(speech===r&&listening)status.textContent=listeningText}
+          r.onspeechstart=()=>{if(speech===r)resetQuiet()}
           r.onresult=e=>{
             if(speech!==r||!box.open)return
-            for(let i=e.resultIndex;i<e.results.length;i++){
-              const line=e.results[i][0].transcript.trim()
-              if(line)text.value+=(text.value.trim()?'\n':'')+line
-            }
-            status.textContent=''
+            // Interim hypotheses replace their own slot instead of appending duplicates.
+            for(let i=e.resultIndex||0;i<e.results.length;i++)
+              segments[i]=e.results[i][0].transcript.trim()
+            segments.length=e.results.length
+            const transcript=segments.filter(Boolean).join('\n')
+            if(!transcript)return
+            text.value=(before?before+'\n':'')+transcript
+            text.scrollTop=text.scrollHeight
+            attempts=0
+            resetQuiet()
           }
-          r.onerror=()=>{if(speech===r)failed()}
-          r.onend=()=>{if(speech===r){idle();status.textContent=''}}
+          r.onerror=e=>{
+            if(speech!==r)return
+            if(!listening){finish();return}
+            if(['no-speech','aborted','audio-capture'].includes(e.error)){
+              speech=null
+              try{r.abort()}catch{}
+              resume()
+            }else finish(failed)
+          }
+          r.onend=()=>{
+            if(speech!==r)return
+            speech=null
+            if(listening)resume()
+            else finish()
+          }
           r.start()
-        }catch{failed()}
+        }catch(e){
+          if(e.name==='InvalidStateError'){speech=null;resume()}
+          else finish(failed)
+        }
       }
-      function stop(){const r=speech;idle();r?.abort()}
-      function hide(){if(document.hidden)stop()}
-      get('.cancel').onclick=()=>box.close()
+      mic.onclick=()=>{
+        if(listening){stop();return}
+        attempts=0
+        listening=true
+        review.disabled=true
+        text.readOnly=true
+        text.blur()
+        mic.setAttribute('aria-pressed','true')
+        mic.textContent=t('Klar','Done')
+        status.textContent=t('Startar mikrofonen…','Starting microphone…')
+        resetQuiet()
+        const wait=micReadyAt-Date.now()
+        if(wait>0)retry=setTimeout(start,wait)
+        else start()
+      }
+      function hide(){if(document.hidden)finish()}
+      get('.cancel').onclick=()=>{finish();box.close()}
+      box.oncancel=()=>finish()
       box.onclose=()=>{
         document.removeEventListener('visibilitychange',hide)
-        stop();box.remove();resolveDraft(result)
+        window.removeEventListener('pagehide',hidePage)
+        finish();box.remove();resolveDraft(result)
       }
+      function hidePage(){finish()}
+      window.addEventListener('pagehide',hidePage)
       document.addEventListener('visibilitychange',hide)
       const choices=(values,value,label)=>values.map(k=>'<option value="'+k+'" '+(value===k?'selected':'')+'>'+label(k)+'</option>').join('')
       function count(){

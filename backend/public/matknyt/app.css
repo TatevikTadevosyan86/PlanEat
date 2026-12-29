@@ -2643,3 +2643,6 @@ dialog.purchaseReview {
 .bulkRows>details>summary small {grid-column:1/3;color:#526960}
 .bulkRows>details>summary::after {content:'⌄';grid-column:3;grid-row:1/3}
 .bulkRows>details[open]>summary::after {transform:rotate(180deg)}
+.pantryBulk .bulkMic[aria-pressed=true] {background:#20523f;color:white;font-weight:650}
+.pantryBulk .bulkMic[aria-pressed=true]::before {content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:currentColor;margin-right:8px}
+.pantryBulk [role=status]:not(:empty) {color:#214f3f;font-weight:600;margin:8px 0}
