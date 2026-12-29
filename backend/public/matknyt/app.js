@@ -1,5 +1,5 @@
-const appBuild = '8faa5a0c975137c2'
-const appVersion = '1.12.5'
+const appBuild = '439e79e94cb197be'
+const appVersion = '1.13.0'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -6309,6 +6309,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               'Börja med en råvara eller gårdagens rester. Smart använder det du har när du planerar veckan.'
             )
           : '') +
+        btn('pantryInput','<span translate="no">'+icon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2M12 19v3')+
+          (lang.en?'Speak or paste a list':'Tala in eller klistra in lista')+'</span>','bulkOpen')+
         (storageFilter==='leftovers'?'':btn('new', '＋ Lägg till ingrediens', 'cta')) +
         btn('left', '＋ Lägg till rester', 'cta leftoverAction') +
         stock.map((x,j)=>x.prepLot&&visibleStock(x)?prepCard(x,j,reservations.find(r=>r.packages.includes(x))):'').join('')+
@@ -6996,6 +6998,19 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if(page==='stock' && a==='pantryInput'){
+      const entries=await pantryInput.open(storageFilter,storageName,cookedTypes)
+      if(!entries?.length||!el.isConnected||page!=='stock')return
+      stock.push(...entries)
+      if(week===current)confirmed.push(...entries.filter(x=>x.left).map(x=>x.id))
+      carry=confirmed.slice()
+      if(!entries.every(visibleStock))storageFilter='all'
+      cookUndo=dinnerUndo=null
+      reconcileShopping()
+      save()
+      draw()
+      return
+    }
     if(page==='stock' && /^relocate[0-9]+$/.test(a)){
       const item=stock[+a.slice(8)]
       if(!item||!['fridge','freezer'].includes(item.storage))return

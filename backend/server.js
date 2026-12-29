@@ -19,7 +19,8 @@ app.use((req,res,next) => {
     'X-Content-Type-Options':'nosniff',
     'Referrer-Policy':'no-referrer',
     'X-Frame-Options':'DENY',
-    'Permissions-Policy':'microphone=(), geolocation=()'
+    'Permissions-Policy':/^\/matknyt\/(index\.html)?$/.test(req.path)
+      ? 'microphone=(self), geolocation=()' : 'microphone=(), geolocation=()'
   });
   if (req.secure || process.env.RENDER === 'true')
     res.set('Strict-Transport-Security','max-age=31536000');
