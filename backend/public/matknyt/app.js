@@ -1,5 +1,5 @@
-const appBuild = '1963d97b3409740d'
-const appVersion = '1.12.2'
+const appBuild = '1faca3e36433d311'
+const appVersion = '1.12.3'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -4808,6 +4808,47 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       '<button class="expiry '+k+'" data-action="storage-'+(storageFilter===k?'all':k)+'" aria-pressed="'+(k===storageFilter)+'">'+title+' · '+n+'</button>'
     ).join('')+'</div>'
   }
+  function storageButton(x,j){
+    if(!['fridge','freezer'].includes(x.storage))return ''
+    const label=(lang.en?'Change storage for ':'Ändra förvaring för ')+displayFood(x.name)
+    return '<button translate="no" class="locationChip '+x.storage+'" data-action="relocate'+j+'" aria-label="'+
+      escapeText(label+' · '+storageName(x.storage))+'"><span>'+storageName(x.storage)+
+      ' <svg width="12" height="8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></button>'
+  }
+  function moveDialog(item,destination){
+    return new Promise(resolve=>{
+      const box=document.createElement('dialog')
+      box.className='purchaseReview moveSheet'
+      box.translate=false
+      box.setAttribute('aria-labelledby','moveTitle')
+      const title=lang.en?(destination==='freezer'?'Move to freezer':'Move to fridge'):
+        (destination==='freezer'?'Flytta till frys':'Flytta till kyl')
+      const date=item.expiry||''
+      box.innerHTML='<form><h2 id="moveTitle">'+title+'?</h2><b>'+escapeText(displayFood(item.name))+' · '+
+        escapeText(fmt(item.q,item.unit).replace('portioner',lang.en?'servings':'portioner'))+'</b><p>'+
+        storageName(item.storage)+' → '+storageName(destination)+'</p><fieldset><legend>'+
+        (lang.en?'Expiry date':'Utgångsdatum')+'</legend>'+
+        '<label><input type="radio" name="choice" value="keep" checked>'+
+        (date?(lang.en?'Keep ':'Behåll ')+escapeText(date):(lang.en?'No date':'Utan datum'))+'</label>'+
+        '<label><input type="radio" name="choice" value="change">'+(lang.en?'Set a new date':'Ange nytt datum')+'</label>'+
+        '<input type="date" name="expiry" hidden disabled required aria-label="'+(lang.en?'New expiry date':'Nytt utgångsdatum')+'">'+
+        (date?'<label><input type="radio" name="choice" value="remove">'+(lang.en?'Remove date':'Ta bort datumet')+'</label>':'')+
+        '</fieldset><button type="submit" class="cta">'+title+'</button><button type="button" class="link">'+
+        (lang.en?'Cancel':'Avbryt')+'</button></form>'
+      const form=box.querySelector('form'),fields=form.elements
+      let result=null
+      form.onchange=()=>{fields.expiry.hidden=fields.expiry.disabled=fields.choice.value!=='change'}
+      form.onsubmit=e=>{
+        e.preventDefault()
+        result=fields.choice.value==='change'?fields.expiry.value:fields.choice.value==='remove'?'':date
+        box.close()
+      }
+      form.querySelector('[type=button]').onclick=()=>box.close()
+      box.onclose=()=>{box.remove();resolve(result)}
+      document.body.append(box)
+      box.showModal()
+    })
+  }
   function prepCard(x,j,reservation) {
     const b=x.prepLot
     const status=!usableLot(x,prefs?.allergy)?(lang.en?'Excluded by allergy filter':'Utesluten av allergifiltret'):
@@ -4816,7 +4857,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         (lang.en?lang.translate(recipes[reservation.k][0]):recipes[reservation.k][0]) :
       (lang.en?'Unassigned':'Inte bokad')
     return '<div class="batch" translate="no"><b>'+escapeText(lang.en?lang.translate(x.name):x.name)+
-      ' · '+x.q+(lang.en?' servings':' portioner')+'</b><p>'+storageName(x.storage)+' · '+
+      ' · '+x.q+(lang.en?' servings':' portioner')+'</b><p>'+storageButton(x,j)+' · '+
       (lang.en?'Prepared ':'Tillagad ')+escapeText(b.date)+(x.expiry?' · '+expiryBadge(x.expiry):'')+
       '</p><p>'+escapeText(status)+'</p>'+btn('package'+j,lang.en?'Manage':'Hantera')+'</div>'
   }
@@ -4865,12 +4906,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             : grouped
               ? '<br><span class="sub">Utan datum</span>'
               : ''
-          return btn(
+          const chip=storageButton(x,j)
+          return '<div class="stockLine">'+btn(
             'item' + j,
             (grouped ? '' : '<span class="pantryName">' + foodIcon(icon)) +
               '<span>' +
               label +
-              (x.storage?'<br><small translate="no">'+storageName(x.storage)+'</small>':'') +
+              (x.storage&&!chip?'<br><small translate="no">'+storageName(x.storage)+'</small>':'') +
               (left && prefs?.allergy?.length && !usableLot(x,prefs.allergy)
                 ? '<br><small translate="no">'+(lang.en?'Excluded by allergy filter':'Utesluten av allergifiltret')+'</small>':'') +
               date +
@@ -4880,8 +4922,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               fmt(x.q, x.unit) +
               ' ›</b>',
             'inventory row'
-          ) + (['fridge','freezer'].includes(x.storage) ? btn('relocate'+j,
-            '<span translate="no">'+(x.storage==='fridge'?(lang.en?'Move to freezer':'Flytta till frys'):(lang.en?'Move to fridge':'Flytta till kyl'))+'</span>', 'mini relocate') : '')
+          ) + chip+'</div>'
         })
         .join('')
       const matching=valid.filter(row=>usableLot(row.x,prefs?.allergy))
@@ -6795,6 +6836,23 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     drag = null
   }
   window.addEventListener('blur', cancelDrag)
+  let stockSwipe
+  el.addEventListener('touchstart',e=>{
+    const row=page==='stock' && e.target.closest('.stockLine,.batch')
+    const chip=row && row.querySelector('.locationChip')
+    stockSwipe=chip && e.touches.length===1 ? {chip,start:e.touches[0]} : null
+  },{passive:true})
+  el.addEventListener('touchcancel',()=>{stockSwipe=null})
+  el.addEventListener('touchend',e=>{
+    const swipe=stockSwipe
+    stockSwipe=null
+    if(!swipe||!swipe.chip.isConnected||e.touches.length)return
+    const end=e.changedTouches[0]
+    const dx=swipe.start.clientX-end.clientX
+    if(dx<60||dx<2*Math.abs(end.clientY-swipe.start.clientY))return
+    if(e.cancelable)e.preventDefault()
+    swipe.chip.click()
+  },{passive:false})
   el.onpointerdown = e => {
     if (!e.isPrimary) return
     cancelDrag()
@@ -6854,10 +6912,15 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (!a) return
     if(page==='stock' && /^relocate[0-9]+$/.test(a)){
       const item=stock[+a.slice(8)]
-      if(!item||item.prepLot||!['fridge','freezer'].includes(item.storage))return
-      item.storage=item.storage==='fridge'?'freezer':'fridge'
+      if(!item||!['fridge','freezer'].includes(item.storage))return
+      const destination=item.storage==='fridge'?'freezer':'fridge'
+      const expiry=await moveDialog(item,destination)
+      if(expiry===null||!stock.includes(item))return
+      item.storage=destination
+      item.expiry=expiry
       if(!visibleStock(item))storageFilter=item.storage
       cookUndo=dinnerUndo=null
+      reconcileShopping()
       save()
       draw()
       return

@@ -2604,3 +2604,12 @@ dialog.purchaseReview {
 .A .dateFilters button.expiry { border:1px solid transparent; margin:0; min-height:40px; padding:7px 10px; white-space:normal; font-size:13px }
 .A .dateFilters button[aria-pressed=true] {border-color:currentColor}
 .A .expiry.past {color:#893321;background:#fbe2db}
+
+.stockLine {display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);background:white;touch-action:pan-y pinch-zoom}
+.A .stockLine .inventory {min-width:0;flex:1;border:0;gap:6px}
+.stockLine .pantryName {gap:6px}
+.A button.locationChip {flex:none;min-height:44px;background:transparent;padding:0;border:0;width:auto;color:#215442;font-size:13px;font-weight:600}
+.locationChip span {display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:7px 9px;background:#e2eee4}
+.locationChip.freezer span {background:#dceaf7;color:#244967}
+.batch:has(.locationChip) {touch-action:pan-y pinch-zoom}
+.moveSheet fieldset {margin-bottom:16px}
