@@ -1,5 +1,5 @@
-const appBuild = '13ac0043281a3fff'
-const appVersion = '1.11.8'
+const appBuild = '1d00d24a4fc2d4b8'
+const appVersion = '1.11.9'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -360,6 +360,9 @@ function supplies(stock) {
     )
   return inventory
 }
+// A generic chicken requirement accepts raw boneless cuts by weight only.
+// Keep each lot in its own bucket so later meals cannot spend it again.
+const chickenCuts = ['Kycklingfilé', 'Kycklingbröst', 'Kycklinglårfilé']
 function allocate(
   k,
   people,
@@ -378,44 +381,58 @@ function allocate(
     let amount = 0,
       ready = 0
     // Copy only the affected lots so trial scores never mutate actual stock.
-    const lots = inventory.get(id) || []
-    inventory.set(
-      id,
-      lots.map((lot) => {
-        if (
-          (unit==='portion' && ((lot.recipe!=null && lot.recipe!==k) || lot.servedWith!==servedWith)) ||
-          (cookedOnly && !lot.left) || (pantryOnly && lot.left) ||
-          amount >= wanted ||
-          !lot.q ||
-          (lot.from && lot.from > useDate) ||
-          (lot.date && (lot.date < useDate || useDate < today()))
-        )
-          return lot
-        const qty = Math.min(lot.q, wanted - amount)
-        amount += qty
-        if (lot.left) {
-          ready += qty
-          score += qty / wanted
-        }
-        if (lot.date) {
-          if (!earliest || lot.date < earliest) {
-            earliest = lot.date
-            urgency = 0
-          }
-          if (lot.date === earliest) urgency += qty / wanted
-        }
-        if (trackAll || lot.left || lot.date)
-          used.push({
-            stockId: lot.stockId,
-            name,
-            unit,
-            amount: qty,
-            date: lot.date,
-            left: lot.left,
-          })
-        return { ...lot, q: lot.q - qty }
+    const candidates = []
+    function include(key, cut) {
+      const lots = inventory.get(key)
+      if (!lots?.length) return
+      const copy = lots.slice()
+      inventory.set(key, copy)
+      lots.forEach((lot,index) => {
+        if (!cut || !lot.left) candidates.push({lot,copy,index,cut})
       })
-    )
+    }
+    include(id)
+    if (id === 'kyckling|g' && !cookedOnly) {
+      for (const cut of chickenCuts) {
+        const key = canonicalFood(cut).toLowerCase() + '|g'
+        if (key !== id && inventory.has(key) && !needs.avoidsCut?.(cut)) include(key,cut)
+      }
+      candidates.sort((a,b) => byDate(a.lot.date,b.lot.date) || Number(b.lot.left)-Number(a.lot.left))
+    }
+    for (const {lot,copy,index,cut} of candidates) {
+      if (
+        (unit==='portion' && ((lot.recipe!=null && lot.recipe!==k) || lot.servedWith!==servedWith)) ||
+        (cookedOnly && !lot.left) || (pantryOnly && lot.left) ||
+        amount >= wanted ||
+        !lot.q ||
+        (lot.from && lot.from > useDate) ||
+        (lot.date && (lot.date < useDate || useDate < today()))
+      )
+        continue
+      const qty = Math.min(lot.q, wanted - amount)
+      amount += qty
+      if (lot.left) {
+        ready += qty
+        score += qty / wanted
+      }
+      if (lot.date) {
+        if (!earliest || lot.date < earliest) {
+          earliest = lot.date
+          urgency = 0
+        }
+        if (lot.date === earliest) urgency += qty / wanted
+      }
+      if (trackAll || lot.left || lot.date)
+        used.push({
+          stockId: lot.stockId,
+          name: cut || name,
+          unit,
+          amount: qty,
+          date: lot.date,
+          left: lot.left,
+        })
+      copy[index] = { ...lot, q: lot.q - qty }
+    }
     return { amount, ready }
   }
   let ingredients = needs(k, date).map(ingredientWeight)
@@ -776,6 +793,7 @@ function mountApp(user, sync, resume) {
   }
   let sideEnabled = true,
     originalsOnly = {}
+  needs.avoidsCut = cut => prefs?.avoid?.some(n => foodKey(canonicalFood(n)) === foodKey(cut))
   needs.sideRule = (k, date) => {
     const rule = sideDB.recipes[k]
     if (!rule || !date || publishedDishes[k]?.edited || cooked[date])
