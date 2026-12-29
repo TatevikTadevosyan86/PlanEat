@@ -1,5 +1,5 @@
-const appBuild = '1d00d24a4fc2d4b8'
-const appVersion = '1.11.9'
+const appBuild = '4fd85c57ce9392fe'
+const appVersion = '1.11.10'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -82,7 +82,7 @@ const allergyRules = [
   ['Soja',/soja|tofu|miso|kecap|gochujang|doubanjiang|kimchi/],
   ['Jordnötter',/jordnöt/],
   ['Nötter',/valnöt|hasselnöt|cashew|mandel|pistasch|pistage|pekannöt|paranöt|macadamia/],
-  ['Fisk',/fisksås|fiskbuljong|tonfisk|lax|torsk|kimchi|röd currypasta/],
+  ['Fisk',/\bfisk|tonfisk|lax|torsk|kolja|\bsej|kimchi|röd currypasta/],
   ['Skaldjur',/räk(or|a|stjärt|pasta|buljong|skal)|kräftor|krabba|hummer|kimchi|röd currypasta/],
   ['Blötdjur',/muss(?:el|l)|bläckfisk|ostron/],
   ['Senap',/senap|majonnäs|barbecuesås|curry|tacokrydda/],
@@ -249,7 +249,7 @@ function chooseSide(rule, inventory, date, people) {
 }
 // Planning estimates for medium raw vegetables. Never guess a weight for
 // prepared leftovers or convert volume to mass using a generic factor.
-const produceWeights = new Map([['Morötter',80],['Lök',100],['Tomat',100],['Potatis',100]])
+const produceWeights = new Map([['Morötter',80],['Lök',100],['Gul lök',100],['Rödlök',100],['Tomat',100],['Potatis',100]])
 function pieceWeight(item) {
   return item.unit === 'st' && !item.left && produceWeights.get(canonicalFood(item.name))
 }
@@ -360,9 +360,25 @@ function supplies(stock) {
     )
   return inventory
 }
-// A generic chicken requirement accepts raw boneless cuts by weight only.
-// Keep each lot in its own bucket so later meals cannot spend it again.
-const chickenCuts = ['Kycklingfilé', 'Kycklingbröst', 'Kycklinglårfilé']
+// One-way, single-hop matches. Never equate specific cuts, ground meat,
+// processed products or cooked leftovers with a generic raw ingredient.
+const whiteFish = ['Torsk','Torskfilé','Torskrygg','Sej','Kolja']
+const compatibleFoods = new Map([
+  ['kyckling',['Kycklingfilé','Kycklingbröst','Kycklinglårfilé']],
+  ['nötkött',['Ryggbiff','Lövbiff','Oxfilé']],
+  ['fläskkött',['Fläskfilé','Fläskytterfilé']],
+  ['fisk',whiteFish], ['vit fisk',whiteFish],
+  ['torsk',['Torskfilé','Torskrygg']], ['lax',['Laxfilé']],
+  ['lök',['Gul lök','Rödlök']],
+  ['tomat',['Körsbärstomater']],
+  ['paprika',['Röd paprika','Gul paprika','Grön paprika']],
+  ['sallad',['Isbergssallad','Romansallad','Machesallad']],
+  ['svamp',['Champinjoner']], ['sparris',['Grön sparris']],
+  ['potatis',['Färskpotatis']],
+  ['ris',['Basmatiris','Jasminris']],
+  ['pasta',['Penne','Makaroner','Spaghetti','Fusilli']],
+  ['olja',['Rapsolja','Solrosolja']],
+])
 function allocate(
   k,
   people,
@@ -377,29 +393,35 @@ function allocate(
     earliest = '',
     urgency = 0
   function take(name, unit, wanted, cookedOnly = false, useDate = date, pantryOnly = false, servedWith) {
-    const id = canonicalFood(name).toLowerCase() + '|' + unit
+    const food = canonicalFood(name).toLowerCase()
+    const id = food + '|' + unit
     let amount = 0,
       ready = 0
     // Copy only the affected lots so trial scores never mutate actual stock.
     const candidates = []
-    function include(key, cut) {
+    function include(key, alternative) {
       const lots = inventory.get(key)
       if (!lots?.length) return
       const copy = lots.slice()
       inventory.set(key, copy)
       lots.forEach((lot,index) => {
-        if (!cut || !lot.left) candidates.push({lot,copy,index,cut})
+        if (!alternative || !lot.left) candidates.push({lot,copy,index,alternative})
       })
     }
     include(id)
-    if (id === 'kyckling|g' && !cookedOnly) {
-      for (const cut of chickenCuts) {
-        const key = canonicalFood(cut).toLowerCase() + '|g'
-        if (key !== id && inventory.has(key) && !needs.avoidsCut?.(cut)) include(key,cut)
+    const options = compatibleFoods.get(food)
+    if (options && !cookedOnly && (unit==='g' || (unit==='ml' && ['olja','ris'].includes(food)) ||
+        (unit==='st' && ['paprika','sparris'].includes(food)))) {
+      const seen = new Set([id])
+      for (const alternative of options) {
+        const key = canonicalFood(alternative).toLowerCase() + '|' + unit
+        if (seen.has(key) || !inventory.has(key) || needs.excludesAlternative?.(alternative, name)) continue
+        seen.add(key)
+        include(key,alternative)
       }
       candidates.sort((a,b) => byDate(a.lot.date,b.lot.date) || Number(b.lot.left)-Number(a.lot.left))
     }
-    for (const {lot,copy,index,cut} of candidates) {
+    for (const {lot,copy,index,alternative} of candidates) {
       if (
         (unit==='portion' && ((lot.recipe!=null && lot.recipe!==k) || lot.servedWith!==servedWith)) ||
         (cookedOnly && !lot.left) || (pantryOnly && lot.left) ||
@@ -425,7 +447,7 @@ function allocate(
       if (trackAll || lot.left || lot.date)
         used.push({
           stockId: lot.stockId,
-          name: cut || name,
+          name: alternative || name,
           unit,
           amount: qty,
           date: lot.date,
@@ -793,7 +815,12 @@ function mountApp(user, sync, resume) {
   }
   let sideEnabled = true,
     originalsOnly = {}
-  needs.avoidsCut = cut => prefs?.avoid?.some(n => foodKey(canonicalFood(n)) === foodKey(cut))
+  needs.excludesAlternative = (alternative, original) => {
+    if (prefs?.avoid?.some(n => foodKey(canonicalFood(n)) === foodKey(alternative))) return true
+    if (!prefs?.allergy?.length) return false
+    const risks = ingredientRisks([{name:original},{name:alternative}])
+    return prefs.allergy.some(a => risks.has(a))
+  }
   needs.sideRule = (k, date) => {
     const rule = sideDB.recipes[k]
     if (!rule || !date || publishedDishes[k]?.edited || cooked[date])
