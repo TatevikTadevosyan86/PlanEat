@@ -1,5 +1,5 @@
-const appBuild = 'cdbb49235f575bb0'
-const appVersion = '1.12.4'
+const appBuild = '8faa5a0c975137c2'
+const appVersion = '1.12.5'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -3058,6 +3058,25 @@ function mountApp(user, sync, resume) {
     return sundayRows(start, w).find((r) => r.date === date && r.k === k) ||
       savedReservations().find(r=>r.date===date && r.k===k)
   }
+  function thawBody(parts,en){
+    const amounts=new Map()
+    for(const {name,unit,amount} of parts){
+      if(!(amount>0))continue
+      const key=name+'|'+unit
+      const entry=amounts.get(key)||{name,unit,amount:0}
+      entry.amount+=amount
+      amounts.set(key,entry)
+    }
+    const labels=Array.from(amounts.values(),({name,amount,unit})=>{
+      const n=amount.toLocaleString(en?'en-GB':'sv-SE',{maximumFractionDigits:3,useGrouping:false})
+      const label=(en?lang.exact(name):name).toLocaleLowerCase(en?'en':'sv')
+      if(unit==='portion')return n+(en?(amount===1?' serving of ':' servings of '):(amount===1?' portion ':' portioner '))+label
+      return n+' '+(en&&unit==='st'?'pcs':unit)+' '+label
+    })
+    if(!labels.length)return ''
+    return en?'Move '+labels.join(', ')+' from the freezer to the fridge for tomorrow’s dinner.':
+      'Flytta '+labels.join(', ')+' från frysen till kylen till morgondagens middag.'
+  }
   function sundayEvents(start, w) {
     const frozen=new Map(stock.filter(x=>x.storage==='freezer'&&!x.prepLot).map(x=>[x.id,x]))
     const thaw=[]
@@ -3076,7 +3095,7 @@ function mountApp(user, sync, resume) {
           entry.amount+=row.amount
           amounts.set(key,entry)
         }
-        if(amounts.size)thaw.push({date:shift(date,-1),time:'180000',savedPackage:true,
+        if(amounts.size)thaw.push({date:shift(date,-1),time:'180000',savedPackage:true,parts:[...amounts.values()],
           text:(lang.en?'Thaw in the fridge · ':'Tina i kyl · ')+Array.from(amounts.values(),x=>
             fmt(x.amount,x.unit).replace('portioner',lang.en?'servings':'portioner')+' '+displayFood(x.name)).join(', ')})
       })
@@ -3084,7 +3103,6 @@ function mountApp(user, sync, resume) {
     const rows = sundayRows(start, w).concat(savedReservations().filter(r=>r.date>=start&&r.date<shift(start,7))).filter(
       (r) => !cooked[r.date] && r.date >= today()
     )
-    if (!rows.length) return thaw
     const pending = rows.filter((r) => !r.done)
     const events = pending.length
       ? [
@@ -3108,6 +3126,8 @@ function mountApp(user, sync, resume) {
         date: r.thaw,
         time: '180000',
         savedPackage: !!r.savedLot,
+        parts:r.packages ? r.packages.filter(x=>x.storage==='freezer').map(x=>({name:x.name,amount:x.q,unit:x.unit})):
+          [{name:roastNames[r.i],amount:r.covered??r.n,unit:'portion'}],
         text:
           'Tina i kyl · ' +
           roastNames[r.i] +
@@ -3117,8 +3137,12 @@ function mountApp(user, sync, resume) {
       })
     for(const entry of thaw){
       const same=events.find(e=>e.date===entry.date&&e.time===entry.time)
-      if(same)same.text+=' · '+entry.text
+      if(same)same.parts.push(...entry.parts)
       else events.push(entry)
+    }
+    for(const event of events)if(event.parts?.length){
+      event.bodies={sv:thawBody(event.parts,false),en:thawBody(event.parts,true)}
+      event.text=lang.en?event.bodies.en:event.bodies.sv
     }
     return events
   }

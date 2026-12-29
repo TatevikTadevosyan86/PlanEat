@@ -95,8 +95,9 @@ function kind(date) {
       ? 'thaw'
       : null
 }
-async function send(device, tag, preview = false) {
+async function send(device, tag, preview = false, due) {
   const payload = JSON.stringify({
+    ...(tag === 'thaw' && due ? { at: +due } : {}),
     tag: preview ? 'preview-' + tag : tag,
     body:
       (preview ? 'TEST · ' : '') +
@@ -147,7 +148,7 @@ async function dispatch() {
           (field) => d[field] > previewWindow.$gt && d[field] <= now
         )
         if (due) {
-          await send(d, kind(due))
+          await send(d, kind(due), false, due)
           await Device.updateOne(
             { _id: d._id },
             { $pull: { events: due }, $set: { lease: new Date(0) } }

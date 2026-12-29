@@ -162,7 +162,12 @@
     })
     if (!res.ok) throw Error(String(res.status))
   }
+  const reminderKey=new URL('thaw-details',location.origin+'/matknyt/')
+  async function clearDetails(){
+    try { await (await caches.open('matknyt-settings')).delete(reminderKey) } catch {}
+  }
   async function remove() {
+    await clearDetails()
     const data = stored()
     if (!data) return
     const reg =
@@ -185,15 +190,18 @@
       hour: '2-digit',
       hourCycle: 'h23',
     })
-    return events
-      .map((e) => {
+    const details={}
+    const dates=events.map((e) => {
         const noon = Date.parse(e.date + 'T12:00:00Z')
-        return (
+        const time=(
           noon +
           (Number(e.time.slice(0, 2)) - Number(zone.format(noon))) * 3600000
         )
+        if(e.bodies && time>Date.now()-2*3600000)details[time]=e.bodies
+        return time
       })
       .filter((t) => t > Date.now())
+    return {dates:[...new Set(dates)],details}
   }
   function bind(key, events) {
     let message = '',
@@ -263,8 +271,21 @@
       })
       return queue
     }
+    let lastDetails=''
+    async function updateDetails(){
+      const {dates,details}=schedule(events())
+      const body=JSON.stringify(details)
+      if(lastDetails!==body){
+        try {
+          const cache=await caches.open('matknyt-settings')
+          await cache.put(reminderKey,new Response(body))
+          lastDetails=body
+        } catch {await clearDetails();lastDetails=''}
+      }
+      return dates
+    }
     async function save(sub, data) {
-      const dates = schedule(events()),
+      const dates = await updateDetails(),
         next = dates.join(',') + ':' + sub.endpoint
       if (signature === next) return
       await post('save', sub, data.secret, dates)
@@ -275,23 +296,32 @@
         : 'Notiser aktiverade. Skapa en helgplan för att få påminnelser.'
     }
     function refresh() {
-      if (!supported || closing || !navigator.onLine || busy) return
+      if (!supported || closing || busy) return
       return run(async () => {
+        if(!navigator.onLine){
+          if(stored()?.key===key)await updateDetails()
+          else await clearDetails()
+          return
+        }
         await Promise.all([ready, getKey()])
         if (!registration) throw Error()
         const data = stored()
         if (!data) {
+          await clearDetails()
+          lastDetails=''
           enabled = false
           message = ''
           return
         }
         if (data.key !== key) {
+          lastDetails=''
           await remove()
           enabled = false
           return
         }
         const sub = await registration.pushManager.getSubscription()
         if (!sub || Notification.permission !== 'granted') {
+          lastDetails=''
           await remove()
           enabled = false
           message = 'Aktivera notiser igen på den här enheten.'
@@ -309,6 +339,7 @@
           await remove()
           enabled = false
           signature = ''
+          lastDetails=''
           message = 'Notiser avstängda.'
         })
       // Safari requires subscribe directly inside the tap, before any asynchronous work.

@@ -25,7 +25,7 @@ const mealAlerts = (() => {
         title: globalThis.matknytLocale?.en ? (preparation?'Matknyt · Meal prep':'Matknyt · Time to thaw') : preparation
           ? 'Matknyt · Förberedelser'
           : 'Matknyt · Dags att tina',
-        body: globalThis.matknytLocale?.translate(e.text) || e.text,
+        body: e.bodies?.[globalThis.matknytLocale?.en?'en':'sv'] || globalThis.matknytLocale?.translate(e.text) || e.text,
         extra: { at: at.getTime() },
         foreground: true,
         isExactNotification: false,
