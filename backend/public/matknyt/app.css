@@ -2592,3 +2592,10 @@ dialog.purchaseReview {
 .purchaseReview input:not([type=radio]) { width:100% }
 .purchaseReview [hidden] {display:none!important}
 .purchaseReview button {width:100%; min-height:46px}
+.storageFilters { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 16px }
+.storageFilters button { background:var(--paper); color:var(--ink); border:1px solid #cbd9ce; border-radius:24px; min-height:42px; padding:7px 10px; font-size:14px; font-weight:600 }
+.storageFilters button[aria-pressed=true] { color:white; background:#164c3b; border-color:#164c3b }
+.packageSheet .stockform label:not(:has(input[type=checkbox])) { display:grid; gap:5px; font-size:15px; grid-template-columns:minmax(0,1fr) }
+.packageSheet .stockform select,.packageSheet .stockform input[type=date] { width:100%; min-width:0; font-size:16px }
+.packageSheet .stockform label:has(input[type=checkbox]) { padding:8px; line-height:1.35 }
+.packageSheet .stockform input[type=checkbox] { flex:none; width:20px; height:20px }

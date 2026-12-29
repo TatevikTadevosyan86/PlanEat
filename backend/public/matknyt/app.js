@@ -1,5 +1,5 @@
-const appBuild = '4fd85c57ce9392fe'
-const appVersion = '1.11.10'
+const appBuild = '7c6773fc085e2131'
+const appVersion = '1.12.0'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -329,7 +329,7 @@ const isWater = name => foodKey(name)==='vatten'
 function supplies(stock) {
   const inventory = new Map()
   for (const item of stock) {
-    if (isWater(item.name)) continue
+    if (item.prepLot || isWater(item.name)) continue
     const name = (
       (item.left && cookedSide(item.name)) ||
       canonicalFood(item.name)
@@ -873,6 +873,7 @@ function mountApp(user, sync, resume) {
   }
   const extras = prefs?.extras || []
   bought = new Set(prefs?.bought || [])
+  let storageFilter = resume?.storageFilter || 'all'
   let stock = prefs?.stock || [],
     editing = -1,
     addingLeft = false
@@ -1552,11 +1553,15 @@ function mountApp(user, sync, resume) {
     )
   }
   let dinnerQuery = '', previewPlan = [], previewKey = '', swapping = -1, moreMeals = false
+  let trialPackages=null
   function suggestWeek(ids) {
     const fixed = days.map((_,j)=>cooked[dateAt(j)]?.recipe ?? (dateAt(j)<today()?plan[j]:null)).filter(k=>k!=null)
     const usedMeals = fixed.slice()
     const pending = new Set(requested())
     // Ignore any previous week's batches and side overrides while pricing a replacement.
+    const assignedElsewhere = new Set(savedReservations().filter(r=>r.date<week || r.date>=shift(week,7)).map(r=>r.savedLot.id))
+    const packages = stock.filter(x=>x.prepLot && !assignedElsewhere.has(x.id)).sort((a,b)=>byDate(a.expiry,b.expiry))
+    trialPackages=mode==='smart'?packages:[]
     const prior = {sunday, originalsOnly}
     sunday = null
     originalsOnly = {}
@@ -1636,6 +1641,7 @@ function mountApp(user, sync, resume) {
                   date
                 )
               : null
+          if(trial && matchingPackage(packages,k,date,dateCount(date))) trial.score+=6
           return { k, trial, score: dinnerScore(k, j, trial) }
         })
         ranked.sort((a, b) => {
@@ -1649,15 +1655,18 @@ function mountApp(user, sync, resume) {
           return b.score - a.score
         })
         const meal = ranked[0]?.k ?? ids[0]
-        if (mode === 'smart')
+        if (mode === 'smart') {
+          const pack=matchingPackage(packages,meal,date,dateCount(date))
           allocate(meal, dateCount(date), remaining, recipes, needs, date)
+          if(pack)packages.splice(packages.indexOf(pack),1)
+        }
         usedMeals.push(meal)
         pending.delete(preferenceKey(meal))
         generated.push(meal)
         return meal
       })
 
-    } finally { sunday=prior.sunday; originalsOnly=prior.originalsOnly }
+    } finally { trialPackages=null; sunday=prior.sunday; originalsOnly=prior.originalsOnly }
   }
   const planningDates = () => days.map((_,j)=>j).filter(j=>pickedDays[j] && editableDay(j))
   function updateSuggestions(ids) {
@@ -1705,7 +1714,7 @@ function mountApp(user, sync, resume) {
       '<span>'+title+'<small>'+escapeText(summary)+'</small></span></summary><div class="foldBody">'+body+'</div></details>'
     const groups = Object.keys(picks)
 
-    const available = stock.filter(x=>usableLot(x,prefs?.allergy) && !isWater(x.name) && x.left && (!x.expiry || x.expiry >= (week > today()?week:today())))
+    const available = stock.filter(x=>!x.prepLot && usableLot(x,prefs?.allergy) && !isWater(x.name) && x.left && (!x.expiry || x.expiry >= (week > today()?week:today())))
     const leftovers = available.filter(x=>carry.includes(x.id))
     const sourceLabel = scope ? (collections[Number(scope)]?.name || ({mine:'Mina recept',newDinners:'Nya recept',fav:'Endast favoriter'})[scope] || 'Eget urval')
       : checked.every(Boolean) ? 'Alla recept' : sources.filter((_,i)=>checked[i]).join(', ') || 'Inga valda'
@@ -1777,7 +1786,7 @@ function mountApp(user, sync, resume) {
   }
   // Replay earlier reservations on copies. Only cooking ever consumes actual pantry lots.
   function availableStock(target, allowed, source = stock) {
-    const remaining = new Map(source.filter(x=>usableLot(x,prefs?.allergy)).map((x) => [x.id, { ...x }]))
+    const remaining = new Map(source.filter(x=>!x.prepLot && usableLot(x,prefs?.allergy)).map((x) => [x.id, { ...x }]))
     const available = (ids) =>
       Array.from(remaining.values()).filter(
         (x) => x.q > 1e-8 && (!x.left || ids.includes(x.id))
@@ -2456,7 +2465,7 @@ function mountApp(user, sync, resume) {
   function prepGroups() {
     const groups=new Map()
     plan.forEach((k,j)=>{
-      if(!plannedDay(j))return
+      if(!plannedDay(j) || sundayFor(k,dateAt(j))?.savedLot)return
       const i=taskType(k)
       if(i<0)return
       if(!groups.has(i))groups.set(i,[])
@@ -2474,7 +2483,7 @@ function mountApp(user, sync, resume) {
     if(done)for(const [i,q] of Object.entries(done))weights[i]=q
     if(!Object.keys(slots).length&&!done)return null
     const start=previous?.done ? previous.start : (week<=today()?today():undefined)
-    return {fromMenu:true,slots,weights,day,done,start,prepared:previous?.prepared,shared:{mix:shapes.filter(i=>weights[i]).length>1&&ballSafe(),sauce:false}}
+    return {fromMenu:true,slots,weights,day,done,start,prepared:previous?.prepared,shared:done?previous.shared:{mix:shapes.filter(i=>weights[i]).length>1&&ballSafe(),sauce:false}}
   }
   function weekPrep(){
     if(mode!=='smart'||week<current||sunday&&!sunday.fromMenu||active.length)return ''
@@ -2977,14 +2986,60 @@ function mountApp(user, sync, resume) {
     }
     return rows
   }
+  // Saved packages stay in inventory until cooking. Recompute reservations in
+  // date order so both devices reach the same result after a move or swap.
+  function matchingPackage(pool,k,date,n) {
+    if (!pool.length || !publishedDishes[k] || blocked(k)) return
+    const i=taskType(k)
+    if(i<0)return
+    const raw=taskGrams(k,0,n)
+    return pool.find(x=>{
+      const b=x.prepLot
+      return b.index===i && b.raw===raw && b.date<=date &&
+        (!x.expiry || x.expiry>=date) && usableLot(x,prefs?.allergy) &&
+        prepAllowed(k,i,b.shared) && !b.ingredients.some(name=>
+          prefs?.avoid?.some(a=>foodKey(canonicalFood(a))===foodKey(canonicalFood(name))))
+    })
+  }
+  function reservation(x,k,date,n) {
+    const b=x.prepLot
+    return {date,k,n,i:b.index,raw:b.raw,reservedRaw:b.raw,covered:n,done:true,
+      shared:b.shared,prep:b.date,savedLot:x,freeze:x.storage==='freezer',thaw:shift(date,-1)}
+  }
+  function savedReservations() {
+    const pool=stock.filter(x=>x.prepLot).sort((a,b)=>byDate(a.expiry,b.expiry))
+    const result=[]
+    if(!pool.length)return result
+    for(const start of [...new Set([...Object.keys(weeks),week])].sort()){
+      const w=start===week?{plan,sunday,mode,people}:weeks[start]
+      if(w.mode!=='smart'||!w.plan||shift(start,6)<today())continue
+      const scheduled=new Set(sundayRows(start,w).map(r=>r.date))
+      w.plan.forEach((k,j)=>{
+        const date=shift(start,j)
+        if(k==null||date<today()||cooked[date]||scheduled.has(date))return
+        const n=dateCount(date,w.people)
+        const x=matchingPackage(pool,k,date,n)
+        if(!x)return
+        pool.splice(pool.indexOf(x),1)
+        result.push(reservation(x,k,date,n))
+      })
+    }
+    return result
+  }
   function sundayFor(k, date) {
     if (!date) return
     const start = shift(date, -((new Date(date).getUTCDay() + 6) % 7))
+    if(trialPackages && start===week){
+      const n=dateCount(date)
+      const pack=matchingPackage(trialPackages,k,date,n)
+      return pack && reservation(pack,k,date,n)
+    }
     const w = start === week ? { plan, sunday, people } : weeks[start]
-    return sundayRows(start, w).find((r) => r.date === date && r.k === k)
+    return sundayRows(start, w).find((r) => r.date === date && r.k === k) ||
+      savedReservations().find(r=>r.date===date && r.k===k)
   }
   function sundayEvents(start, w) {
-    const rows = sundayRows(start, w).filter(
+    const rows = sundayRows(start, w).concat(savedReservations().filter(r=>r.date>=start&&r.date<shift(start,7))).filter(
       (r) => !cooked[r.date] && r.date >= today()
     )
     if (!rows.length) return []
@@ -3010,6 +3065,7 @@ function mountApp(user, sync, resume) {
       events.push({
         date: r.thaw,
         time: '180000',
+        savedPackage: !!r.savedLot,
         text:
           'Tina i kyl · ' +
           roastNames[r.i] +
@@ -3029,7 +3085,7 @@ function mountApp(user, sync, resume) {
               '<div class="batch"><small>Idag · Förberedelser</small><h2>' +
               escapeText(e.text) +
               '</h2>' +
-              btn('openSunday' + j, 'Visa förberedelser →') +
+              (e.savedPackage?btn('stock','Skafferi'):btn('openSunday' + j, 'Visa förberedelser →')) +
               '</div>'
           )
           .join('')
@@ -3141,7 +3197,8 @@ function mountApp(user, sync, resume) {
       !confirmedGroup &&
       !confirm(
         i >= 4
-          ? 'Har du förberett ' +
+          ? lang.en ? 'Have you prepared '+lang.translate(roastNames[i]).toLowerCase()+'? Only the prep ingredients will be deducted from the pantry.'
+          : 'Har du förberett ' +
               roastNames[i].toLowerCase() +
               '? Bara ingredienserna till förberedelsen dras från skafferiet.'
           : i === 3
@@ -3202,7 +3259,7 @@ function mountApp(user, sync, resume) {
       roastNames
         .map((name, i) => {
           if (!assigned(i) && !sunday.done?.[i]) return ''
-          if (!assigned(i)) return '<div class="batch"><b>' + escapeText(prepTitle(i)) + ' · ✓ Förberett</b><p>Ingår inte längre i menyn. Spara det som finns kvar som rester i Skafferi.</p></div>'
+          if (!assigned(i)) return '<div class="batch"><b>' + escapeText(prepTitle(i)) + ' · ✓ Förberett</b>'+btn('stock','Skafferi')+'</div>'
           const group = rows.filter((r) => r.i === i),
             amount = group.reduce((s, r) => s + r.raw, 0)
           return (
@@ -3235,7 +3292,7 @@ function mountApp(user, sync, resume) {
               : amount && today() === prepDate()
                 ? btn('doneRoast' + i, 'Markera som förberett', 'cta')
                 : '') +
-            (!byPortion(i) && amount < sunday.weights[i]
+            (!sunday.done?.[i] && !byPortion(i) && amount < sunday.weights[i]
               ? '<p class="sub">' +
                 fmt(sunday.weights[i] - amount, 'g') +
                 ' utanför menyn. Bara mängden som behövs ingår i inköpslistan.</p>'
@@ -4577,11 +4634,12 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     term = e.target.value
     el.querySelector('[data-results]').innerHTML = libraryResults()
   }
-  function recordPurchase(name, q, unit, expiry = '') {
+  function recordPurchase(name, q, unit, expiry = '', storage = '') {
     if (isWater(name)) return
     stock.push({
       id: crypto.randomUUID(),
       purchaseWeek: week,
+      storage,
       name,
       q,
       unit,
@@ -4602,6 +4660,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           <p>På listan · ${fmt(+qty, unit)}${perPiece ? " · 1 st ≈ "+perPiece+" g" : ""}</p>
           <div class="row"><label>Mängd<input name="quantity" required inputmode="decimal" value="${qty}"></label>
           <label>Enhet<select name="measure">${units.map((u) => option(u, unit)).join('')}</select></label></div>
+          ${storageField('')}
           <label>Utgångsdatum (valfritt)<input type="date" name="expiry"></label>
           <p class="sub" role="status"></p><button class="cta" type="submit">Lägg i skafferiet</button>
           <button type="button" class="link">Avbryt</button></form>`
@@ -4688,19 +4747,44 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       if (!amount || !box.open) return
       box.close()
       if (week === openedWeek)
-        recordPurchase(product, amount, measure.value, expiry.value)
+        recordPurchase(product, amount, measure.value, expiry.value, form.elements.storage.value)
     }
     box.querySelector('.link').onclick = () => box.close()
     box.onclose = () => box.remove()
     preview()
     box.showModal()
   }
+  function storageName(value) {
+    return ({fridge:lang.en?'Fridge':'Kyl',freezer:lang.en?'Freezer':'Frys',
+      cupboard:lang.en?'Cupboard':'Torrvaror',all:lang.en?'All':'Alla',
+      leftovers:lang.en?'Leftovers':'Rester'})[value] || ''
+  }
+  function storageField(value, cookedFood=false) {
+    return '<label translate="no">'+(lang.en?'Storage':'Förvaring')+
+      '<select name="storage">'+(cookedFood?['freezer','fridge']:['','fridge','freezer','cupboard'])
+        .map(k=>option(k,value,storageName(k)||(lang.en?'Unspecified':'Ej angivet'))).join('')+'</select></label>'
+  }
+  function visibleStock(x) {
+    return !isWater(x.name) && (storageFilter==='all'||(storageFilter==='leftovers'?x.left:x.storage===storageFilter))
+  }
+  function prepCard(x,j,reservation) {
+    const b=x.prepLot
+    const status=!usableLot(x,prefs?.allergy)?(lang.en?'Excluded by allergy filter':'Utesluten av allergifiltret'):
+      x.expiry && x.expiry<today() ? (lang.en?'Expired':'Utgånget'):
+      reservation ? (lang.en?'Reserved for ':'Reserverad för ')+reservation.date+' · '+
+        (lang.en?lang.translate(recipes[reservation.k][0]):recipes[reservation.k][0]) :
+      (lang.en?'Unassigned':'Inte bokad')
+    return '<div class="batch" translate="no"><b>'+escapeText(lang.en?lang.translate(x.name):x.name)+
+      ' · '+x.q+(lang.en?' servings':' portioner')+'</b><p>'+storageName(x.storage)+' · '+
+      (lang.en?'Prepared ':'Tillagad ')+escapeText(b.date)+(x.expiry?' · '+expiryBadge(x.expiry):'')+
+      '</p><p>'+escapeText(status)+'</p>'+btn('package'+j,lang.en?'Manage':'Hantera')+'</div>'
+  }
   function pantryGroups(left) {
     const groups = new Map(),
       now = today()
     stock
       .map((x, j) => ({ x, j }))
-      .filter(({ x }) => x.left === left && !isWater(x.name))
+      .filter(({ x }) => !x.prepLot && x.left === left && visibleStock(x))
       .sort((a, b) => byDate(a.x.expiry, b.x.expiry))
       .forEach((row) => {
         const key = canonicalFood(row.x.name).toLowerCase() + '|' + (pieceWeight(row.x) ? 'g' : baseUnit(row.x.unit))
@@ -4745,6 +4829,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             (grouped ? '' : '<span class="pantryName">' + foodIcon(icon)) +
               '<span>' +
               label +
+              (x.storage?'<br><small translate="no">'+storageName(x.storage)+'</small>':'') +
               (left && prefs?.allergy?.length && !usableLot(x,prefs.allergy)
                 ? '<br><small translate="no">'+(lang.en?'Excluded by allergy filter':'Utesluten av allergifiltret')+'</small>':'') +
               date +
@@ -4909,6 +4994,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       : ''
     return (
       '<div class="recipeStock"><h2>Ingredienser</h2>' +
+      (prepRow?.savedLot ? '<p class="batch" translate="no">'+
+        (lang.en?'Use the saved package':'Använd den sparade förpackningen')+' · '+storageName(prepRow.savedLot.storage)+
+        ' · '+escapeText(lang.en?lang.translate(prepRow.savedLot.name):prepRow.savedLot.name)+'</p>' : '') +
       leftovers +
       (prepRow?.done && prepRow.covered < people
         ? '<p class="batch">Delvis förberett. Tillaga ytterligare ' + fmt(prepRow.raw-prepRow.reservedRaw,'g') + ' (råvikt) enligt Laga från grunden. Mängderna nedan gäller det som återstår.</p>'
@@ -5369,7 +5457,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         <div class="row"><label>Portioner totalt<input name="total" type="number" min="1" max="100" required value="${dateCount(date)}"></label>
         <label>Rester<input name="left" type="number" min="0" required value="0"></label></div>
         <p class="sub">Räkna med resterna i det totala antalet portioner.</p>
-        <div data-expiry hidden><label>Utgångsdatum (valfritt)<input type="date" name="expiry" min="${date}"></label></div>
+        <div data-expiry hidden>${storageField('fridge',true)}<label>Utgångsdatum (valfritt)<input type="date" name="expiry" min="${date}"></label></div>
         <div data-follow hidden translate="no"><p class="sub" data-ingredients></p><label class="consent"><input type="checkbox" name="followed">${lang.en?'I used the ingredients shown without changes.':'Jag använde ingredienserna som visas utan ändringar.'}</label><p class="sub">${lang.en?'Leave unchecked if unsure. With allergy filters, only confirmed portions can be reused.':'Lämna tomt om du är osäker. Med allergifilter kan bara bekräftade portioner återanvändas.'}</p></div>
         <div data-preview></div><p role="alert"></p>
         <button type="submit" class="cta">Bekräfta</button><button type="button" class="link">Avbryt</button></form>`
@@ -5392,6 +5480,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         date,
         true
       )
+      const pack=sundayFor(k,date)?.savedLot
+      if(pack && count>0)used.push({stockId:pack.id,name:pack.name,amount:pack.q,unit:pack.unit,date:pack.expiry,left:true})
       if(servingSide?.use!==side?.use || !(n>0) || !snapshot?.followed && fields.followed.disabled)fields.followed.checked=false
       servingSide = side
       snapshot=n>0?portionSnapshot(k,date,{side,used},true):null
@@ -5453,6 +5543,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           unit: 'portion',
           left: true,
           expiry: fields.expiry.value,
+          storage: fields.storage.value,
         }
         stock.push(item)
         confirmed.push(item.id)
@@ -5493,6 +5584,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     const now = today(),
       limit = shift(now, 3)
     const soon = stock
+      .filter(x=>!x.prepLot)
       .filter((x) => !isWater(x.name) && x.expiry >= now && x.expiry <= limit)
       .sort((a, b) => a.expiry.localeCompare(b.expiry))
     if (!soon.length) return ''
@@ -6019,8 +6111,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         btn('parse', 'Läs in recept', 'cta')
     else if (page === 'editor') html = editor()
     else if (page === 'stock') {
+      const reservations=savedReservations()
       html =
         '<h1>Skafferi</h1>' +
+        '<div class="storageFilters" translate="no">'+['all','fridge','freezer','cupboard','leftovers'].map(k=>
+          '<button data-action="storage-'+k+'" aria-pressed="'+(k===storageFilter)+'">'+storageName(k)+'</button>').join('')+'</div>'+
+        (storageFilter!=='all'&&!stock.some(visibleStock)?'<p class="sub" translate="no">'+
+          (lang.en?'No food here yet.':'Här finns ingen mat ännu.')+'</p>':'')+
         (!stock.some(x=>!isWater(x.name))
           ? emptyCard(
               'carrot',
@@ -6030,8 +6127,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           : '') +
         btn('new', '＋ Lägg till ingrediens', 'cta') +
         btn('left', '＋ Lägg till rester', 'cta leftoverAction') +
+        stock.map((x,j)=>x.prepLot&&visibleStock(x)?prepCard(x,j,reservations.find(r=>r.savedLot.id===x.id)):'').join('')+
         [false, true]
-          .filter((left) => stock.some((x) => x.left === left && !isWater(x.name)))
+          .filter((left) => stock.some((x) => !x.prepLot && x.left === left && visibleStock(x)))
           .map(
             (left) =>
               '<h2>' +
@@ -6068,6 +6166,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             )
             .join('')}</select></label></div>
           <p hidden class="sub" data-piece-estimate></p>
+          ${storageField(x.storage ?? (['fridge','freezer','cupboard'].includes(storageFilter)?storageFilter:''))}
           <details ${x.expiry ? 'open' : ''}><summary>Utgångsdatum (valfritt)</summary>
           <input type="date" name="expiry" aria-label="Utgångsdatum" value="${x.expiry || ''}">
           <p class="sub">Smart prioriterar det som går ut först. Efter datumet räknas varan inte av från inköpslistan. Lämna tomt om du vill.</p></details></div>
@@ -6418,6 +6517,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   }
   function restoreMenu(previous) {
     ;({ plan, sunday, originalsOnly, bought, confirmed } = previous)
+    if(previous.released)stock=stock.filter(x=>x.id!==previous.released)
     carry = confirmed.slice()
   }
   function reconcileShopping() {
@@ -6425,6 +6525,73 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       needs, week, [], cooked)
     const keys = required.map(x => x.name + '-' + x.unit + '-' + x.q)
     bought = new Set(keys.filter(key => bought.has(key)))
+  }
+  function packageDialog(item,editing=false) {
+    return new Promise(resolve=>{
+      const box=document.createElement('dialog')
+      box.className='purchaseReview packageSheet'
+      box.translate=false
+      const t=(sv,en)=>lang.en?en:sv
+      const b=item.prepLot
+      const text=sv=>escapeText(lang.en?lang.translate(sv):sv)
+      box.innerHTML='<form class="stockform"><h2>'+t(editing?'Förberedd mat':'Du har tillagad mat över',editing?'Prepared food':'You have prepared food left')+'</h2>'+
+        '<b>'+text(item.name)+' · '+item.q+t(' portioner',' servings')+'</b>'+
+        '<p>'+t('Tillagad ','Prepared ')+escapeText(b.date)+' · '+t('Råvikt ','Raw weight ')+b.raw+' g</p>'+
+        storageField(item.storage,true)+
+        '<label>'+t('Utgångsdatum (valfritt)','Expiry date (optional)')+'<input type="date" name="expiry" value="'+escapeText(item.expiry)+'"></label>'+
+        '<p>'+b.ingredients.map(text).join(', ')+'</p>'+
+        '<label><input type="checkbox" name="followed" '+(item.history.followed?'checked':'')+'> '+
+        t('Jag använde ingredienserna ovan.','I used the ingredients listed above.')+'</label><p>'+
+        t('Med allergifilter kan Smart bara använda bekräftade portioner.','With allergy filters, Smart can only use confirmed portions.')+'</p>'+
+        '<button type="submit" class="cta">'+t(editing?'Spara':'Spara och byt middag',editing?'Save':'Save and replace dinner')+'</button>'+
+        '<button type="button" class="link" data-discard>'+t(editing?'Ta bort':'Byt utan att spara',editing?'Remove':'Replace without saving')+'</button>'+
+        '<button type="button" class="link" data-cancel>'+t('Avbryt','Cancel')+'</button></form>'
+      const form=box.querySelector('form')
+      let choice=null
+      form.onsubmit=e=>{
+        e.preventDefault()
+        choice={...item,storage:form.elements.storage.value,expiry:form.elements.expiry.value,
+          history:{...item.history,followed:form.elements.followed.checked}}
+        box.close()
+      }
+      box.querySelector('[data-cancel]').onclick=()=>box.close()
+      box.querySelector('[data-discard]').onclick=()=>{
+        if(editing&&!confirm(t('Ta bort förpackningen och uppdatera inköpslistan?','Remove package and update shopping list?')))return
+        choice=false
+        box.close()
+      }
+      box.onclose=()=>{box.remove();resolve(choice)}
+      document.body.append(box)
+      box.showModal()
+    })
+  }
+  function offerPackage(row) {
+    const raw=row.reservedRaw||row.raw
+    const ingredients=preparedItems(row.i,raw,row).map(x=>x.name)
+    const name=['Ugnsstekt rostbiff','Ugnsstekt kyckling','Brynt nötfärs','Köttbullar'][row.i] || roastNames[row.i]
+    return packageDialog({
+      name,id:crypto.randomUUID(),unit:'portion',q:row.covered||row.n,left:true,expiry:'',
+      storage:row.freeze?'freezer':'fridge',
+      prepLot:{index:row.i,raw,date:row.prep,shared:row.shared||{},ingredients},
+      history:{version:1,title:name,recipe:row.k,ingredients,followed:false,
+        allergens:[...ingredientRisks(ingredients.map(name=>({name})))]}
+    })
+  }
+  async function replaceDinner(from,k) {
+    const original=plan[from],date=dateAt(from)
+    const row=sundayFor(original,date)
+    if(!row?.done || row.savedLot || cooked[date] ||
+      (row.i===taskType(k) && prepChoices(row.i,[k]).includes(k)))return reviseDinner(from,k)
+    const item=await offerPackage(row)
+    if(item===null || original!==plan[from] || date!==dateAt(from) || cooked[date])return
+    const old=reviseDinner(from,k)
+    if(item){
+      stock=[...stock,item]
+      old.released=item.id
+      cookUndo=null
+      reconcileShopping()
+    }
+    return old
   }
   function reviseDinner(from, replacement, to = null) {
     const old = menuSnapshot()
@@ -6622,12 +6789,30 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     setTimeout(()=>el.removeEventListener('click',stop,true),350)
     if (to) moveDinner(from, Number(to.dataset.day ?? to.dataset.emptyDay), true)
   }
-  el.onclick = (e) => {
+  el.onclick = async (e) => {
     const privateAction=e.target.closest('[data-private]')?.dataset.private
     if(privateAction && page==='profile' && user)return accounts.manage(privateAction,user)
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if(page==='stock' && a.startsWith('storage-')){
+      storageFilter=a.slice(8)
+      draw()
+      return
+    }
+    if(page==='stock' && /^package\d+$/.test(a)){
+      const item=stock[+a.slice(7)]
+      if(!item?.prepLot)return
+      const edited=await packageDialog(item,true)
+      if(edited===null||!stock.includes(item))return
+      stock=edited?stock.map(x=>x===item?edited:x):stock.filter(x=>x!==item)
+      storageFilter=edited?.storage||'all'
+      cookUndo=dinnerUndo=null
+      reconcileShopping()
+      save()
+      draw()
+      return
+    }
     if(a==='closeTasks'){el.querySelector('[data-fold=tasks]').open=false;return}
     if(/^taskDay[01]$/.test(a))return saveTasks(null,a.endsWith('0')?'Lördag':'Söndag')
     if (page === 'plan') {
@@ -7007,7 +7192,9 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         const { recipe, item, date } = dinnerIdeas.get(a)
         if (date !== today() || !eligible(activeSources).includes(recipe))
           return
-        dinnerUndo = { date, ...reviseDinner(weekday(),recipe) }
+        const previous=await replaceDinner(weekday(),recipe)
+        if(!previous)return
+        dinnerUndo = { date, ...previous }
         if (item?.left && !confirmed.includes(item.id)) confirmed.push(item.id)
         reconcileShopping()
       }
@@ -7331,6 +7518,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           q,
           unit,
           left: addingLeft,
+          storage: field('storage'),
           ...retainHistory(stock[editing],name,q,unit,addingLeft),
           purchaseWeek: stock[editing]?.purchaseWeek,
           expiry: field('expiry'),
@@ -7451,7 +7639,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       if (!editableDay(day)) return
       const k = Number(a.match(/\d+$/)[0])
       if (!alternatives().includes(k)) return
-      reviseDinner(day, k)
+      if(!await replaceDinner(day,k))return
       a = 'week'
     }
     if (a === 'plan' && page !== 'plan') {
@@ -7559,22 +7747,28 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         !confirm('Ersätt menyn för ' + weekTitle(week) + '?')
       )
         return
-      if (sunday?.done) {
-        if (
-          !confirm(
-            'Du har redan förberett mat. Spara portioner som inte används i den nya menyn som rester i Skafferi. Vill du byta meny?'
-          )
-        )
-          return
-
+      // Move reservations with the dish. Stage all decisions before saving
+      // so cancelling even the last sheet leaves the original menu intact.
+      const kept={}, prepared={}, released=[]
+      for(const row of sundayRows(week,{plan,sunday,people})){
+        if(cooked[row.date]||row.date<today())continue
+        const j=mode==='smart' && sunday.fromMenu
+          ? previewPlan.findIndex((id,n)=>id===row.k && kept[n]==null &&
+            dateAt(n)>=today() && !cooked[dateAt(n)] && taskType(id)>=0) : -1
+        if(j>=0){
+          kept[j]=row.k
+          if(row.done)prepared[j]=row.reservedRaw||row.raw
+        }else if(row.done){
+          const item=await offerPackage(row)
+          if(item===null)return
+          if(item)released.push(item)
+        }
       }
-      // Keep compatible selections on replanning without silently adding new tasks.
-      const kept={}
-      if(sunday?.fromMenu)for(const k of Object.values(sunday.slots)){
-        const j=previewPlan.findIndex((id,j)=>id===k && kept[j]==null)
-        if(j>=0 && taskType(k)>=0)kept[j]=k
+      if(released.length){
+        stock=[...stock,...released]
+        cookUndo=dinnerUndo=null
       }
-      sunday=mode==='smart'&&sunday?.fromMenu?menuBatch(kept,sunday.day,sunday):null
+      sunday=mode==='smart'&&sunday?.fromMenu?menuBatch(kept,sunday.day,{...sunday,prepared}):null
       active = []
       selected = []
       scheduled = prepDay = sunday?.day || (week>today()&&shift(week,-2)<today()?'Söndag':prepDay)
@@ -7688,6 +7882,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       return
     const position = window.scrollY
     const screen = {
+      storageFilter,
       page,
       week,
       profileFrom,

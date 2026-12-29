@@ -37,6 +37,12 @@ function mergeFamilyLists(base, device, cloud) {
     for (const k of new Set([...before.keys(), ...local.keys()])) {
       const old = before.get(k), edit = local.get(k), current = latest.get(k)
       if (same(old,edit) || same(edit,current)) continue
+      // Prepared packages move with menu edits and cooked history. Replaying
+      // only their inventory delta could give two dinners the same package.
+      if (field==='stock' && (old?.[0]?.prepLot || edit?.[0]?.prepLot)) {
+        skipped++
+        continue
+      }
       if (!k || !same(old,current) || old?.length > 1 || edit?.length > 1) {
         skipped++
         continue
