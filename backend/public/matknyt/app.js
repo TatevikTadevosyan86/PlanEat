@@ -1,5 +1,5 @@
-const appBuild = '1faca3e36433d311'
-const appVersion = '1.12.3'
+const appBuild = 'cdbb49235f575bb0'
+const appVersion = '1.12.4'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -3059,10 +3059,32 @@ function mountApp(user, sync, resume) {
       savedReservations().find(r=>r.date===date && r.k===k)
   }
   function sundayEvents(start, w) {
+    const frozen=new Map(stock.filter(x=>x.storage==='freezer'&&!x.prepLot).map(x=>[x.id,x]))
+    const thaw=[]
+    if(frozen.size && w?.plan){
+      const inventory=supplies(availableStock(start,start===week?confirmed:w.confirmed||[]))
+      w.plan.forEach((k,j)=>{
+        const date=shift(start,j)
+        if(k==null||!recipes[k]||date<today()||cooked[date])return
+        const {used}=allocate(k,dateCount(date,w.people),inventory,recipes,needs,date,true)
+        const amounts=new Map()
+        for(const row of used){
+          const item=frozen.get(row.stockId)
+          if(!item)continue
+          const key=item.name+'|'+row.unit
+          const entry=amounts.get(key)||{name:item.name,amount:0,unit:row.unit}
+          entry.amount+=row.amount
+          amounts.set(key,entry)
+        }
+        if(amounts.size)thaw.push({date:shift(date,-1),time:'180000',savedPackage:true,
+          text:(lang.en?'Thaw in the fridge · ':'Tina i kyl · ')+Array.from(amounts.values(),x=>
+            fmt(x.amount,x.unit).replace('portioner',lang.en?'servings':'portioner')+' '+displayFood(x.name)).join(', ')})
+      })
+    }
     const rows = sundayRows(start, w).concat(savedReservations().filter(r=>r.date>=start&&r.date<shift(start,7))).filter(
       (r) => !cooked[r.date] && r.date >= today()
     )
-    if (!rows.length) return []
+    if (!rows.length) return thaw
     const pending = rows.filter((r) => !r.done)
     const events = pending.length
       ? [
@@ -3093,6 +3115,11 @@ function mountApp(user, sync, resume) {
           recipes[r.k][0] +
           ' i morgon',
       })
+    for(const entry of thaw){
+      const same=events.find(e=>e.date===entry.date&&e.time===entry.time)
+      if(same)same.text+=' · '+entry.text
+      else events.push(entry)
+    }
     return events
   }
   function sundayHome() {
@@ -4824,9 +4851,19 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const title=lang.en?(destination==='freezer'?'Move to freezer':'Move to fridge'):
         (destination==='freezer'?'Flytta till frys':'Flytta till kyl')
       const date=item.expiry||''
+      const unit=baseUnit(item.unit), total=Number((item.q*factors[item.unit]).toFixed(6))
+      const whole=unit==='st'||unit==='portion'
+      const amountLabel=n=>fmt(n,unit).replace('portioner',lang.en?'servings':'portioner')
+      const t=(sv,en)=>lang.en?en:sv
+      const amountPicker=whole&&total<=1?'':'<fieldset class="moveAmount"><legend>'+t('Hur mycket?','How much?')+'</legend>'+
+        '<div>'+[['all',t('Allt','All')],['half',t('Hälften','Half')],['custom',t('Annat','Custom')]]
+          .filter(([k])=>k!=='half'||(!whole||total%2===0)&&Number((total/2).toFixed(3))===total/2)
+          .map(([k,label])=>'<button type="button" data-size="'+k+'" aria-pressed="'+(k==='all')+'">'+label+'</button>').join('')+
+        '</div><label hidden>'+t('Mängd','Amount')+'<input name="quantity" disabled required inputmode="'+(whole?'numeric':'decimal')+'" maxlength="16"> '+escapeText(unit)+'</label>'+
+        '<output aria-live="polite"></output></fieldset>'
       box.innerHTML='<form><h2 id="moveTitle">'+title+'?</h2><b>'+escapeText(displayFood(item.name))+' · '+
         escapeText(fmt(item.q,item.unit).replace('portioner',lang.en?'servings':'portioner'))+'</b><p>'+
-        storageName(item.storage)+' → '+storageName(destination)+'</p><fieldset><legend>'+
+        storageName(item.storage)+' → '+storageName(destination)+'</p>'+amountPicker+'<fieldset><legend>'+
         (lang.en?'Expiry date':'Utgångsdatum')+'</legend>'+
         '<label><input type="radio" name="choice" value="keep" checked>'+
         (date?(lang.en?'Keep ':'Behåll ')+escapeText(date):(lang.en?'No date':'Utan datum'))+'</label>'+
@@ -4836,14 +4873,39 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         '</fieldset><button type="submit" class="cta">'+title+'</button><button type="button" class="link">'+
         (lang.en?'Cancel':'Avbryt')+'</button></form>'
       const form=box.querySelector('form'),fields=form.elements
-      let result=null
+      let result=null,amount=total
+      const input=fields.quantity
+      if(input){
+        const output=form.querySelector('output')
+        function preview(){
+          const valid=amount>0 && amount<=total && (!whole||Number.isInteger(amount))
+          const error=t('Ange en giltig mängd upp till ','Enter a positive amount up to ')+amountLabel(total)
+          input.setCustomValidity(valid?'':error)
+          output.textContent=valid?t('Flyttas','Moving')+' · '+amountLabel(amount)+' · '+
+            t('Kvar i ','Left in ')+storageName(item.storage).toLowerCase()+' · '+amountLabel(total-amount):error
+        }
+        for(const button of form.querySelectorAll('[data-size]'))button.onclick=()=>{
+          for(const b of form.querySelectorAll('[data-size]'))b.setAttribute('aria-pressed',String(b===button))
+          const mode=button.dataset.size
+          input.disabled=input.parentElement.hidden=mode!=='custom'
+          if(input.disabled){amount=mode==='half'?total/2:total;preview()}
+          else{input.focus();input.select();input.oninput()}
+        }
+        input.oninput=()=>{
+          const value=input.value.trim().replace(',','.')
+          amount=/^\d+(\.\d{1,3})?$/.test(value)?Number(value):NaN
+          preview()
+        }
+        preview()
+      }
       form.onchange=()=>{fields.expiry.hidden=fields.expiry.disabled=fields.choice.value!=='change'}
       form.onsubmit=e=>{
         e.preventDefault()
-        result=fields.choice.value==='change'?fields.expiry.value:fields.choice.value==='remove'?'':date
+        const expiry=fields.choice.value==='change'?fields.expiry.value:fields.choice.value==='remove'?'':date
+        result={expiry,amount,total,unit}
         box.close()
       }
-      form.querySelector('[type=button]').onclick=()=>box.close()
+      form.querySelector('button.link').onclick=()=>box.close()
       box.onclose=()=>{box.remove();resolve(result)}
       document.body.append(box)
       box.showModal()
@@ -6914,11 +6976,28 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const item=stock[+a.slice(8)]
       if(!item||!['fridge','freezer'].includes(item.storage))return
       const destination=item.storage==='fridge'?'freezer':'fridge'
-      const expiry=await moveDialog(item,destination)
-      if(expiry===null||!stock.includes(item))return
-      item.storage=destination
-      item.expiry=expiry
-      if(!visibleStock(item))storageFilter=item.storage
+      const move=await moveDialog(item,destination)
+      if(!move||!stock.includes(item))return
+      const {amount,total,unit,expiry}=move
+      let moved=item
+      if(amount<total){
+        moved={...item,id:crypto.randomUUID(),splitFrom:item.id,q:amount,unit}
+        item.q=Number((total-amount).toFixed(6))
+        item.unit=unit
+        if(item.prepLot){
+          const raw=Number((item.prepLot.raw*amount/total).toFixed(6))
+          moved.prepLot={...item.prepLot,raw}
+          item.prepLot={...item.prepLot,raw:Number((item.prepLot.raw-raw).toFixed(6))}
+        }
+        stock.push(moved)
+        if(item.left){
+          for(const ids of [confirmed,...Object.values(weeks).map(w=>w.confirmed)])
+            if(ids?.includes(item.id)&&!ids.includes(moved.id))ids.push(moved.id)
+        }
+      }
+      moved.storage=destination
+      moved.expiry=expiry
+      if(!visibleStock(moved))storageFilter=destination
       cookUndo=dinnerUndo=null
       reconcileShopping()
       save()
@@ -7651,6 +7730,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           storage: field('storage'),
           ...retainHistory(stock[editing],name,q,unit,addingLeft),
           purchaseWeek: stock[editing]?.purchaseWeek,
+          splitFrom: stock[editing]?.splitFrom,
           expiry: field('expiry'),
           id: stock[editing]?.id || crypto.randomUUID(),
         }

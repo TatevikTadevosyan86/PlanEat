@@ -2613,3 +2613,10 @@ dialog.purchaseReview {
 .locationChip.freezer span {background:#dceaf7;color:#244967}
 .batch:has(.locationChip) {touch-action:pan-y pinch-zoom}
 .moveSheet fieldset {margin-bottom:16px}
+
+.moveSheet .moveAmount div {display:flex;gap:6px;min-height:0;padding:0}
+.moveSheet .moveAmount button {flex:1;min-width:0;padding:5px 2px;border-radius:12px;background:#f3f5ef;color:#224337;font-size:14px}
+.moveSheet .moveAmount button[aria-pressed=true] {background:#20523f;color:white;font-weight:650}
+.moveSheet .moveAmount output {display:block;margin-top:8px;font-size:14px;line-height:1.45}
+.moveSheet .moveAmount input {flex:1;width:0}
+.moveSheet fieldset {margin:8px 0;padding:8px 10px}

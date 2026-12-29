@@ -33,9 +33,28 @@ function mergeFamilyLists(base, device, cloud) {
     // Both devices assign a fresh lot ID when checking the same grocery.
     // Pair only newly added shopping purchases, never existing or manual lots.
     const concurrent = field === 'stock' ? (cloud.stock || []).filter(row =>
-      row.purchaseWeek && !before.has(row.id) && !local.has(row.id)) : []
+      row.purchaseWeek && !row.splitFrom && !before.has(row.id) && !local.has(row.id)) : []
+    // A transfer is one edit. Never replay a new child if the source changed
+    // on another device, even when both devices moved exactly half.
+    const blockedSplits=new Set()
+    if(field==='stock')for(const [id,[row]] of local){
+      if(before.has(id)||!row.splitFrom)continue
+      let parent=row.splitFrom
+      const chain=new Set([id])
+      while(!before.has(parent)&&local.get(parent)?.[0]?.splitFrom&&!chain.has(parent)){
+        chain.add(parent)
+        parent=local.get(parent)[0].splitFrom
+      }
+      if(!local.has(parent)||!same(before.get(parent),latest.get(parent))||
+        (!before.has(parent)&&local.get(parent)[0].purchaseWeek&&
+          concurrent.some(x=>x.name===row.name&&x.purchaseWeek===row.purchaseWeek))){
+        blockedSplits.add(parent)
+        for(const child of chain)blockedSplits.add(child)
+      }
+    }
     for (const k of new Set([...before.keys(), ...local.keys()])) {
       const old = before.get(k), edit = local.get(k), current = latest.get(k)
+      if(blockedSplits.has(k)){skipped++;continue}
       if (same(old,edit) || same(edit,current)) continue
       // Prepared packages move with menu edits and cooked history. Replaying
       // only their inventory delta could give two dinners the same package.
@@ -48,7 +67,7 @@ function mergeFamilyLists(base, device, cloud) {
         continue
       }
       const purchase = edit?.[0]
-      if (!old && purchase?.purchaseWeek) {
+      if (!old && purchase?.purchaseWeek && !purchase.splitFrom) {
         const index = concurrent.findIndex(row =>
           row.purchaseWeek === purchase.purchaseWeek && row.name === purchase.name)
         if (index >= 0) {
