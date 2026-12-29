@@ -13672,5 +13672,84 @@
     "allergens": [],
     "photo": "recipes/dinner-100180.webp",
     "notes": "Strimla vitkålen tunt så att den mjuknar samtidigt som potatisen."
+  },
+  {
+    "id": 100181,
+    "title": "Kikärtssoppa med nötbringa",
+    "group": "Kött",
+    "servings": 4,
+    "minutes": 210,
+    "items": [
+      {
+        "name": "Kikärtor",
+        "q": 720,
+        "unit": "g"
+      },
+      {
+        "name": "Oxbringa",
+        "q": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Vatten",
+        "q": 1500,
+        "unit": "ml"
+      },
+      {
+        "name": "Gul lök",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Morötter",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Potatis",
+        "q": 2,
+        "unit": "st"
+      },
+      {
+        "name": "Rapsolja",
+        "q": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Paprikapulver",
+        "q": 7.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Lagerblad",
+        "q": 1,
+        "unit": "st"
+      },
+      {
+        "name": "Svartpepparkorn",
+        "q": 5,
+        "unit": "st"
+      },
+      {
+        "name": "Salt",
+        "q": 2,
+        "unit": "ml"
+      },
+      {
+        "name": "Persilja",
+        "q": 10,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Häll av och skölj kikärtorna. För torkade kikärtor, blötlägg över natten i 8–12 timmar. Skölj och koka i nytt vatten i 45–90 minuter tills de är mjuka medan köttet sjuder.",
+      "Täck nötbringan med kallt vatten. Koka upp och skumma av. Tillsätt lagerblad och pepparkorn. Sjud i 2½–3 timmar tills köttet är mört. Lyft upp köttet, skär i munsbitar och sila buljongen.",
+      "Hacka löken och tärna morötter och potatis. Fräs löken mjuk i oljan i 5 minuter. Fräs morötterna i ytterligare 2 minuter. Rör ner milt paprikapulver och häll genast på buljongen.",
+      "Sjud potatisen i buljongen i 10 minuter. Lägg i kikärtor och kött. Sjud i ytterligare 5–10 minuter tills potatisen är mjuk.",
+      "Smaka av med salt och strö över hackad persilja. Mosa gärna en slev kikärtor i grytan för fylligare soppa."
+    ],
+    "allergens": [],
+    "photo": "recipes/dinner-100181.webp",
+    "notes": "Kikärtor anges i avrunnen vikt. Till fyra stora eller sex mindre portioner går det åt tre burkar à 400 g eller 300 g torkade kikärtor. Smör kan ersätta oljan om du tål mjölk."
   }
 ]

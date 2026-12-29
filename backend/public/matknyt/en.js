@@ -1,5 +1,13 @@
 // Swedish source strings are stable lookup keys. User data is never sent for translation.
 const englishText = {
+ "Kikärtssoppa med nötbringa": "Chickpea and beef brisket soup",
+ "Svartpepparkorn": "Black peppercorns",
+ "Häll av och skölj kikärtorna. För torkade kikärtor, blötlägg över natten i 8–12 timmar. Skölj och koka i nytt vatten i 45–90 minuter tills de är mjuka medan köttet sjuder.": "Drain and rinse canned chickpeas. If using dried chickpeas, soak overnight for 8–12 hours. Rinse and cook in fresh water for 45–90 minutes until tender while the meat simmers.",
+ "Täck nötbringan med kallt vatten. Koka upp och skumma av. Tillsätt lagerblad och pepparkorn. Sjud i 2½–3 timmar tills köttet är mört. Lyft upp köttet, skär i munsbitar och sila buljongen.": "Cover the brisket with cold water. Bring to a boil and skim off the foam. Add the bay leaf and peppercorns. Simmer for 2½–3 hours until tender. Remove the meat, cut into bite-sized pieces and strain the broth.",
+ "Hacka löken och tärna morötter och potatis. Fräs löken mjuk i oljan i 5 minuter. Fräs morötterna i ytterligare 2 minuter. Rör ner milt paprikapulver och häll genast på buljongen.": "Chop the onion and dice the carrots and potatoes. Soften the onion in oil for 5 minutes. Add the carrots and cook for 2 more minutes. Stir in mild paprika and immediately pour in the broth.",
+ "Sjud potatisen i buljongen i 10 minuter. Lägg i kikärtor och kött. Sjud i ytterligare 5–10 minuter tills potatisen är mjuk.": "Simmer the potatoes in the broth for 10 minutes. Add the chickpeas and beef. Simmer for another 5–10 minutes until the potatoes are tender.",
+ "Smaka av med salt och strö över hackad persilja. Mosa gärna en slev kikärtor i grytan för fylligare soppa.": "Season with salt and scatter over chopped parsley. For a thicker soup, mash a ladleful of chickpeas and stir them back in.",
+ "Kikärtor anges i avrunnen vikt. Till fyra stora eller sex mindre portioner går det åt tre burkar à 400 g eller 300 g torkade kikärtor. Smör kan ersätta oljan om du tål mjölk.": "Chickpea weight is drained. For four large or six smaller servings use three 400 g cans or 300 g dried chickpeas. Butter can replace the oil if you tolerate milk.",
  "Kycklingtacos": "Chicken tacos",
  "Kyckling": "Chicken",
  "Tortillabröd": "Tortillas",

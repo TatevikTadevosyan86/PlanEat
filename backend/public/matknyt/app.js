@@ -1,5 +1,5 @@
-const appBuild = '7872f341b299a0e2'
-const appVersion = '1.12.1'
+const appBuild = '1963d97b3409740d'
+const appVersion = '1.12.2'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -3359,10 +3359,8 @@ function mountApp(user, sync, resume) {
   }
   function lunchHint(x, date, small = false) {
     if (!x.left || (x.expiry && x.expiry < date)) return ''
-    const tomorrow = shift(date, 1)
-    const tip = x.expiry && x.expiry < tomorrow
-      ? 'Kan passa till lunch samma dag.'
-      : 'Kanske lunch i morgon, om maten håller tills dess?'
+    if(x.expiry && x.expiry<=shift(date,3))return '<p class="sub lunchHint" translate="no">'+(lang.en?'No dinner match. Have it for lunch today.':'Ingen matchande middag. Ta resten till lunch idag.')+'</p>'
+    const tip = 'Kanske lunch i morgon, om maten håller tills dess?'
     return '<p class="sub lunchHint">' +
       (small ? 'För lite till hela middagen. ' : 'Ingen matchande middag. ') + tip + '</p>'
   }
@@ -4882,7 +4880,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
               fmt(x.q, x.unit) +
               ' ›</b>',
             'inventory row'
-          )
+          ) + (['fridge','freezer'].includes(x.storage) ? btn('relocate'+j,
+            '<span translate="no">'+(x.storage==='fridge'?(lang.en?'Move to freezer':'Flytta till frys'):(lang.en?'Move to fridge':'Flytta till kyl'))+'</span>', 'mini relocate') : '')
         })
         .join('')
       const matching=valid.filter(row=>usableLot(row.x,prefs?.allergy))
@@ -6853,6 +6852,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if(page==='stock' && /^relocate[0-9]+$/.test(a)){
+      const item=stock[+a.slice(8)]
+      if(!item||item.prepLot||!['fridge','freezer'].includes(item.storage))return
+      item.storage=item.storage==='fridge'?'freezer':'fridge'
+      if(!visibleStock(item))storageFilter=item.storage
+      cookUndo=dinnerUndo=null
+      save()
+      draw()
+      return
+    }
     if(page==='stock' && a.startsWith('storage-')){
       storageFilter=a.slice(8)
       draw()
