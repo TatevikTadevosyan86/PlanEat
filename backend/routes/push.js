@@ -13,6 +13,7 @@ const Device = mongoose.model(
   new mongoose.Schema({
     _id: String,
     userId: {type:mongoose.Schema.Types.ObjectId,index:true},
+    sessionVersion: Number,
     secret: String,
     subscription: Object,
     events: [Date],
@@ -96,6 +97,13 @@ function kind(date) {
       : null
 }
 async function send(device, tag, preview = false, due) {
+  // Check again at delivery, including jobs claimed before a reset or deletion.
+  if (!device.expires || device.expires <= new Date()) throw Object.assign(Error('Expired'),{statusCode:410})
+  if (device.userId) {
+    const owner = await mongoose.model('User').findById(device.userId).select('sessionVersion')
+    if (!owner || (owner.sessionVersion || 0) !== (device.sessionVersion || 0))
+      throw Object.assign(Error('Revoked'),{statusCode:410})
+  }
   const payload = JSON.stringify({
     ...(tag === 'thaw' && due ? { at: +due } : {}),
     tag: preview ? 'preview-' + tag : tag,
@@ -162,7 +170,7 @@ async function dispatch() {
         }
       } catch (err) {
         if ([404, 410].includes(err.statusCode))
-          await Device.deleteOne({ _id: d._id })
+          await Device.deleteOne({ _id: d._id, expires: d.expires })
         else console.warn('Push delivery deferred', err.statusCode || 'network')
       }
     }
@@ -226,7 +234,7 @@ router.post('/save', (req,res,next)=>req.headers.authorization ? authenticate(re
       req.device,
       {
         $set: {
-          ...(req.user ? {userId:req.user.userId} : {}),
+          ...(req.user ? {userId:req.user.userId,sessionVersion:req.user.sessionVersion} : {}),
           subscription: { endpoint, keys: { auth, p256dh } },
           events: [...new Set(events)].map((t) => new Date(t)),
           expires: new Date(Date.now() + 30 * 86400000),

@@ -1,15 +1,14 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest'
 import request from 'supertest'
+import { createRequire } from 'node:module'
 import mongoose from 'mongoose'
 import { app } from '../../server.js'
-import { clearDatabase, closeDatabase } from '../helpers/dbHelper.js'
+import { connectTestDatabase, clearDatabase, closeDatabase } from '../helpers/dbHelper.js'
 
 // Covers the full request/response flow for registration and login against the real Express app.
 describe('Integration: Authentication API', () => {
   beforeAll(async () => {
-    if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(process.env.DB_CONNECTION_STRING)
-    }
+    await connectTestDatabase()
   })
 
   beforeEach(async () => {
@@ -24,12 +23,15 @@ describe('Integration: Authentication API', () => {
   const post = (path, body) => request(app).post('/api/auth/' + path).send(body)
 
   it('uses single-use email links and revokes sessions after reset', async () => {
-    const inbox = []
+    const inbox = [], links = []
+    vi.stubEnv('MATKNYT_PUBLIC_ORIGIN', 'https://app.example.test/')
     vi.stubEnv('RESEND_API_KEY', 'mock-only')
     vi.stubEnv('MATKNYT_EMAIL_FROM', 'test@example.test')
     vi.stubGlobal('fetch', async (_url, options) => {
       const mail = JSON.parse(options.body)
-      inbox.push(new URL(mail.text.split('\n')[2]).hash.split('=')[1])
+      const link = new URL(mail.text.split('\n')[2])
+      links.push(link.origin + link.pathname + link.hash.split('=')[0])
+      inbox.push(link.hash.split('=')[1])
       return {ok:true}
     })
     try {
@@ -43,11 +45,16 @@ describe('Integration: Authentication API', () => {
       expect((await me()).body.user.emailVerified).toBe(true)
       await post('forgot-password', {email:credentials.email}).expect(202)
       await vi.waitFor(() => expect(inbox.length).toBe(2))
+      expect(links).toEqual(['https://app.example.test/matknyt/#verify','https://app.example.test/matknyt/#reset'])
+      const devices = mongoose.model('MatknytPushDevice')
+      const userId = (await me()).body.user.id
+      await devices.create([{_id:'owned',userId},{_id:'other',userId:new mongoose.Types.ObjectId()}])
       const reset = {token:inbox[1], password:'A new example password'}
       await post('verify-email', reset).expect(400)
       await post('reset-password', {...reset,password:'short'}).expect(422)
       const results = await Promise.all([post('reset-password', reset),post('reset-password', reset)])
       expect(results.map(r=>r.status).sort()).toEqual([200,400])
+      expect(await devices.distinct('_id')).toEqual(['other'])
       await me().expect(401)
       await post('login', credentials).expect(401)
       await post('login', {...credentials,password:reset.password}).expect(200)
@@ -55,6 +62,32 @@ describe('Integration: Authentication API', () => {
       vi.unstubAllGlobals()
       vi.unstubAllEnvs()
     }
+  },15000)
+
+  it('delivers only current, unexpired reminders with a mock transport', async () => {
+    const load = createRequire(import.meta.url)
+    const push = load('../../routes/push')
+    const transport = vi.spyOn(load('web-push'), 'sendNotification').mockResolvedValue({})
+    try {
+      await push.initialize()
+      await post('register', credentials).expect(201)
+      const owner = await mongoose.model('User').findOneAndUpdate(
+        {email:credentials.email}, {$inc:{sessionVersion:1}}, {returnDocument:'after'}
+      )
+      const devices = mongoose.model('MatknytPushDevice')
+      const common = {userId:owner._id,sessionVersion:owner.sessionVersion,
+        lease:new Date(0),previewPrep:new Date(Date.now()-1000),expires:new Date(Date.now()+60000)}
+      await devices.create([
+        {...common,_id:'current',subscription:{label:'current'}},
+        {...common,_id:'old',sessionVersion:0},
+        {...common,_id:'deleted',userId:new mongoose.Types.ObjectId()},
+        {...common,_id:'expired',expires:new Date(0)}
+      ])
+      await push.dispatch()
+      expect(transport).toHaveBeenCalledTimes(1)
+      expect(transport.mock.calls[0][0].label).toBe('current')
+      expect(await devices.distinct('_id')).toEqual(['current'])
+    } finally { transport.mockRestore() }
   },15000)
 
   it('rejects invalid signup fields and passwords beyond bcrypt capacity', async () => {

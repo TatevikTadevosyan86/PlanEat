@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import request from 'supertest'
-import mongoose from 'mongoose'
 import { app } from '../../server.js'
-import { clearDatabase, closeDatabase } from '../helpers/dbHelper.js'
+import { connectTestDatabase, clearDatabase, closeDatabase } from '../helpers/dbHelper.js'
 
 // Focuses on the authenticated inventory endpoints and duplicate checks.
 describe('Integration: Ingredients API', () => {
@@ -11,9 +10,7 @@ describe('Integration: Ingredients API', () => {
 
   // Connect to MongoDB before all tests
   beforeAll(async () => {
-    if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(process.env.DB_CONNECTION_STRING)
-    }
+    await connectTestDatabase()
   })
 
   // Clear database and create fresh authenticated user before each test

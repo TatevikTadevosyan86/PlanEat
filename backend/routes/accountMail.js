@@ -5,8 +5,18 @@ const reserveLogin = require('../middleware/loginAttempts')
 
 const minute = 60000
 const digest = (value) => createHash('sha256').update(value).digest('hex')
+// Set only after the domain serves the app over HTTPS. Never trust request headers.
+function appOrigin() {
+  const value = process.env.MATKNYT_PUBLIC_ORIGIN?.trim() || 'https://planeat-1.onrender.com'
+  try {
+    const url = new URL(value)
+    if (url.protocol === 'https:' && !url.port && !url.username && !url.password &&
+        url.pathname === '/' && !url.search && !url.hash) return url.origin
+  } catch {}
+  return null
+}
 const configured = () =>
-  Boolean(process.env.RESEND_API_KEY && process.env.MATKNYT_EMAIL_FROM)
+  Boolean(process.env.RESEND_API_KEY && process.env.MATKNYT_EMAIL_FROM && appOrigin())
 const validPassword = (value) =>
   typeof value === 'string' &&
   [...value].length >= 15 &&
@@ -47,7 +57,7 @@ async function sendLink(email, kind, language) {
   const en = /^en\b/i.test(language||'')
   const title = en ? (reset?'Reset your password':'Verify your email address') : reset ? 'Återställ ditt lösenord' : 'Bekräfta din e-postadress'
   // Never construct a password link from an incoming Host header.
-  const link = 'https://planeat-1.onrender.com/matknyt/#' + kind + '=' + token
+  const link = appOrigin() + '/matknyt/#' + kind + '=' + token
   const text = en ? [title+' for Matknyt',link,'This single-use link expires in '+(reset?'30 minutes.':'24 hours.'),'If you did not request this, you can ignore this email.'].join('\n\n') : [
     title + ' för Matknyt',
     link,
@@ -138,7 +148,10 @@ function install(router, auth, validEmail) {
         }
         const user = await User.findOneAndUpdate(query, update)
         if (!user) return res.sendStatus(400)
-        if (reset) await reserveLogin.clear(user.email)
+        if (reset) {
+          await require('mongoose').model('MatknytPushDevice').deleteMany({userId:user._id})
+          await reserveLogin.clear(user.email)
+        }
         res.json({ ok: true })
       }
     )

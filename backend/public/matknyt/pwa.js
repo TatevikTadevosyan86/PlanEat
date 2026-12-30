@@ -216,7 +216,7 @@
       return (
         '<div class="batch" data-web-alerts><h2>Notiser på telefonen</h2>' +
         (supported
-          ? '<p>Vald förberedelsedag kl. 15 för förberedelser och kl. 18 kvällen före en fryst middag. Svensk tid. Kräver internet.</p><button class="cta" data-action="toggleAlerts" ' +
+          ? '<p>Vald förberedelsedag kl. 15 för förberedelser och kl. 18 kvällen före en fryst middag. Svensk tid. Kräver internet.</p><p>Ingrediens och mängd sparas på enheten och kan visas på låsskärmen vid upptiningspåminnelser.</p><button class="cta" data-action="toggleAlerts" ' +
             (busy || !registration || (!publicKey && !enabled)
               ? 'disabled'
               : '') +

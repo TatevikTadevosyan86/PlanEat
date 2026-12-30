@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import request from 'supertest'
-import mongoose from 'mongoose'
 import { app } from '../../server.js'
-import { clearDatabase, closeDatabase } from '../helpers/dbHelper.js'
+import { connectTestDatabase, clearDatabase, closeDatabase } from '../helpers/dbHelper.js'
 import Recipe from '../../models/Recipe.js'
 
 const testRecipes = [
@@ -284,9 +283,7 @@ describe('Integration: Complete User Flow', () => {
   let authToken
 
   beforeAll(async () => {
-    if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(process.env.DB_CONNECTION_STRING)
-    }
+    await connectTestDatabase()
   })
 
  beforeEach(async () => {
