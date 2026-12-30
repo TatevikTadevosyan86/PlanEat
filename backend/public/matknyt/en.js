@@ -1345,6 +1345,7 @@ const englishText = {
  "Oxfilé": "Beef tenderloin",
  "Flankstek": "Flank steak",
  "Oxbringa": "Beef brisket",
+ "Nötbringa": "Beef brisket",
  "Kalvfärs": "Ground veal",
  "Kalvkött": "Veal",
  "Kassler": "Smoked pork loin",

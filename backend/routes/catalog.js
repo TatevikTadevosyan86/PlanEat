@@ -245,6 +245,12 @@ async function initialize() {
     _id:scope, recipes:{$elemMatch:{id:borscht.id,edited:{$ne:true},'items.name':'Dill'}}
   },{$set:Object.fromEntries(['steps','items','prep','notes','tested'].map(field=>['recipes.$.'+field,borscht[field]])),
      $inc:{revision:1}})
+  await Foods.updateOne({_id:scope,entries:{$elemMatch:{id:'sv-214',name:'Oxbringa'}},'entries.name':{$ne:'Nötbringa'}},
+    {$set:{'entries.$[cut].name':'Nötbringa'},$addToSet:{'entries.$[cut].aliases':{$each:['Oxbringa','beef brisket']}},$inc:{revision:1}},
+    {arrayFilters:[{'cut.id':'sv-214','cut.name':'Oxbringa'}]})
+  await Catalog.updateOne({_id:scope,recipes:{$elemMatch:{id:100181,edited:{$ne:true},'items.name':'Oxbringa'}}},
+    {$set:{'recipes.$[soup].items.$[cut].name':'Nötbringa'},$inc:{revision:1}},
+    {arrayFilters:[{'soup.id':100181,'soup.edited':{$ne:true}},{'cut.name':'Oxbringa'}]})
   const vegSoup=seed.find(d=>d.id===100180)
   await Catalog.updateOne({
     _id:scope,recipes:{$elemMatch:{id:vegSoup.id,edited:{$ne:true},title:'Vegansk borsjtj med rödbetor och vita bönor'}}

@@ -13687,7 +13687,7 @@ const offlineRecipes = [
         "unit": "g"
       },
       {
-        "name": "Oxbringa",
+        "name": "Nötbringa",
         "q": 500,
         "unit": "g"
       },

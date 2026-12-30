@@ -7,11 +7,12 @@ function useFoods(entries) {
   const reserved = new Set(entries.flatMap(item=>[item.name,...item.aliases]).map(foodKey))
   const defaults = new Map(bundledFoods.map(item=>[item.id,item]))
   for (const item of entries) {
+    if(item.id==='sv-214'&&item.name==='Oxbringa')item.name='Nötbringa'
     const original=defaults.get(item.id)
     const aliases=original?.name===item.name && ['sliced-cheese','chickpeas','beetroot'].includes(original.icon)
       ? original.aliases.filter(a=>!reserved.has(foodKey(a))) : []
     const keys = [item.name,...item.aliases,...aliases].map(foodKey)
-    const synonyms = {Oxbringa:['Nötbringa','beef brisket'],Keso:['cottage cheese','cottage chees'],'Gröna ärtor':['green peas']}
+    const synonyms = {Nötbringa:['Oxbringa','beef brisket'],Keso:['cottage cheese','cottage chees'],'Gröna ärtor':['green peas']}
     for (const word of synonyms[item.name] || []) {
       if (!reserved.has(foodKey(word))) keys.push(foodKey(word))
     }
@@ -27,6 +28,7 @@ function useFoods(entries) {
   }
 }
 function canonicalFood(text) {
+  if(['notbringa','oxbringa','beef brisket'].includes(foodKey(text)))return 'Nötbringa'
   return foodIndex.get(foodKey(text))?.name || text.trim()
 }
 function foodMatch(text) {
@@ -143,6 +145,7 @@ async function loadCatalogue() {
   useFoods(Array.isArray(foods) && foods.length ? foods : bundledFoods)
   const food = new Set(foodRows.map(x=>x.name))
   for (const d of rows) {
+    if(d.id===100181&&!d.edited)for(const item of d.items)if(item.name==='Oxbringa')item.name='Nötbringa'
     if(d.notes)d.notes=d.notes.replace(/(?:Inte provlagat|Ej provlagat av Matknyt)\.?\s*/gi,'')
     publishedDishes[d.id] = d
     if (d.id < base.length) {

@@ -2646,3 +2646,9 @@ dialog.purchaseReview {
 .pantryBulk .bulkMic[aria-pressed=true] {background:#20523f;color:white;font-weight:650}
 .pantryBulk .bulkMic[aria-pressed=true]::before {content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:currentColor;margin-right:8px}
 .pantryBulk [role=status]:not(:empty) {color:#214f3f;font-weight:600;margin:8px 0}
+
+.pantryActions h2 {overflow-wrap:anywhere}
+.pantryActions button {border:0;border-radius:14px;background:#edf3ef;color:#194938;font-weight:600;margin-top:8px;font-size:16px}
+.pantryActions button[data-lot=used] {background:#215442;color:white}
+.pantryActions button[data-lot=discard] {background:#fcece6;color:#983b21}
+.pantryActions button[data-lot=cancel] {background:transparent}

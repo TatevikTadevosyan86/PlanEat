@@ -1,5 +1,5 @@
-const appBuild = '7ea2cc927a5b6123'
-const appVersion = '1.13.1'
+const appBuild = '0e613123cc554816'
+const appVersion = '1.13.2'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -4713,42 +4713,60 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     term = e.target.value
     el.querySelector('[data-results]').innerHTML = libraryResults()
   }
-  function recordPurchase(name, q, unit, expiry = '', storage = '') {
+  function purchaseStorage(name){
+    const key=foodKey(name)
+    if(/^(fryst|frysta|frozen) |^glass$|^ice cream$/.test(key))return 'freezer'
+    if(/^(potatis|lok|gul lok|rod lok|vitlok|banan|tomat|kaffe)$/.test(key))return 'cupboard'
+    const category=productInfo(name)[0]
+    return [0,1,2].includes(category)?'fridge':[3,4].includes(category)?'cupboard':''
+  }
+  function recordPurchase(name, q, unit, expiry = '', storage = purchaseStorage(name)) {
     if (isWater(name)) return
     stock.push({
       id: crypto.randomUUID(),
       purchaseWeek: week,
       storage,
-      name,
+      name:canonicalFood(name),
       q,
       unit,
       left: false,
       expiry,
     })
+    reconcileShopping()
     save()
     draw()
   }
-  function purchaseDialog({ product, qty, unit }) {
+  function purchaseDialog({ product, qty, unit },extra=null) {
+    if(extra){
+      product=canonicalFood(extra.name)
+      const m=extra.amount.trim().toLowerCase().match(/^(\d+(?:[.,]\d{1,3})?)\s*(g|gr|grams?|kg|kilos?|ml|dl|l|liters?|litres?|st|stycken|pcs|pieces?)?$/)
+      const u=m?.[2]
+      qty=m?m[1].replace(',','.'):''
+      unit=u?(/^gr/.test(u)?'g':u.startsWith('kilo')?'kg':u.startsWith('li')?'l':/^(st|p)/.test(u)?'st':u):
+        m?'st':foodIndex.get(foodKey(product))?.unit||'st'
+    }
     const perPiece = unit==='g' && produceWeights.get(canonicalFood(product))
     const units =
-      perPiece ? ['g','kg','st'] : unit === 'g' ? ['g', 'kg'] : unit === 'ml' ? ['ml', 'dl', 'l'] : [unit]
+      extra?['g','kg','ml','dl','l','st']:perPiece ? ['g','kg','st'] : unit === 'g' ? ['g', 'kg'] : unit === 'ml' ? ['ml', 'dl', 'l'] : [unit]
     const box = document.createElement('dialog')
     const openedWeek = week
     box.innerHTML = `<form class="stockform"><small>${escapeText(product)}</small>
           <h2>Hur mycket köpte du?</h2>
-          <p>På listan · ${fmt(+qty, unit)}${perPiece ? " · 1 st ≈ "+perPiece+" g" : ""}</p>
+          <p>På listan · ${extra?escapeText(extra.amount||'–'):fmt(+qty, unit)}${perPiece ? " · 1 st ≈ "+perPiece+" g" : ""}</p>
           <div class="row"><label>Mängd<input name="quantity" required inputmode="decimal" value="${qty}"></label>
           <label>Enhet<select name="measure">${units.map((u) => option(u, unit)).join('')}</select></label></div>
-          ${storageField('')}
+          ${storageField(purchaseStorage(product))}
           <label>Utgångsdatum (valfritt)<input type="date" name="expiry"></label>
           <p class="sub" role="status"></p><button class="cta" type="submit">Lägg i skafferiet</button>
-          <button type="button" class="link">Avbryt</button></form>`
+          ${extra?'<button translate="no" type="button" data-only class="link">'+(lang.en?'Check off without adding to pantry':'Bocka av utan att lägga i skafferiet')+'</button>':''}
+          <button type="button" class="link cancel">Avbryt</button></form>`
     document.body.append(box)
     const form = box.querySelector('form'),
       { quantity, measure, expiry } = form.elements
     const status = box.querySelector('[role=status]')
     function preview() {
       const raw = quantity.value.trim().replace(',', '.')
+      if(extra&&!raw){status.textContent='';return}
       const amount = Number(raw)
       if (
         !/^\d+(\.\d{1,3})?$/.test(raw) ||
@@ -4762,6 +4780,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
             : 'Ange en positiv mängd med högst tre decimaler.'
         return
       }
+      if(extra){status.textContent='';return amount}
       const diff =
         Math.round((amount * (measure.value==='st' && perPiece || factors[measure.value]) - Number(qty)) * 1000) /
         1000
@@ -4811,7 +4830,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     }
     quantity.onfocus = () => quantity.select()
     measure.onchange = () => {
-      if (!edited) {
+      if (!edited && !extra) {
         const n = measure.value==='st' && perPiece ? Math.ceil(Number(qty)/perPiece) : Number(qty) / factors[measure.value]
         quantity.value =
           n > 0 && Number.isInteger(n * 1000) ? String(n).replace('.', ',') : ''
@@ -4825,10 +4844,23 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const amount = preview()
       if (!amount || !box.open) return
       box.close()
-      if (week === openedWeek)
-        recordPurchase(product, amount, measure.value, expiry.value, form.elements.storage.value)
+      if (week!==openedWeek||!el.isConnected||isWater(product))return
+      if(extra){
+        const index=extras.indexOf(extra)
+        if(index<0)return
+        extras.splice(index,1)
+      }
+      recordPurchase(product, amount, measure.value, expiry.value, form.elements.storage.value)
     }
-    box.querySelector('.link').onclick = () => box.close()
+    if(extra)box.querySelector('[data-only]').onclick=()=>{
+      const index=extras.indexOf(extra)
+      box.close()
+      if(index<0||!el.isConnected)return
+      extras.splice(index,1)
+      save()
+      draw()
+    }
+    box.querySelector('.cancel').onclick = () => box.close()
     box.onclose = () => box.remove()
     preview()
     box.showModal()
@@ -4866,19 +4898,47 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       escapeText(label+' · '+storageName(x.storage))+'"><span>'+storageName(x.storage)+
       ' <svg width="12" height="8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></button>'
   }
-  function moveDialog(item,destination){
+  function pantryActions(item){
+    return new Promise(resolve=>{
+      const box=document.createElement('dialog')
+      box.className='purchaseReview pantryActions'
+      box.translate=false
+      box.setAttribute('aria-labelledby','lotTitle')
+      const t=(sv,en)=>lang.en?en:sv
+      const past=item.expiry&&item.expiry<today()
+      const button=(key,label)=>'<button type="button" data-lot="'+key+'">'+label+'</button>'
+      const used=button('used',t('Använt','Used'))
+      const discard=button('discard',t('Släng','Discard'))
+      const edit=button('edit',past?t('Redigera datum eller vara','Edit date or item'):t('Redigera','Edit'))
+      const move=['fridge','freezer'].includes(item.storage)?button('move',item.storage==='fridge'?
+        t('Flytta till frys','Move to freezer'):t('Flytta till kyl','Move to fridge')):''
+      box.innerHTML='<h2 id="lotTitle">'+escapeText(displayFood(item.name))+'</h2><p>'+
+        escapeText(fmt(item.q,item.unit).replace('portioner',t('portioner','servings')))+
+        (item.storage?' · '+storageName(item.storage):'')+expiryBadge(item.expiry)+'</p>'+
+        (past?discard+edit+used+move:used+move+edit+discard)+button('cancel',t('Avbryt','Cancel'))
+      box.onclick=e=>{
+        const action=e.target.closest('button')?.dataset.lot
+        if(action)box.close(action)
+      }
+      box.onclose=()=>{box.remove();resolve(box.returnValue)}
+      document.body.append(box)
+      box.showModal()
+    })
+  }
+  function moveDialog(item,destination,removal=''){
     return new Promise(resolve=>{
       const box=document.createElement('dialog')
       box.className='purchaseReview moveSheet'
       box.translate=false
       box.setAttribute('aria-labelledby','moveTitle')
-      const title=lang.en?(destination==='freezer'?'Move to freezer':'Move to fridge'):
+      const t=(sv,en)=>lang.en?en:sv
+      const title=removal==='used'?t('Använt','Used'):removal==='discard'?t('Släng','Discard'):
+        lang.en?(destination==='freezer'?'Move to freezer':'Move to fridge'):
         (destination==='freezer'?'Flytta till frys':'Flytta till kyl')
       const date=item.expiry||''
       const unit=baseUnit(item.unit), total=Number((item.q*factors[item.unit]).toFixed(6))
-      const whole=unit==='st'||unit==='portion'
-      const amountLabel=n=>fmt(n,unit).replace('portioner',lang.en?'servings':'portioner')
-      const t=(sv,en)=>lang.en?en:sv
+      const whole=unit==='st'||(unit==='portion'&&Number.isInteger(total))
+      const amountLabel=n=>fmt(n,unit).replace('portioner',t('portioner','servings')).replace(/ st$/,t(' st',' pcs'))
       const amountPicker=whole&&total<=1?'':'<fieldset class="moveAmount"><legend>'+t('Hur mycket?','How much?')+'</legend>'+
         '<div>'+[['all',t('Allt','All')],['half',t('Hälften','Half')],['custom',t('Annat','Custom')]]
           .filter(([k])=>k!=='half'||(!whole||total%2===0)&&Number((total/2).toFixed(3))===total/2)
@@ -4887,14 +4947,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         '<output aria-live="polite"></output></fieldset>'
       box.innerHTML='<form><h2 id="moveTitle">'+title+'?</h2><b>'+escapeText(displayFood(item.name))+' · '+
         escapeText(fmt(item.q,item.unit).replace('portioner',lang.en?'servings':'portioner'))+'</b><p>'+
-        storageName(item.storage)+' → '+storageName(destination)+'</p>'+amountPicker+'<fieldset><legend>'+
+        (removal?[storageName(item.storage),date].filter(Boolean).map(escapeText).join(' · '):
+          storageName(item.storage)+' → '+storageName(destination))+'</p>'+amountPicker+
+        (removal?'<p>'+t('Skafferi och inköpslista uppdateras.','Your pantry and shopping list will update.')+'</p>':'<fieldset><legend>'+
         (lang.en?'Expiry date':'Utgångsdatum')+'</legend>'+
         '<label><input type="radio" name="choice" value="keep" checked>'+
         (date?(lang.en?'Keep ':'Behåll ')+escapeText(date):(lang.en?'No date':'Utan datum'))+'</label>'+
         '<label><input type="radio" name="choice" value="change">'+(lang.en?'Set a new date':'Ange nytt datum')+'</label>'+
         '<input type="date" name="expiry" hidden disabled required aria-label="'+(lang.en?'New expiry date':'Nytt utgångsdatum')+'">'+
         (date?'<label><input type="radio" name="choice" value="remove">'+(lang.en?'Remove date':'Ta bort datumet')+'</label>':'')+
-        '</fieldset><button type="submit" class="cta">'+title+'</button><button type="button" class="link">'+
+        '</fieldset>')+'<button type="submit" class="cta">'+(removal?t('Bekräfta','Confirm'):title)+'</button><button type="button" class="link">'+
         (lang.en?'Cancel':'Avbryt')+'</button></form>'
       const form=box.querySelector('form'),fields=form.elements
       let result=null,amount=total
@@ -4905,8 +4967,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           const valid=amount>0 && amount<=total && (!whole||Number.isInteger(amount))
           const error=t('Ange en giltig mängd upp till ','Enter a positive amount up to ')+amountLabel(total)
           input.setCustomValidity(valid?'':error)
-          output.textContent=valid?t('Flyttas','Moving')+' · '+amountLabel(amount)+' · '+
-            t('Kvar i ','Left in ')+storageName(item.storage).toLowerCase()+' · '+amountLabel(total-amount):error
+          output.textContent=valid?(removal?title:t('Flyttas','Moving'))+' · '+amountLabel(amount)+' · '+
+            t('Kvar','Remaining')+' · '+amountLabel(total-amount):error
         }
         for(const button of form.querySelectorAll('[data-size]'))button.onclick=()=>{
           for(const b of form.querySelectorAll('[data-size]'))b.setAttribute('aria-pressed',String(b===button))
@@ -4922,10 +4984,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         }
         preview()
       }
-      form.onchange=()=>{fields.expiry.hidden=fields.expiry.disabled=fields.choice.value!=='change'}
+      if(!removal)form.onchange=()=>{fields.expiry.hidden=fields.expiry.disabled=fields.choice.value!=='change'}
       form.onsubmit=e=>{
         e.preventDefault()
-        const expiry=fields.choice.value==='change'?fields.expiry.value:fields.choice.value==='remove'?'':date
+        const expiry=removal?date:fields.choice.value==='change'?fields.expiry.value:fields.choice.value==='remove'?'':date
         result={expiry,amount,total,unit}
         box.close()
       }
@@ -5393,7 +5455,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     e.preventDefault()
     const form = e.target.elements,
       name = canonicalFood(form.product.value)
-    if (!name) {
+    if (!name||isWater(name)) {
       form.product.focus()
       return
     }
@@ -6655,9 +6717,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (page === 'shop') {
       if (!user) return
       if (a.type !== 'checkbox') return
-      if (a.dataset.extra !== undefined)
-        extras[+a.dataset.extra].done = a.checked
-      else if (a.checked && a.dataset.product) {
+      if (a.dataset.extra !== undefined){
+        const extra=extras[+a.dataset.extra]
+        if(!extra)return
+        if(a.checked){
+          a.checked=false
+          purchaseDialog({},extra)
+          return
+        }
+        extra.done=false
+      }else if (a.checked && a.dataset.product) {
         recordPurchase(a.dataset.product, Number(a.dataset.qty), a.dataset.unit)
         return
       } else bought.delete(a.value)
@@ -7010,6 +7079,36 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       save()
       draw()
       return
+    }
+    if(page==='stock' && /^(item|package)\d+$/.test(a)){
+      const index=Number(a.replace(/^\D+/,''))
+      const item=stock[index]
+      if(!item)return
+      const action=await pantryActions(item)
+      if(!action||action==='cancel'||!el.isConnected||stock[index]!==item)return
+      if(action==='used'||action==='discard'){
+        const change=await moveDialog(item,null,action)
+        if(!change||!el.isConnected||stock[index]!==item)return
+        const {amount,total,unit}=change
+        if(amount===total){
+          stock.splice(index,1)
+          confirmed=confirmed.filter(id=>id!==item.id)
+          carry=carry.filter(id=>id!==item.id)
+          for(const w of Object.values(weeks)){
+            if(w.confirmed)w.confirmed=w.confirmed.filter(id=>id!==item.id)
+          }
+        }else{
+          const q=Number((total-amount).toFixed(6))
+          stock[index]={...item,q,unit}
+          if(item.prepLot)stock[index].prepLot={...item.prepLot,raw:Number((item.prepLot.raw*q/total).toFixed(6))}
+        }
+        cookUndo=dinnerUndo=null
+        reconcileShopping()
+        save()
+        draw()
+        return
+      }
+      if(action==='move')a='relocate'+index
     }
     if(page==='stock' && /^relocate[0-9]+$/.test(a)){
       const item=stock[+a.slice(8)]

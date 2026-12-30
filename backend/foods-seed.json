@@ -1946,12 +1946,12 @@
   },
   {
     "id": "sv-214",
-    "name": "Oxbringa",
+    "name": "Nötbringa",
     "unit": "g",
     "category": 1,
     "icon": "basket",
     "cooked": false,
-    "aliases": []
+    "aliases": ["Oxbringa", "beef brisket"]
   },
   {
     "id": "sv-215",
