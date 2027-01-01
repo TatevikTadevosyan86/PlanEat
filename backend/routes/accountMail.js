@@ -94,7 +94,7 @@ async function sendLink(email, kind, language) {
 }
 function queue(email, kind, language) {
   if (configured())
-    sendLink(email, kind, language).catch(() =>
+    require('../moveGate').track(()=>sendLink(email, kind, language)).catch(() =>
       console.warn('Account email unavailable.')
     )
 }

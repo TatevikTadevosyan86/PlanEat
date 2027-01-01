@@ -13,6 +13,9 @@ const push = require('./routes/push');
 dotenv.config();
 
 const app = express();
+const move = require('./moveGate')
+const moving = process.env.RENDER === 'true' && process.env.NODE_ENV !== 'test'
+if(moving)app.use('/api', (req,res,next)=>req.path==='/health'?next():move.gate(req,res,next))
 app.disable('x-powered-by');
 app.use((req,res,next) => {
   res.set({
@@ -114,11 +117,24 @@ async function connectToDatabase() {
     return;
   }
 
+  let destination=false
+  if(moving){
+    const probe=new mongoose.mongo.MongoClient(mongoUri,{serverSelectionTimeoutMS:5000})
+    try{destination=await move.state(probe)==='complete'}finally{await probe.close()}
+  }
   await mongoose.connect(mongoUri, {
+    ...(moving?{dbName:destination?'matknyt':'test'}:{}),
     serverSelectionTimeoutMS: 5000,
   });
   await catalog.initialize();
   await push.initialize();
+  if(moving&&!destination){
+    const watch=setInterval(async()=>{
+      try{if(await move.poll(mongoose))clearInterval(watch)}
+      catch{console.warn('Database move check deferred')}
+    },4000)
+    watch.unref()
+  }
   console.log('MongoDB connected successfully.');
 }
 
@@ -133,7 +149,7 @@ async function startServer() {
   try {
     await connectToDatabase();
 
-    const tick=()=>push.dispatch().catch(()=>console.warn('Reminder check deferred'));
+    const tick=()=>move.track(()=>push.dispatch()).catch(()=>console.warn('Reminder check deferred'));
     setInterval(tick,60000).unref();
     tick();
     server = app.listen(port, () => {
