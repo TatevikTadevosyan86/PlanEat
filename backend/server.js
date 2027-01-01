@@ -49,7 +49,10 @@ app.use('/matknyt', express.static(require('node:path').join(__dirname, 'public/
 app.use('/api/auth', express.json({ limit: '8kb' }));
 app.use(express.json());
 
-app.get('/', (_req, res) => {
+app.get('/', (req, res) => {
+  if (/^(?:www\.)?matknyt\.se$/i.test(req.hostname || '')) {
+    return res.redirect(302, '/matknyt/');
+  }
   res.json({
     message: 'PlanEat backend is running.',
   });
