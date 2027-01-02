@@ -412,6 +412,8 @@ function chooseFamilyData(box, source, button) {
         } = w
         state.weeks[date] = {
           plan,
+          originalsOnly: w.originalsOnly || {},
+          sideEnabled: w.sideEnabled !== false,
           sunday: w.sunday || null,
           mode,
           people,

@@ -1,5 +1,5 @@
-const appBuild = '5f04c6e5ff451bf8'
-const appVersion = '1.13.3'
+const appBuild = '1ee21973dcfd0294'
+const appVersion = '1.14.0'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -118,7 +118,7 @@ function sideAllowed(option, choices){
   if(!choices?.length)return true
   const spec=sideSpec(option.use)
   if(!spec || !option.pantry)return false
-  const risks=ingredientRisks([{name:option.use}],spec.allergens,[spec.step,option.step].filter(Boolean))
+  const risks=ingredientRisks(spec.parts||[{name:option.use}],spec.allergens,[spec.step,option.step].filter(Boolean))
   return !choices.some(a=>risks.has(a))
 }
 // A leftover's name cannot establish what went into the original dish.
@@ -219,6 +219,39 @@ for (const rule of Object.values(sideDB.recipes)) {
     step: sideSpec(use).step,
   }))
 }
+// Additional choices are opt-in. The automatic picker still requires stock.
+function registerSideChoices(){
+  Object.assign(sideDB.pantry,{
+    Bulgur:{grams:70,label:'bulgur',allergens:['Vete'],step:'Koka bulgur enligt förpackningen.'},
+    'Rostade grönsaker':{label:'rostade grönsaker',parts:[
+      {name:'Morötter',unit:'g',q:100},{name:'Paprika',unit:'g',q:100},{name:'Rapsolja',unit:'ml',q:5}],
+      step:'Skär morötter och paprika i bitar. Blanda med rapsolja och rosta i 200 °C i 25 minuter.'}
+  })
+  sideDB.recipes[100040]={side:'Ris',baseTitle:'Lax med rostad paprikasås',options:[],salmon:true}
+  sideDB.recipes[100041]={side:'Potatis',baseTitle:'Citronlax med ärtpuré',options:[],salmon:true}
+  sideDB.recipes[100027]={side:'Potatis',baseTitle:'Köttbullar med gräddsås',options:[],mash:true}
+  for(const [id,rule] of Object.entries(sideDB.recipes)){
+    const title=rule.baseTitle || ({2:'Kyckling',100019:'Ugnslax'})[id]
+    if(!title)continue
+    for(const use of ['Ris','Potatis','Bulgur','Rostade grönsaker','Kokt ris','Kokt potatis']){
+      if(use===rule.side || rule.options.some(o=>o.use===use))continue
+      const spec=sideSpec(use)
+      if(!spec?.step)continue
+      rule.options.push({manual:true,use,pantry:!!sideDB.pantry[use],title:title+' med '+spec.label,step:spec.step})
+    }
+  }
+}
+function swapIngredients(items,side){
+  if(!side)return items
+  return items.flatMap(x=>{
+    if(x.name===side.original)return (sideSpec(side.use).parts||[{name:side.use,unit:'g',q:side.q}]).map(p=>({...p,side}))
+    if(side.mash && !x.batch && ['Mjölk','Smör'].includes(x.name)){
+      const q=x.q-(x.name==='Mjölk'?25:3.75)
+      return q>0?[{...x,q}]:[]
+    }
+    return [x]
+  })
+}
 function cookedSide(name) {
   const key = name.trim().toLowerCase()
   return sideNames.find(
@@ -239,6 +272,7 @@ function chooseSide(rule, inventory, date, people) {
   const standard = rule.alternatives && enough(rule.side, true)
   let best = null
   for (const option of rule.options) {
+    if(option.manual && !rule.forced)continue
     const lot = enough(option.use, !!option.pantry)
     if (!lot || (option.pantry && standard && byDate(standard.date, lot.date) <= 0)) continue
     if (!best || (best.pantry && !option.pantry) ||
@@ -321,6 +355,7 @@ function deductLot(item, amount) {
   const q=item.q - amount/factor
   if (pieceWeight(item) && !Number.isInteger(q))
     return {...item, q:Math.round(q*factor*1000)/1000, unit:'g'}
+  if(item.prepLot)return {...item,q,prepLot:{...item.prepLot,raw:item.prepLot.raw*q/item.q}}
   return {...item,q}
 }
 const commonSeasonings = ['Salt', 'Svartpeppar', 'Peppar']
@@ -458,12 +493,24 @@ function allocate(
     return { amount, ready }
   }
   let ingredients = needs(k, date).map(ingredientWeight)
+  // Reuse the same reservations for shopping, expiry notices and Lagat.
+  const batch=ingredients[0]?.batch
+  if(batch?.packages && people>0){
+    let portionsLeft=people
+    for(const pack of batch.packages){
+      const available=batch.covered*pack.prepLot.raw/batch.reservedRaw
+      const portion=Math.min(portionsLeft,available)
+      if(portion>0)used.push({stockId:pack.id,name:pack.name,amount:pack.q*stockFactor(pack)*portion/available,
+        unit:baseUnit(pack.unit),date:pack.expiry,left:true,prepared:true})
+      portionsLeft-=portion
+    }
+  }
   const rule = needs.sideRule?.(k, date)
-  let portions = ingredients[0]?.batch ? 0 : take(recipes[k][0], 'portion', people).amount
+  let portions = ingredients[0]?.batch || rule?.forced ? 0 : take(recipes[k][0], 'portion', people).amount
   let side=null
   if(rule && ingredients.some(x=>x.name===rule.side)){
     // Only serve an adapted dish as a whole when its original side matches.
-    if(!portions && !ingredients[0]?.batch && people>0){
+    if(!rule.forced && !portions && !ingredients[0]?.batch && people>0){
       for(const option of rule.options){
         const lots=inventory.get(canonicalFood(option.title).toLowerCase()+'|portion') || []
         const total=lots.filter(l=>l.recipe===k && l.servedWith===option.use &&
@@ -475,13 +522,19 @@ function allocate(
         break
       }
     }
-    side ??= chooseSide(rule,inventory,date,people-portions)
+    if(rule.forced?.pantry)side={...rule.forced,original:rule.side,q:sideSpec(rule.forced.use).grams}
+    else side ??= chooseSide(rule,inventory,date,people-portions)
+    if(side && rule.mash)side.mash=true
+    if(side && rule.forced && !side.minutes){
+      const base=ingredients[0]?.batch?.done && rule.preparedMinutes || Number(recipes[k][2])
+      const time=use=>({'Rostade grönsaker':30,Potatis:20,Pasta:12,Bulgur:15,'Kokt ris':5,'Kokt potatis':5}[use]||20)
+      const mainFloor=rule.mash ? (ingredients[0]?.batch?.done?10:25) : Math.max(10,base-5)
+      side.minutes=Math.max(time(side.use),mainFloor,base-time(rule.side)+time(side.use))
+    }
   }
   if(portions)score+=10
   if (side) {
-    ingredients = ingredients.map((x) =>
-      x.name === rule.side ? { name: side.use, unit: 'g', q: side.q, side } : x
-    )
+    ingredients = swapIngredients(ingredients,side)
     if (!side.pantry) score += 3
   }
   const items = ingredients
@@ -695,6 +748,31 @@ function weekTitle(key) {
     shift(key,6).slice(0,4)
   )
 }
+// Compare dish structure independently of the recipe ID, language or serving size.
+function mealProfile(title,items,steps,group){
+  const words=foodKey(title), keys=items.map(x=>foodKey(canonicalFood(x.name)))
+  const all=words+' '+keys.join(' ')
+  const match=(s,patterns)=>patterns.findIndex(p=>p.test(s))
+  const type=match(words,[/pasta|spag[h]?etti|tagliatelle|penne|fusilli|makaron|rigatoni|linguine/,/soppa|soup/,/wrap|tacos|taco med|burrito/,/paj| pie/,/lasagne/,/burgare|burger/,/curry/,/gryta|gulash|stew/,/grat[aä]ng/,/sallad|salad/,/pizza/,/kottbull|meatball/,/stroganoff/])
+  const protein=match(all,[/kottbull|frikadell|meatball/,/notfars|blandfars|kottfars|ground beef|beef mince/,/kyckling|chicken/,/lax|salmon/,/flask|pork/,/torsk|cod/,/tofu/,/linser|lentil/,/kikart|chickpea/,/halloumi/,/biff|hogrev|grytbitar/])
+  const flavor=match(all,[/curry|currypasta/,/taco|texmex/,/pesto/,/champinjon|svamp|mushroom/,/tomat|bologn|kottfarssas|marinara/,/dill|citron|lemon/,/graddsas|cream/,/ingefara|sojasas/])
+  const method=match(foodKey(steps.join(' ')),[/gradda|ugnen|ugn |oven|bake/,/sjud|puttra|simmer/,/woka|stir.fry/,/stek|bryn|fry/,/koka|boil/])
+  const staples=/^(salt|smor|vatten|olja|svartpeppar|rapsolja|olivolja|peppar)$/
+  const main=new Set(keys.filter(x=>!staples.test(x)).slice(0,7).map(x=>/^(pasta|spaghetti|tagliatelle|penne|fusilli)$/.test(x)?'pasta':/tomat/.test(x)?'tomat':/^(gul )?lok$/.test(x)?'lok':x))
+  return {words,main,protein:protein<0?group:protein,type,flavor,method}
+}
+function nearMeals(a,b){
+  if(a.words===b.words)return true
+  const overlap=[...a.main].filter(x=>b.main.has(x)).length
+  const share=overlap/Math.max(1,Math.min(a.main.size,b.main.size))
+  const type=a.type>=0&&a.type===b.type, protein=a.protein===b.protein
+  const taste=a.flavor>=0&&a.flavor===b.flavor, method=a.method>=0&&a.method===b.method
+  if(!protein || (a.flavor>=0 && b.flavor>=0 && !taste))return false
+  if(a.type>=0&&b.type>=0&&!type)return false
+  return (type && taste && (overlap>=2 || method)) ||
+    (overlap>=3 && share>=.75 && (type||method||taste)) || (type && method && share>=.65)
+}
+
 function mountApp(user, sync, resume) {
   main.replaceChildren()
   const el = document.createElement('section')
@@ -753,9 +831,20 @@ function mountApp(user, sync, resume) {
       d.items.map((x) => x.name).join(', '),
     ]
   }
+  // Enrich only the reviewed catalog versions. Keep the source recipe intact.
+  const sourceSignature=d=>JSON.stringify([d.title,d.servings,d.items.map(x=>[x.name,x.q,x.unit]),d.steps])
+  const extend=d=>{
+    if(d.id===100018 && !d.reuse)return {...d,reuse:{name:'Stekt nötfärs',grams:100,minutes:65,
+      steps:[d.steps[0],'Fräs lök och morötter i olja i 5–7 minuter. Rör ner vitlök, tomatpuré och mjöl. Stek en minut och vänd ner den brynta färsen.',...d.steps.slice(2)]}}
+    if(d.id===1 && !d.meatballs)return {...d,meatballs:{sides:d.items.slice(1),minutes:12,
+      steps:[d.steps[0],'Värm de färdiga köttbullarna i tomatsåsen tills de är genomvarma.',d.steps[2]]}}
+    return d
+  }
+  for(const d of offlineRecipes)if([1,100018].includes(d.id) && publishedDishes[d.id] && sourceSignature(d)===sourceSignature(publishedDishes[d.id]))
+    publishedDishes[d.id]=extend(publishedDishes[d.id])
   // A new or edited recipe needs review before entering allergy-filtered menus.
-  const signature = d => JSON.stringify([d.items.map(x=>x.name),d.steps,d.allergens,d.prep,d.meatballs,d.reuse])
-  const reviewed = new Map(offlineRecipes.map(d=>[d.id,signature(d)]))
+  const signature = d => JSON.stringify([sourceSignature(d),d.allergens,d.prep,d.meatballs,d.reuse])
+  const reviewed = new Map(offlineRecipes.map(d=>[d.id,signature(extend(d))]))
   const unreviewed = new Set(Object.values(publishedDishes).filter(d=>reviewed.get(d.id)!==signature(d)).map(d=>d.id))
   const recipeIds = () => Object.keys(recipes).map(Number)
   const custom = (k) => personal[k - base.length]
@@ -821,31 +910,34 @@ function mountApp(user, sync, resume) {
     const risks = ingredientRisks([{name:original},{name:alternative}])
     return prefs.allergy.some(a => risks.has(a))
   }
-  needs.sideRule = (k, date) => {
+  needs.sideRule = (k, date, browse=false) => {
     const rule = sideDB.recipes[k]
-    if (!rule || !date || publishedDishes[k]?.edited || cooked[date])
+    if (!rule || !date || unreviewed.has(k) || cooked[date])
       return null
     const local = date >= week && date <= shift(week, 6)
     const w = local
       ? { mode, sideEnabled, originalsOnly }
       : weeks[shift(date, -((new Date(date).getUTCDay() + 6) % 7))]
-    if (
-      w?.mode !== 'smart' ||
-      w.sideEnabled === false ||
-      w.originalsOnly?.[date] === k
-    )
-      return null
-    return {
+    const selected=w?.originalsOnly?.[date]
+    const requested=selected?.recipe===k && selected.use
+    if(!browse && (selected===k || (!requested && (w?.mode!=='smart'||w.sideEnabled===false))))return null
+    const safe={
       ...rule,
       options: rule.options.filter(
         (o) =>
-          (!(prefs?.vegan || isVegan(k)) || ['Ris','Basmatiris','Jasminris','Potatis','Kokt ris','Kokt potatis'].includes(o.use)) &&
+          (!(prefs?.vegan || isVegan(k)) || ['Bulgur','Rostade grönsaker','Ris','Basmatiris','Jasminris','Potatis','Kokt ris','Kokt potatis'].includes(o.use)) &&
           sideAllowed(o,prefs?.allergy) &&
-          ![o.use, ...(sideSpec(o.use).aliases || []), ...(/ris$/i.test(o.use) ? ['Ris'] : [])].some((n) =>
+          ![o.use,...(sideSpec(o.use).parts||[]).map(x=>x.name), ...(sideSpec(o.use).aliases || []), ...(/ris$/i.test(o.use) ? ['Ris'] : [])].some((n) =>
             prefs?.avoid.some((a) => canonicalFood(a).toLowerCase() === canonicalFood(n).toLowerCase())
           )
       ),
     }
+    if(!browse && requested){
+      const forced=safe.options.find(o=>o.use===requested)
+      const d=publishedDishes[k]
+      return forced?{...safe,forced,options:[forced],alternatives:null,preparedMinutes:d?.prep?.minutes||d?.meatballs?.minutes||d?.reuse?.minutes}:null
+    }
+    return safe
   }
   function refreshRecipes() {
     personal.forEach((r, j) => {
@@ -1003,7 +1095,7 @@ function mountApp(user, sync, resume) {
     const batch=day && sundayFor(i,dateAt(+day[1]))
     if (batch && !(batch.done && batch.covered<batch.n)) {
       const dish = publishedDishes[i]
-      return dish?.prep?.minutes || dish?.meatballs?.minutes || recipes[i][2]
+      return dish?.prep?.minutes || dish?.meatballs?.minutes || dish?.reuse?.minutes || recipes[i][2]
     }
     return recipes[i][2]
   }
@@ -1049,6 +1141,18 @@ function mountApp(user, sync, resume) {
     const side = detailSide(k)
     if (!side) return sequence
     const rule = sideDB.recipes[k]
+    if(rule.salmon){
+      const fish=k===100040?'Lägg laxen i en form och pressa citron över.':'Lägg laxen i en form med citronskivor.'
+      const finish=k===100040?'Värm paprikasåsen ordentligt och servera med laxen.':'Värm ärtpurén under omrörning tills den är genomvarm. Servera med laxen.'
+      return [...sequence.slice(0,-3),{text:side.step},{text:fish},sequence.at(-2),{text:finish}]
+    }
+    if(rule.mash){
+      const d=publishedDishes[k]
+      const main=sundayFor(k,detailDate)
+        ? [d.steps[4],'Värm de färdiga köttbullarna i såsen tills de är genomvarma.']
+        : ['Låt ströbrödet svälla i mjölken i fem minuter.',d.steps[1],'Rulla köttbullar och stek dem helt igenom i smöret.',d.steps[4]]
+      return [side.step,...main,'Servera med lingonsylt.'].map(text=>({text}))
+    }
     if (Number.isInteger(rule.sideStep)) {
       const steps = sequence.slice()
       steps.splice(rule.sideStep, 1)
@@ -1058,7 +1162,7 @@ function mountApp(user, sync, resume) {
     const main = rule.main
       ? rule.main.map((text) => ({ text }))
       : sequence.slice(rule.dropFirst ? 1 : 0, rule.dropLast ? -1 : undefined)
-    return [...main, { text: side.step }]
+    return side.pantry ? [{text:side.step},...main] : [...main,{text:side.step}]
   }
   function originalSteps(k) {
     const row = sundayFor(k, detailDate)
@@ -1241,9 +1345,13 @@ function mountApp(user, sync, resume) {
       scratch:step.scratch && servingText(k,step.scratch,ratio)
     })) : [{text:'Använd de färdiga portionerna från skafferiet.'}]
     const batch=sundayFor(k,detailDate)
-    if(ratio && batch?.savedLot && batch.covered<detailCount()){
+    if(ratio && batch?.done && batch.covered<detailCount()){
       const how=prepHow(batch.i,batch.shared)
       sequence.unshift({text:partialMessage(batch,detailCount())+' '+(lang.en?lang.translate(how):how)})
+    }
+    if(ratio && batch?.done && batch.freeze){
+      const amount=batch.packages?.filter(x=>x.storage==='freezer').map(x=>fmt(x.q,x.unit)).join(' + ') || fmt(batch.covered,'portion')
+      sequence.unshift({text:lang.en?'Thaw '+amount.replace('portioner','servings')+' in the fridge. Reheat thoroughly before serving.':'Tina '+amount+' i kylen. Värm ordentligt före servering.'})
     }
     if (!video && !sequence.length) return '<p>Inga instruktioner tillagda.</p>'
     return (
@@ -1560,13 +1668,26 @@ function mountApp(user, sync, resume) {
   }
   let dinnerQuery = '', previewPlan = [], previewKey = '', swapping = -1, moreMeals = false
   let trialPackages=null
+  const profiles=new Map()
+  function profileOf(k){
+    if(!profiles.has(k)||custom(k)){
+      const d=publishedDishes[k]||custom(k)
+      profiles.set(k,mealProfile(recipes[k][0],d?.items||[],Array.isArray(d?.steps)?d.steps:[d?.steps||''],d?.group))
+    }
+    return profiles.get(k)
+  }
+  function varied(ids,others){
+    const comparison=others.filter(k=>k!=null&&recipes[k]).map(profileOf)
+    const fresh=ids.filter(k=>!comparison.some(d=>nearMeals(profileOf(k),d)))
+    return fresh.length?fresh:ids
+  }
   function suggestWeek(ids) {
     const fixed = days.map((_,j)=>cooked[dateAt(j)]?.recipe ?? (dateAt(j)<today()?plan[j]:null)).filter(k=>k!=null)
     const usedMeals = fixed.slice()
     const pending = new Set(requested())
     // Ignore any previous week's batches and side overrides while pricing a replacement.
-    const assignedElsewhere = new Set(savedReservations().filter(r=>r.date<week || r.date>=shift(week,7)).flatMap(r=>r.packages.map(x=>x.id)))
-    const packages = stock.filter(x=>x.prepLot && !assignedElsewhere.has(x.id)).sort((a,b)=>byDate(a.expiry,b.expiry))
+    const packages=packagePool().filter(x=>!x.prepLot.estimated||!x.left||carry.includes(x.id))
+    for(const row of savedReservations())if(row.date<week)consumePacks(packages,row.packages)
     trialPackages=mode==='smart'?packages:[]
     const prior = {sunday, originalsOnly}
     sunday = null
@@ -1624,7 +1745,9 @@ function mountApp(user, sync, resume) {
         if (!pickedDays[j]) return null
 
         const required = ids.filter(k=>pending.has(preferenceKey(k)))
-        const eligibleIds = required.length ? required : ids
+        const distinct=required.length?varied(ids,usedMeals):[]
+        const preferred=required.filter(k=>distinct.includes(k))
+        const eligibleIds = preferred.length ? preferred : ids
         const occurrences = (k) => usedMeals.filter((id) => id === k).length
         const minUses = Math.min(...eligibleIds.map(occurrences))
         let pool = eligibleIds.filter((k) => occurrences(k) === minUses)
@@ -1635,6 +1758,7 @@ function mountApp(user, sync, resume) {
         }
         // Preserve Smart's expiry and leftover priorities. Ordinary pantry
         // coverage can break close ties without dominating the full week.
+        pool=varied(pool,usedMeals)
         const ranked = pool.map((k) => {
           const trial =
             mode === 'smart'
@@ -1664,7 +1788,7 @@ function mountApp(user, sync, resume) {
         if (mode === 'smart') {
           const packs=matchingPackages(packages,meal,date,dateCount(date))
           allocate(meal, dateCount(date), remaining, recipes, needs, date)
-          for(const pack of packs)packages.splice(packages.indexOf(pack),1)
+          consumePacks(packages,packs)
         }
         usedMeals.push(meal)
         pending.delete(preferenceKey(meal))
@@ -1699,7 +1823,9 @@ function mountApp(user, sync, resume) {
       options.length?btn('moreDinners','Visa fler alternativ ('+options.length+')','moreLink'):'')
   }
   function otherMeals(options) {
-    return options.filter(k=>recipeMatches(k,dinnerQuery)).map(k=>'<button class="pickMeal" data-action="chooseDinner'+k+'">'+img(k,true)+'<span>'+escapeText(recipes[k][0])+
+    const filtered=options.filter(k=>recipeMatches(k,dinnerQuery))
+    const pool=swapping<0?filtered:varied(filtered,previewPlan.filter((_,j)=>j!==swapping))
+    return pool.map(k=>'<button class="pickMeal" data-action="chooseDinner'+k+'">'+img(k,true)+'<span>'+escapeText(recipes[k][0])+
       '<small>'+escapeText(ingredientOf(k)?.cut||'Eget recept')+' · '+recipes[k][2]+' min</small></span><b>Välj</b></button>').join('')||
       '<p class="sub">Inga fler träffar. Prova fler råvaror.</p>'
   }
@@ -1792,7 +1918,7 @@ function mountApp(user, sync, resume) {
   }
   // Replay earlier reservations on copies. Only cooking ever consumes actual pantry lots.
   function availableStock(target, allowed, source = stock) {
-    const remaining = new Map(source.filter(x=>!x.prepLot && usableLot(x,prefs?.allergy)).map((x) => [x.id, { ...x }]))
+    const remaining = new Map(source.filter(x=>!x.prepLot && componentIndex(x)<0 && usableLot(x,prefs?.allergy)).map((x) => [x.id, { ...x }]))
     const available = (ids) =>
       Array.from(remaining.values()).filter(
         (x) => x.q > 1e-8 && (!x.left || ids.includes(x.id))
@@ -1822,6 +1948,7 @@ function mountApp(user, sync, resume) {
           true
         )
         for (const row of used) {
+          if(row.prepared)continue
           const item = remaining.get(row.stockId)
           item.q -= row.amount / stockFactor(item)
         }
@@ -1889,7 +2016,7 @@ function mountApp(user, sync, resume) {
     confirmed = data.confirmed?.slice() || []
     carry = confirmed.slice()
     if(!plan.length && mode==='smart'){
-      for(const x of stock)if(portionHistory(x) && usableLot(x,prefs?.allergy) &&
+      for(const x of stock)if((portionHistory(x)||componentIndex(x)>=0) && usableLot(x,prefs?.allergy) &&
         (!x.expiry || x.expiry>=date) && !carry.includes(x.id))carry.push(x.id)
     }
     resetDays()
@@ -2934,7 +3061,7 @@ function mountApp(user, sync, resume) {
       excludedBalls: [...ballExcluded],
     }
   }
-  function sundayRows(start, w) {
+  function sundayRows(start, w, includePending=false) {
     if (!w?.sunday) return []
     const { weights, slots } = w.sunday
     const planned = { ...w.sunday.split?.servings }
@@ -2990,29 +3117,68 @@ function mountApp(user, sync, resume) {
         grams -= row.raw
       }
     }
+    if(!includePending && rows.some(r=>!r.done)){
+      const assigned=new Set(savedReservations().map(r=>r.date))
+      return rows.filter(r=>r.done||!assigned.has(r.date))
+    }
     return rows
   }
   // Saved packages stay in inventory until cooking. Recompute reservations in
   // date order so both devices reach the same result after a move or swap.
+  // A prepared component is not a finished dish. Never match a whole
+  // dinner by substring, or treat a plain pack of raw mince as browned.
+  function componentIndex(x){
+    if(!x.left && !['fridge','freezer'].includes(x.storage))return -1
+    if(!['portion','g','kg'].includes(x.unit))return -1
+    const name=foodKey(x.name)
+    if(/^(?:stekta |tillagade |cooked )?(?:kottbullar|meatballs)$/.test(name))return 3
+    return /^(?:brynt notfars|stekt notfars|browned beef mince|browned ground beef)$/.test(name)?2:-1
+  }
+  function packagePool(){
+    return stock.flatMap(x=>{
+      if(x.prepLot)return [x]
+      const index=componentIndex(x)
+      if(index<0 || !(x.q>0))return []
+      const h=portionHistory(x)
+      if((prefs?.allergy?.length||prefs?.avoid?.length)&&!h)return []
+      // Same cooked-weight estimate as the mince reuse recipes.
+      const raw=x.unit==='portion'?125*x.q:x.q*stockFactor(x)*(index===2?1.25:1)
+      return [{...x,prepLot:{index,raw,date:x.from||today(),estimated:true,
+        ingredients:h?.ingredients||[x.name],shared:{}}}]
+    }).sort((a,b)=>byDate(a.expiry,b.expiry))
+  }
+  function consumePacks(pool,packs){
+    for(const p of packs){
+      const j=pool.findIndex(x=>x.id===p.id)
+      if(j<0)continue
+      const rest=deductLot(pool[j],p.q*stockFactor(p))
+      if(rest.q>1e-8)pool[j]=rest
+      else pool.splice(j,1)
+    }
+  }
   function matchingPackages(pool,k,date,n) {
     if (!pool.length || !publishedDishes[k] || blocked(k)) return []
-    const i=taskType(k)
-    if(i<0)return []
+    const beefBalls=publishedDishes[k].meatballs && ingredientOf(k)?.cut==='Blandfärs' &&
+      ballSafe() && !prefs?.avoid?.includes(roastNames[3])
+    const i=beefBalls?3:taskType(k)
+    if(i<0 || unreviewed.has(k))return []
     const raw=taskGrams(k,0,n)
     const matches=[]
     let remaining=raw
     for(const x of pool){
       const b=x.prepLot
-      if(b.index!==i || !(b.raw>0 && b.raw<=remaining) || x.unit!=='portion' || !(x.q>0))continue
+      if(b.index!==i || !(b.raw>0) || (!b.estimated && x.unit!=='portion') || !Array.isArray(b.ingredients) || !(x.q>0))continue
       // A shared mince mix or sauce may have different ingredients.
       const first=matches[0]?.prepLot
-      if(first && (first.shared?.mix!==b.shared?.mix || first.shared?.sauce!==b.shared?.sauce))continue
+      if(first && (!!first.shared?.mix!==!!b.shared?.mix || !!first.shared?.sauce!==!!b.shared?.sauce))continue
+      if((prefs?.allergy?.length||prefs?.avoid?.length) && !portionHistory(x))continue
       if(b.date<=date &&
         (!x.expiry || x.expiry>=date) && usableLot(x,prefs?.allergy) &&
         prepAllowed(k,i,b.shared) && !b.ingredients.some(name=>
           prefs?.avoid?.some(a=>foodKey(canonicalFood(a))===foodKey(canonicalFood(name))))){
-        matches.push(x)
-        remaining-=b.raw
+        const raw=Math.min(b.raw,remaining)
+        matches.push({...x,q:x.q*raw/b.raw,prepLot:{...b,raw}})
+        remaining-=raw
         if(!remaining)break
       }
     }
@@ -3027,20 +3193,20 @@ function mountApp(user, sync, resume) {
       shared:b.shared,prep:b.date,savedLot:x,packages,freeze:packages.some(p=>p.storage==='freezer'),thaw:shift(date,-1)}
   }
   function savedReservations() {
-    const pool=stock.filter(x=>x.prepLot).sort((a,b)=>byDate(a.expiry,b.expiry))
+    const pool=packagePool()
     const result=[]
     if(!pool.length)return result
     for(const start of [...new Set([...Object.keys(weeks),week])].sort()){
-      const w=start===week?{plan,sunday,mode,people}:weeks[start]
+      const w=start===week?{plan,sunday,mode,people,confirmed}:weeks[start]
       if(w.mode!=='smart'||!w.plan||shift(start,6)<today())continue
-      const scheduled=new Set(sundayRows(start,w).map(r=>r.date))
+      const scheduled=new Set(sundayRows(start,w,true).filter(r=>r.done).map(r=>r.date))
       w.plan.forEach((k,j)=>{
         const date=shift(start,j)
         if(k==null||date<today()||cooked[date]||scheduled.has(date))return
         const n=dateCount(date,w.people)
-        const packs=matchingPackages(pool,k,date,n)
+        const packs=matchingPackages(pool.filter(x=>!x.prepLot.estimated||!x.left||w.confirmed?.includes(x.id)),k,date,n)
         if(!packs.length)return
-        for(const x of packs)pool.splice(pool.indexOf(x),1)
+        consumePacks(pool,packs)
         result.push(reservation(packs,k,date,n))
       })
     }
@@ -3088,6 +3254,7 @@ function mountApp(user, sync, resume) {
         const {used}=allocate(k,dateCount(date,w.people),inventory,recipes,needs,date,true)
         const amounts=new Map()
         for(const row of used){
+          if(row.prepared)continue
           const item=frozen.get(row.stockId)
           if(!item)continue
           const key=item.name+'|'+row.unit
@@ -3417,6 +3584,11 @@ function mountApp(user, sync, resume) {
   }
   function reuseIdeas(x) {
     if (mode !== 'smart' || !usableLot(x,prefs?.allergy)) return ''
+    if(componentIndex(x)>=0||x.prepLot){
+      const pool=packagePool().filter(p=>p.id===x.id)
+      const options=eligible(checked).filter(k=>matchingPackages(pool,k,week>today()?week:today(),people).length)
+      return options.length?'<p class="sub">Passar till '+options.slice(0,3).map(k=>escapeText(recipes[k][0])).join(' · ')+'</p>':''
+    }
     const matches = eligible(checked).filter(k => {
       if (x.unit === 'portion') {
         const h=portionHistory(x)
@@ -3660,12 +3832,13 @@ function mountApp(user, sync, resume) {
           ratings[b] - ratings[a] || Number(!!custom(b)) - Number(!!custom(a))
       )
 
-  function alternatives() {
-    return eligible(activeSources).filter(
+  function alternatives(index=day) {
+    const pool=eligible(activeSources).filter(
       (k) =>
         !plan.includes(k) &&
         (!active.length || mainOf(k) < 0 || active.includes(mainOf(k)))
     )
+    return varied(pool,plan.filter((_,j)=>j!==index))
   }
   function recipeMatches(k,query){
     const text=foodKey(query)
@@ -3673,7 +3846,7 @@ function mountApp(user, sync, resume) {
       recipes[k][4].split(', ').some(n=>foodKey(canonicalFood(n)).includes(foodKey(canonicalFood(query))))
   }
   function choicesPanel(home = false) {
-    const options = alternatives()
+    const options = alternatives(home?weekday():day)
       .map((k) =>
         line(k, sources[recipes[k][3]], (home ? 'todayRecipe' : 'set') + k)
       )
@@ -4335,9 +4508,40 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       )
     return detailAllocation(k).side
   }
+  function sideChoices(k){
+    const rule=needs.sideRule(k,detailDate,true)
+    if(!rule || detailDate<today() || !plan.some((id,j)=>id===k && dateAt(j)===detailDate))return []
+    const inventory=supplies(availableStock(detailDate,confirmed))
+    const n=detailCount()
+    return rule.options.flatMap((o,index)=>{
+      const spec=sideSpec(o.use)
+      if(!o.pantry && !chooseSide({...rule,options:[o],forced:o,alternatives:null},inventory,detailDate,n))return []
+      const parts=spec.parts||[{name:o.use,q:spec.grams,unit:'g'}]
+      const ready=parts.every(p=>(inventory.get(canonicalFood(p.name).toLowerCase()+'|'+p.unit)||[])
+        .filter(l=>(!o.pantry||!l.left)&&(!l.from||l.from<=detailDate)&&(!l.date||l.date>=detailDate))
+        .reduce((a,l)=>a+l.q,0)>=n*p.q)
+      return [{index,use:o.use,rank:!o.pantry?2:ready?1:0}]
+    }).sort((a,b)=>b.rank-a.rank)
+  }
+  function sidePicker(k){
+    const choices=sideChoices(k)
+    if(!choices.length)return ''
+    const selected=detailSide(k)?.use
+    const t=(sv,en)=>lang.en?en:sv
+    const original=k===100027?'Potatismos':sideDB.recipes[k].side
+    const rows=[{index:-1,use:original,rank:-1},...choices]
+    return '<details class="sidePicker" translate="no"><summary>'+t('Byt tillbehör','Change side dish')+'</summary>'+
+      rows.map(({index,use,rank})=>{
+        const active=index===-1?!selected:use===selected
+        const hint=rank===2?t('Rester','Leftovers'):rank===1?t('Finns hemma','In stock'):rank===-1?t('Original','Original'):''
+        return '<button data-action="pickSide'+index+'" aria-pressed="'+active+'">'+(active?'✓ ':'')+
+          escapeText(lang.en?lang.translate(use):use)+(hint?'<small>'+hint+'</small>':'')+'</button>'
+      }).join('')+'</details>'
+  }
   function sideNotice(k) {
     if (!detailDate || cooked[detailDate]) return ''
     const side = detailSide(k)
+    if(side && originalsOnly[detailDate]?.recipe===k)return ''
     if (!side)
       return originalsOnly[detailDate] === k
         ? btn('toggleSide', 'Anpassa efter skafferiet', 'mini')
@@ -4359,6 +4563,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       ? 'Ca '+r[2]+' min · '
       : detailSide(k)?.minutes
       ? 'Ca ' + detailSide(k).minutes + ' min · '
+      : (prep || detailAllocation(k).items[0]?.adapted) && publishedDishes[k]?.reuse?.minutes
+        ? 'Ca '+publishedDishes[k].reuse.minutes+' min · '
       : sundayFor(k, detailDate) && publishedDishes[k]?.prep
         ? 'Ca ' + publishedDishes[k].prep.minutes + ' min · '
         : sundayFor(k, detailDate)?.i === 3
@@ -5214,14 +5420,8 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     const historical = detailDate && cooked[detailDate]?.side && detailSide(k)
     if (historical) {
       const rule = sideDB.recipes[k]
-      const pos = items.findIndex((x) => x.name === rule.side)
-      if (pos >= 0)
-        items[pos] = {
-          name: historical.use,
-          unit: 'g',
-          total: people * sideSpec(historical.use).grams,
-          have: 0,
-        }
+      const side={...historical,original:rule.side,mash:rule.mash,q:sideSpec(historical.use).grams}
+      items.splice(0,items.length,...swapIngredients(items,side).map(x=>({...x,total:x.q*people,have:0})))
     }
     const leftovers = portions
       ? '<p class="sub">' +
@@ -5239,14 +5439,14 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     return (
       '<div class="recipeStock"><h2>Ingredienser</h2>' +
       (prepRow?.savedLot ? '<div class="batch" translate="no">'+
-        prepRow.packages.map(x=>storageName(x.storage)+' · '+escapeText(lang.en?lang.translate(x.name):x.name)+' · '+fmt(x.q,'portion').replace('portioner',lang.en?'servings':'portioner')).join('<br>')+
+        prepRow.packages.map(x=>storageName(x.storage)+' · '+escapeText(lang.en?lang.translate(x.name):x.name)+' · '+fmt(x.q,x.unit).replace('portioner',lang.en?'servings':'portioner')).join('<br>')+
         (prepRow.covered<people?'<p><b>'+partialMessage(prepRow,people)+'</b></p>'+
           (lang.en?'Prepare sides for everyone.':'Tillaga tillbehören för alla.'):'')+'</div>' : '') +
       leftovers +
       (prepRow?.done && !prepRow.savedLot && prepRow.covered < people
         ? '<p class="batch">Delvis förberett. Tillaga ytterligare ' + fmt(prepRow.raw-prepRow.reservedRaw,'g') + ' (råvikt) enligt Laga från grunden. Mängderna nedan gäller det som återstår.</p>'
         : '') +
-      (prepRow?.savedLot && prepRow.covered<people ? '' : sundayFor(k, detailDate) && publishedDishes[k]?.prep
+      (prepRow?.done ? '<p class="batch" translate="no">✓ '+(lang.en?'Already prepared':'Redan förberett')+' · '+(lang.en?lang.translate(prepTitle(prepRow.i)):prepTitle(prepRow.i))+' · '+(prepRow.savedLot?.prepLot.estimated?(lang.en?'≈ ':'ca '):'')+fmt(prepRow.reservedRaw||prepRow.raw,'g')+(lang.en?' raw weight':' råvikt')+'</p>' : sundayFor(k, detailDate) && publishedDishes[k]?.prep
         ? '<div class="batch">Använd helgens förberedelse · ' +
           (sundayFor(k, detailDate).shared?.sauce && meatIndex(k) === 17
             ? 'Färdig köttfärssås'
@@ -5668,7 +5868,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if(!d || custom(k) || unreviewed.has(k))return
     const {side,used}=allocation
     const batch=sundayFor(k,date)
-    const ingredients=needs(k,date).map(x=>side && x.name===side.original?side.use:x.name)
+    const ingredients=swapIngredients(needs(k,date),side).map(x=>x.name)
     const steps=[...d.steps]
     if(side)steps.push(side.step)
     if(batch)steps.push(prepHow(batch.i,batch.shared),
@@ -5725,8 +5925,6 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         date,
         true
       )
-      const packs=sundayFor(k,date)?.packages||[]
-      for(const pack of packs)if(count>0)used.push({stockId:pack.id,name:pack.name,amount:pack.q,unit:pack.unit,date:pack.expiry,left:true})
       if(servingSide?.use!==side?.use || !(n>0) || !snapshot?.followed && fields.followed.disabled)fields.followed.checked=false
       servingSide = side
       snapshot=n>0?portionSnapshot(k,date,{side,used},true):null
@@ -5855,7 +6053,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     if (next && nextDate <= limit) {
       const inventory = supplies(
         stock
-          .filter((x) => usableLot(x,prefs?.allergy) && (!x.left || next.confirmed.includes(x.id)))
+          .filter((x) => componentIndex(x)<0 && usableLot(x,prefs?.allergy) && (!x.left || next.confirmed.includes(x.id)))
           .map((x) => ({ ...x, q: leftOver(x) / stockFactor(x) }))
       )
       next.plan.forEach((k, j) => {
@@ -6131,7 +6329,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           ? '<p>Vilka allergener vill du undvika?</p><div class="chips">' +
             chips(allergens, 'allergy') +
             '</div><p class="sub">Allergenuppgifterna är ofullständiga. Använd inte filtret som en garanti. Kontrollera alltid innehållet själv.</p>'+allergyNotice()
-          : '<label class="batch"><input type="checkbox" name="vegan" ' + (prefs?.vegan ? 'checked' : '') + '> Bara veganska recept</label><p class="sub">Visar veganska recept i Utforska och veckomenyn. Egna recept utan vegansk märkning ingår inte i förslag. Kontrollera innehållet i färdiga varor och rester.</p><p>Vilka ingredienser vill du helst slippa i din meny?</p><div class="stockform"><input data-avoid-filter aria-label="Sök råvara" placeholder="Sök bland alla råvaror"></div><div class="chips avoidFoods">' +
+          : '<label class="veganChoice"><input type="checkbox" name="vegan" ' + (prefs?.vegan ? 'checked' : '') + '> Bara veganska recept</label><p class="sub">Visar veganska recept i Utforska och veckomenyn. Egna recept utan vegansk märkning ingår inte i förslag. Kontrollera innehållet i färdiga varor och rester.</p><p>Vilka ingredienser vill du helst slippa i din meny?</p><div class="stockform"><input data-avoid-filter aria-label="Sök råvara" placeholder="Sök bland alla råvaror"></div><div class="chips avoidFoods">' +
             chips(foods, 'avoid') +
             '</div>') +
         (prefs
@@ -6175,7 +6373,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         let intro = `<div class="intro"><small>${homeDate()}${cooked[today()] ? '' : ' · Dagens middag'}</small><h1>${greeting}</h1></div>`
         html =
           intro +
-          `<div class="hero">${img(i)}<span>${sidePlans[weekday()]?.minutes || r[2]} min · ${fmt(dateCount(today()), 'portion')}</span></div><div class="meal"><h2>${sidePlans[weekday()]?.title || r[0]}</h2><p class="sub">${sidePlans[weekday()] ? 'Anpassat efter ditt skafferi' : sources[r[3]]}</p></div>` +
+          `<div class="hero">${img(i)}<span>${sidePlans[weekday()]?.minutes || plannedMinutes(i,'dinnerDay'+weekday())} min · ${fmt(dateCount(today()), 'portion')}</span></div><div class="meal"><h2>${sidePlans[weekday()]?.title || r[0]}</h2><p class="sub">${sidePlans[weekday()] ? 'Anpassat efter ditt skafferi' : sources[r[3]]}</p></div>` +
           '<div class="row">' +
           btn('recipe' + i, 'Visa recept →', 'cta') +
           (!cooked[today()] ? cookedControls() : '') +
@@ -6375,7 +6573,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
           (lang.en?'Speak or paste a list':'Tala in eller klistra in lista')+'</span>','bulkOpen')+
         (storageFilter==='leftovers'?'':btn('new', '＋ Lägg till ingrediens', 'cta')) +
         btn('left', '＋ Lägg till rester', 'cta leftoverAction') +
-        stock.map((x,j)=>x.prepLot&&visibleStock(x)?prepCard(x,j,reservations.find(r=>r.packages.includes(x))):'').join('')+
+        stock.map((x,j)=>x.prepLot&&visibleStock(x)?prepCard(x,j,reservations.find(r=>r.packages.some(p=>p.id===x.id))):'').join('')+
         [false, true]
           .filter((left) => stock.some((x) => !x.prepLot && x.left === left && visibleStock(x)))
           .map(
@@ -6403,7 +6601,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         (editing < 0 ? 'Lägg till ' : 'Ändra ') +
         (addingLeft ? 'rester' : 'ingrediens') +
         '</h1>' +
-        `<div class="stockform">${addingLeft && editing < 0 ? '<label>Vad har du kvar?<select data-cooked><option value="">Annan rest</option>' + [...sideNames, ...cookedTypes].map((n) => '<option>' + n + '</option>').join('') + '</select></label><p class="sub">Välj naturella rester utan sås. Ange tillagad vikt i gram, utan ben. Markera resten i Smart för att anpassa veckans rätter.</p>' : ''}<label>Namn<input autocomplete="off" maxlength="60" name="food" placeholder="${addingLeft ? 'T.ex. Kycklingtacos' : 'T.ex. Ris'}" value="${escapeText(displayFood(x.name))}"></label>
+        `<div class="stockform">${addingLeft && editing < 0 ? '<label>Vad har du kvar?<select data-cooked><option value="">Annan rest</option>' + [...sideNames, ...cookedTypes,'Köttbullar','Brynt nötfärs'].map((n) => '<option>' + n + '</option>').join('') + '</select></label><p class="sub">Välj naturella rester utan sås. Ange tillagad vikt i gram, utan ben. Markera resten i Smart för att anpassa veckans rätter.</p>' : ''}<label>Namn<input autocomplete="off" maxlength="60" name="food" placeholder="${addingLeft ? 'T.ex. Kycklingtacos' : 'T.ex. Ris'}" value="${escapeText(displayFood(x.name))}"></label>
           <div class="row"><label>Mängd<input inputmode="decimal" name="amount" placeholder="0" value="${x.q}"></label><label>Enhet<select name="unit">${Object.keys(
             factors
           )
@@ -6484,7 +6682,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       html =
         btn('back', '← Tillbaka') +
         recipeHeader(i) +
-        sideNotice(i) +
+        sidePicker(i) + sideNotice(i) +
         votes(i) +
         recipeStock(i) +
         recipeCredit(publishedDishes[i]) +
@@ -6789,7 +6987,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       const t=(sv,en)=>lang.en?en:sv
       const b=item.prepLot
       const text=sv=>escapeText(lang.en?lang.translate(sv):sv)
-      box.innerHTML='<form class="stockform"><h2>'+t(editing?'Förberedd mat':'Du har tillagad mat över',editing?'Prepared food':'You have prepared food left')+'</h2>'+
+      box.innerHTML='<form class="stockform"><h2 tabindex="-1" autofocus>'+t(editing?'Förberedd mat':'Du har tillagad mat över',editing?'Prepared food':'You have prepared food left')+'</h2>'+
         '<b>'+text(item.name)+' · '+item.q+t(' portioner',' servings')+'</b>'+
         '<p>'+t('Tillagad ','Prepared ')+escapeText(b.date)+' · '+t('Råvikt ','Raw weight ')+b.raw+' g</p>'+
         storageField(item.storage,true)+
@@ -6818,6 +7016,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       box.onclose=()=>{box.remove();resolve(choice)}
       document.body.append(box)
       box.showModal()
+      box.querySelector('h2').focus({preventScroll:true})
     })
   }
   function offerPackage(row) {
@@ -6857,8 +7056,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     for (const j of moving ? [from, to] : [from]) {
       const other = j === from ? to : from
       delete originalsOnly[dateAt(j)]
-      if (moving && plan[j] != null && old.originalsOnly[dateAt(other)] === plan[j])
-        originalsOnly[dateAt(j)] = plan[j]
+      if (moving && plan[j] != null){
+        const choice=old.originalsOnly[dateAt(other)]
+        if((choice?.recipe??choice)===plan[j]) originalsOnly[dateAt(j)]=choice
+      }
     }
     if (sunday) {
       // Older versions kept the original slot dates after a drag. Match those
@@ -7261,6 +7462,18 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       draw()
       return
     }
+    if(/^pickSide-?\d+$/.test(a) && detailDate && page.startsWith('recipe') && !cooked[detailDate]){
+      const k=Number(page.slice(6)),index=Number(a.slice(8))
+      const options=sideChoices(k)
+      const option=options.find(o=>o.index===index)
+      if(!options.length || (!option && index!==-1))return
+      originalsOnly[detailDate]=option?{recipe:k,use:option.use}:k
+      stepChecks.clear()
+      reconcileShopping()
+      save()
+      draw()
+      return
+    }
     if (
       a === 'toggleSide' &&
       detailDate &&
@@ -7527,7 +7740,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     chooseDinner = false
     if (page === 'home' && a.startsWith('todayRecipe')) {
       const recipe = Number(a.slice(11))
-      if (!alternatives().includes(recipe) || cooked[today()]) return
+      if (!alternatives(weekday()).includes(recipe) || cooked[today()]) return
       dinnerIdeas.set(a, { recipe, date: today() })
     }
     if (page === 'home' && (dinnerIdeas.has(a) || a === 'restoreDinner')) {
@@ -8267,5 +8480,6 @@ window.addEventListener('pageshow', checkCalendar)
 window.addEventListener('focus', checkCalendar)
 
 // Fetch the public recipes while checking the session, before mounting any profile.
+registerSideChoices()
 const catalogueReady = loadCatalogue()
 accounts.start((...args) => catalogueReady.then(() => mountApp(...args)))
