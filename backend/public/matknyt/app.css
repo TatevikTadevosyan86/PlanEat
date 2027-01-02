@@ -2671,3 +2671,18 @@ article.A.welcome .top .skipIntro {white-space:nowrap;flex:none;padding-inline:0
 .sidePicker button {width:100%;background:white;color:var(--ink);padding:12px 14px;min-height:44px;border:0;border-top:1px solid #e5e9e5;text-align:left;font:inherit}
 .sidePicker button[aria-pressed=true]{background:#e5f2e9;color:#164c3b;font-weight:600}
 .sidePicker small {display:block;font-weight:400}
+
+.A .taskPanel .planFold>summary {background:white;color:var(--ink);padding:10px 13px}
+.A .taskPanel .planFold>summary small {white-space:normal;line-height:1.35}
+.A .taskPanel .foldBody {padding:0 12px 12px}
+.A .taskPanel .prepTask {padding:9px 0;border-bottom:1px solid #e5ebe6}
+.A .taskPanel .taskChoice {gap:9px;min-height:44px;line-height:1.35;overflow-wrap:anywhere}
+.A .taskPanel .taskChoice>span {flex:1;min-width:0}
+.A .taskPanel .prepMeal {display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.A .taskPanel .prepMeal img,.A .taskPanel .prepMeal .cover {width:44px;height:44px;border-radius:11px;object-fit:cover;flex:none;margin:0}
+.A .taskPanel .prepMeal b {display:block;font-size:15px}
+.A .taskPanel .prepMeal small {margin:0}
+.A .taskPanel .prepIngredients {padding-left:0;line-height:1.45;overflow-wrap:anywhere}
+.A .taskPanel .taskChoice:has(input)~.prepIngredients {padding-left:30px}
+.A .taskPanel .taskState {color:#185540;font-weight:650}
+.A .taskPanel .cta {margin:10px 0 0;min-height:44px;width:100%}

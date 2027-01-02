@@ -1,5 +1,5 @@
-const appBuild = '1ee21973dcfd0294'
-const appVersion = '1.14.0'
+const appBuild = 'fe929fe648973ec9'
+const appVersion = '1.14.1'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -2618,29 +2618,68 @@ function mountApp(user, sync, resume) {
     const start=previous?.done ? previous.start : (week<=today()?today():undefined)
     return {fromMenu:true,slots,weights,day,done,start,prepared:previous?.prepared,shared:done?previous.shared:{mix:shapes.filter(i=>weights[i]).length>1&&ballSafe(),sauce:false}}
   }
-  function weekPrep(){
-    if(mode!=='smart'||week<current||sunday&&!sunday.fromMenu||active.length)return ''
-    const groups=prepGroups()
-    if(!groups.size)return '<p class="sub">Inga förberedelseförslag för de här middagarna. Följ recepten på middagsdagen.</p>'
-    const selected=j=>sunday?.slots[j]===plan[j]
-    const locked=!!sunday?.done
-    const checked=[...groups.values()].flat().filter(selected)
-    const weekend=week>today()
-    const label=weekend?'Förbered på '+scheduled.toLowerCase():'Förbered i förväg'
-    const choice=(key,text,on,disabled=false)=>'<label class="taskChoice"><input type="checkbox" data-task="'+key+'" '+(on?'checked ':'')+(disabled||locked?'disabled':'')+'><span>'+text+'</span></label>'
-    return '<div class="planningPanels taskPanel"><details class="planFold" data-fold="tasks"><summary>'+icon('M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 13h2m16 0h2M3 7h18m-12 0V4h6v3')+
-      '<span>'+label+'<small>'+ (checked.length?checked.length+(checked.length===1?' middag vald':' middagar valda')+(locked?' · påbörjat':' · ändra urval'):groups.size+' förslag från din meny · valfritt')+'</small></span></summary><div class="foldBody">'+
-      (locked?'<p class="sub">Förberedelserna har påbörjats. Se guiden för återstående steg.</p>':
-      weekend?'<div class="prepDays">'+['Lördag','Söndag'].map((d,i)=>'<button data-action="taskDay'+i+'" aria-pressed="'+(scheduled===d)+'" '+(shift(week,i-2)<today()?'disabled':'')+'>'+d+'</button>').join('')+'</div>':'<p class="sub">Förbered idag inför resten av veckan.</p>')+
-      [...groups].map(([i,dates])=>{
-        const chosen=dates.filter(selected)
-        const included=chosen.length?chosen:dates
-        const amount=sunday?.done?.[i] || included.reduce((sum,j)=>sum+taskGrams(plan[j],j),0)
-        const names=included.map(j=>days[j].slice(0,3)).join(', ')
-        return '<div class="prepTask">'+choice('all'+i,'<b>'+prepTitle(i)+'</b><small>'+prepQuantity(i,amount)+' · '+names+'</small>',chosen.length>0)+
-          (dates.length>1?'<details data-fold="parts'+i+'"><summary>Anpassa middagar ('+chosen.length+'/'+dates.length+')</summary>'+
-          dates.map(j=>choice('one'+j,days[j]+' · '+escapeText(recipes[plan[j]][0]),selected(j))).join('')+'</details>':'<small>'+escapeText(recipes[plan[dates[0]]][0])+'</small>')+'</div>'
-      }).join('')+btn('closeTasks','Klart','cta')+'</div></details></div>'
+  function weekPrep(batches){
+    if(week<current)return ''
+    const t=(sv,en)=>lang.en?en:sv
+    const editable=mode==='smart'&&!active.length&&(!sunday||sunday.fromMenu)&&!sunday?.done
+    const rows=sundayRows(week,{plan,sunday,people})
+    const groups=editable?prepGroups():new Map()
+    const legacy=!sunday&&active.length
+    if(!editable)plan.forEach((k,j)=>{
+      if(k==null)return
+      const row=rows.find(r=>r.date===dateAt(j))
+      if(!row && !(legacy && batches[j]>0 && active.includes(mainOf(k))))return
+      const i=row?.i??mainOf(k)
+      if(!groups.has(i))groups.set(i,[])
+      groups.get(i).push(j)
+    })
+    if(!groups.size)return ''
+    const dates=[...groups.values()].flat()
+    const selected=j=>!editable||sunday?.slots[j]===plan[j]
+    const count=dates.filter(selected).length
+    const done=[...groups.keys()].filter(i=>sunday?.done?.[i]).length
+    const complete=done===groups.size
+    const meals=n=>n+t(n===1?' middag':' middagar',n===1?' meal':' meals')
+    const summary=done
+      ? meals(count)+' · '+(complete?t('Klart','Completed'):done+t(' av ',' of ')+groups.size+t(' uppgifter klara',' tasks done'))
+      : count?meals(dates.length)+' · '+count+t(count===1?' vald':' valda',' selected')
+      : meals(dates.length)+' · '+groups.size+t(' förslag',groups.size===1?' suggestion':' suggestions')
+    const action=complete?t('Visa förberedda middagar','View prepared meals'):
+      done?t('Fortsätt förbereda','Continue preparation'):t('Börja förbereda','Start meal prep')
+    const choice=(key,text,on)=>editable
+      ? '<label class="taskChoice"><input type="checkbox" data-task="'+key+'" '+(on?'checked':'')+'><span>'+text+'</span></label>'
+      : '<div class="taskChoice"><span>'+text+'</span></div>'
+    const tasks=[...groups].map(([i,indices])=>{
+      const chosen=indices.filter(selected)
+      const included=chosen.length?chosen:indices
+      const group=rows.filter(r=>r.i===i)
+      const amount=included.reduce((sum,j)=>{
+        const row=group.find(r=>r.date===dateAt(j))
+        return sum+(legacy?batches[j]:(row?.done&&sunday?.fromMenu&&row.reservedRaw)||row?.raw||taskGrams(plan[j],j))
+      },0)
+      const n=included.reduce((sum,j)=>sum+dateCount(dateAt(j)),0)
+      const title=legacy?mains[i]:prepTitle(i)
+      const qty=legacy||group[0]?.pooled||!byPortion(i)?fmt(amount,'g')+' · ':''
+      const status=done?'<small class="taskState" translate="no">'+(sunday.done[i]?
+        t('✓ Klart','✓ Completed'):t('Återstår','Remaining'))+'</small>':''
+      const ingredient=legacy?escapeText(needs(plan[included[0]])[0].name):prepList(i,amount,{...sunday,n})
+      const showIngredients=legacy||ingredient.includes(' · ')||!ingredient.startsWith(qty.split(' · ')[0]+' ')
+      const meal=j=>img(plan[j],true)+'<span><small>'+days[j]+'</small><b>'+escapeText(recipes[plan[j]][0])+'</b></span>'
+      const single=indices.length===1
+      const heading=(single?'<span class="prepMeal">'+meal(indices[0])+'</span>':'')+
+        '<b>'+title+'</b><small>'+qty+fmt(n,'portion')+'</small>'+status
+      return '<div class="prepTask">'+choice('all'+i,heading,chosen.length>0)+
+        (single?'':indices.map(j=>choice('one'+j,'<span class="prepMeal">'+meal(j)+'</span>',selected(j))).join(''))+
+        (showIngredients?'<small class="prepIngredients">'+ingredient+'</small>':'')+'</div>'
+    }).join('')
+    const schedule=editable&&week>today()?'<div class="prepDays">'+['Lördag','Söndag'].map((d,i)=>
+      '<button data-action="taskDay'+i+'" aria-pressed="'+(scheduled===d)+'" '+(shift(week,i-2)<today()?'disabled':'')+'>'+d+'</button>').join('')+'</div>':''
+    return '<div class="planningPanels taskPanel"><details class="planFold" data-fold="tasks"><summary>'+
+      icon('M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 13h2m16 0h2M3 7h18m-12 0V4h6v3')+
+      '<span translate="no">'+t('Förbered i förväg','Prepare ahead')+'<small>'+summary+'</small></span></summary>'+
+      '<div class="foldBody">'+schedule+tasks+
+      (!count?'<p class="sub" translate="no">'+t('Starta med alla förslag eller välj middagar ovan.','Start with all suggestions or select meals above.')+'</p>':'')+
+      btn('prep','<span translate="no">'+action+'</span>','cta')+'</div></details></div>'
   }
   function saveTasks(key,day=scheduled){
     if(page!=='week'||mode!=='smart'||sunday?.done||sunday&&!sunday.fromMenu)return
@@ -3104,8 +3143,7 @@ function mountApp(user, sync, resume) {
         thaw: shift(date, -1),
       })
     }
-    if(w.sunday.fromMenu)return rows
-    for (const i of roastNames.keys()) {
+    if(!w.sunday.fromMenu)for (const i of roastNames.keys()) {
       const group = rows.filter((r) => r.i === i)
       let count = group.reduce((sum, r) => sum + r.n, 0),
         grams = planned[i]
@@ -6476,20 +6514,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         '<div class="row weekHead"><h2>Middagar</h2>' +
         btn('plan', 'Ändra plan') +
         '</div>' +
-        weekPrep() +
-        ((sunday && (sundayRows(week,{plan,sunday,people}).length || Object.keys(sunday.done || {}).length)) ||
-        plan.some(
-          (k, j) => k != null && batches[j] > 0 && active.includes(mainOf(k))
-        )
-          ? btn(
-              'prep',
-              (sunday?.fromMenu ? '<b>Visa steg för steg' : lateStart
-                ? '<b>Förbered resten av veckan'
-                : '<b>Förbered på ' + scheduled.toLowerCase()) +
-                '</b><span>Se mängder, tillagning och infrysning</span><strong aria-hidden="true">→</strong>',
-              'prepLink'
-            )
-          : '') +
+        weekPrep(batches) +
         (confirmed.length && !usage.flat().length
           ? '<p class="sub">Inga valda rester passar veckans recept och mängdenheter.</p>'
           : '') +
@@ -7361,7 +7386,16 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
       draw()
       return
     }
-    if(a==='closeTasks'){el.querySelector('[data-fold=tasks]').open=false;return}
+    if(a==='prep' && page==='week' && !sunday && !active.length && mode==='smart'){
+      if(!user)return invite()
+      const slots={}
+      for(const indices of prepGroups().values())for(const j of indices)slots[j]=plan[j]
+      if(!Object.keys(slots).length)return
+      if(week>today() && shift(week,-2)<today())scheduled=prepDay='Söndag'
+      sunday=menuBatch(slots,scheduled)
+      reconcileShopping()
+      save()
+    }
     if(/^taskDay[01]$/.test(a))return saveTasks(null,a.endsWith('0')?'Lördag':'Söndag')
     if (page === 'plan') {
       if (/^swapPreview[0-6]$/.test(a)||a==='moreDinners'||a==='lessDinners') {

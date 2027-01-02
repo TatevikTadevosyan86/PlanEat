@@ -1737,7 +1737,7 @@ const englishText = {
  "Kyl den tillagade maten snabbt i små portioner. Märk varje förpackning med rätt och dag. Frys in portionerna för tisdag och senare.": "Cool food quickly in small portions. Label each container with the dish and date. Freeze portions for Tuesday and later.",
  "Inga förberedelseförslag för de här middagarna. Följ recepten på middagsdagen.": "No preparation suggestions for these dinners. Follow the recipes on dinner day.",
  "Förbered på": "Prep on",
- "Förbered i förväg": "Meal prep",
+ "Förbered i förväg": "Prepare ahead",
  "middag vald": "dinner chosen",
  "middagar valda": "dinners selected",
  "påbörjat": "Started",
