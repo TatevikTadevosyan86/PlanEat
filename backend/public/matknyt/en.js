@@ -1,5 +1,9 @@
 // Swedish source strings are stable lookup keys. User data is never sent for translation.
 const englishText = {
+  "Gulaschbas på högrev":"Beef chuck goulash base",
+  "Tärna högreven och bryn i olja i omgångar. Ta upp köttet. Fräs hackad lök i 8–10 minuter, sedan vitlök och tomatpuré i en minut. Ta grytan från värmen, rör i paprikapulver och häll i buljongen. Lägg tillbaka köttet och sjud under lock i 1½–2 timmar tills det är mört. Spara köttet med buljongen.":"Dice the beef chuck and brown in oil in batches. Remove the meat. Cook the chopped onion for 8–10 minutes, then add garlic and tomato paste for one minute. Remove from the heat, stir in the paprika and pour in the stock. Return the beef and simmer, covered, for 1½–2 hours until tender. Keep the beef with the stock.",
+  "Värm den förberedda gulaschbasen med buljongen i en gryta.":"Heat the prepared goulash base with its stock in a pot.",
+  "Tärna potatis, morötter och paprika. Lägg dem i grytan och sjud i 25–30 minuter tills grönsakerna är mjuka och allt är genomvarmt.":"Dice the potatoes, carrots and bell pepper. Add them to the pot and simmer for 25–30 minutes until the vegetables are tender and everything is hot throughout.",
   "Lax med rostad paprikasås":"Salmon with roasted pepper sauce",
   "Citronlax med ärtpuré":"Lemon salmon with pea purée",
   "Lägg laxen i en form och pressa citron över.":"Put the salmon in a baking dish and squeeze lemon over it.",

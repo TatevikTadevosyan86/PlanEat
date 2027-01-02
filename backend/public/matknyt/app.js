@@ -1,5 +1,5 @@
-const appBuild = 'fe929fe648973ec9'
-const appVersion = '1.14.1'
+const appBuild = '1f814fca9e234871'
+const appVersion = '1.14.3'
 const lang = globalThis.matknytLocale || {en:false,control:'',locale:'sv-SE',exact:s=>s,translate:s=>s}
 const base = [
   [
@@ -834,13 +834,20 @@ function mountApp(user, sync, resume) {
   // Enrich only the reviewed catalog versions. Keep the source recipe intact.
   const sourceSignature=d=>JSON.stringify([d.title,d.servings,d.items.map(x=>[x.name,x.q,x.unit]),d.steps])
   const extend=d=>{
+    // The paprika broth belongs to this dish, not the plain stewing-beef batch.
+    if(d.id===100015 && !d.prep)return {...d,
+      items:[...d.items.slice(0,6),d.items.at(-1),...d.items.slice(6,-1)],
+      prep:{index:19,label:'Gulaschbas på högrev',count:7,baseGrams:700,minutes:35,
+        how:'Tärna högreven och bryn i olja i omgångar. Ta upp köttet. Fräs hackad lök i 8–10 minuter, sedan vitlök och tomatpuré i en minut. Ta grytan från värmen, rör i paprikapulver och häll i buljongen. Lägg tillbaka köttet och sjud under lock i 1½–2 timmar tills det är mört. Spara köttet med buljongen.',
+        steps:['Värm den förberedda gulaschbasen med buljongen i en gryta.',
+          'Tärna potatis, morötter och paprika. Lägg dem i grytan och sjud i 25–30 minuter tills grönsakerna är mjuka och allt är genomvarmt.']}}
     if(d.id===100018 && !d.reuse)return {...d,reuse:{name:'Stekt nötfärs',grams:100,minutes:65,
       steps:[d.steps[0],'Fräs lök och morötter i olja i 5–7 minuter. Rör ner vitlök, tomatpuré och mjöl. Stek en minut och vänd ner den brynta färsen.',...d.steps.slice(2)]}}
     if(d.id===1 && !d.meatballs)return {...d,meatballs:{sides:d.items.slice(1),minutes:12,
       steps:[d.steps[0],'Värm de färdiga köttbullarna i tomatsåsen tills de är genomvarma.',d.steps[2]]}}
     return d
   }
-  for(const d of offlineRecipes)if([1,100018].includes(d.id) && publishedDishes[d.id] && sourceSignature(d)===sourceSignature(publishedDishes[d.id]))
+  for(const d of offlineRecipes)if([1,100015,100018].includes(d.id) && publishedDishes[d.id] && sourceSignature(d)===sourceSignature(publishedDishes[d.id]))
     publishedDishes[d.id]=extend(publishedDishes[d.id])
   // A new or edited recipe needs review before entering allergy-filtered menus.
   const signature = d => JSON.stringify([sourceSignature(d),d.allergens,d.prep,d.meatballs,d.reuse])
@@ -2166,7 +2173,7 @@ function mountApp(user, sync, resume) {
         'Köttbullar',
       ][i] || roastNames[i]
     )
-  for (const d of offlineRecipes.filter((d) => d.prep)) {
+  for (const d of offlineRecipes.map(extend).filter((d) => d.prep)) {
     const i = d.prep.index
     roastNames[i] = prepDishes[i]?.prep.label || d.prep.label
     roastSteps[i] = prepDishes[i]?.prep.how || d.prep.how
@@ -2269,7 +2276,7 @@ function mountApp(user, sync, resume) {
     if (!dish) return [{ name: roastNames[i], unit: 'g', q: amount }]
     const { tail, count } = dish.prep
     const mix = tail ? dish.items.slice(-count) : dish.items.slice(0, count)
-    const base = mix.find((x) => x.name === 'Nötfärs')?.q || dish.servings * 125
+    const base = dish.prep.baseGrams || mix.find((x) => x.name === 'Nötfärs')?.q || dish.servings * 125
     return mix.map((x) => ({ ...x, q: (x.q * amount) / base }))
   }
   function prepList(i, amount, context = sunday) {
@@ -7111,7 +7118,13 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
         const compatible = i >= 0 && sunday.weights[i] != null &&
           prepChoices(i, [replacement]).includes(replacement)
         delete slots[from]
-        if (compatible && (!sunday.fromMenu || (sunday.slots[from]!=null && taskType(replacement)===meatIndex(sunday.slots[from])))) slots[from] = replacement
+        // Carry an explicit selection to a new eligible task while still unprepared.
+        // Never relabel a completed batch as another preparation.
+        const oldTask=meatIndex(sunday.slots[from])
+        if(sunday.fromMenu){
+          if(sunday.slots[from]!=null && i>=0 && taskType(replacement)===i &&
+             (oldTask===i || (!sunday.done?.[oldTask] && !sunday.done?.[i])))slots[from]=replacement
+        }else if(compatible)slots[from]=replacement
       }
       const prepared = {...sunday.prepared}
       if (moving) {
@@ -7293,6 +7306,7 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     let a = e.target.closest('button')?.dataset.action
 
     if (!a) return
+    if(a==='updateRecipe')return sync?.updateRecipe()
     if(page==='stock' && a==='pantryInput'){
       const entries=await pantryInput.open(storageFilter,storageName,cookedTypes)
       if(!entries?.length||!el.isConnected||page!=='stock')return
@@ -8458,11 +8472,49 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
   if (resume) {
     ;({ page, profileFrom, explore, facet, term, category, collection } =
       resume)
+    if(resume.cooking){
+      detailDate=resume.cooking.detailDate
+      prev=resume.cooking.prev
+      const k=Number(page.slice(6))
+      if(!plan.some((id,j)=>id===k&&dateAt(j)===detailDate)||blocked(k)){
+        page='week'
+        detailDate=''
+      }
+    }
     if (!collections[collection]) collection = -1
   }
-  sync?.setView(() => {
+  function recipeNotice(state){
+    const k=Number(page.slice(6)), j=plan.findIndex((id,i)=>id===k && dateAt(i)===detailDate)
+    const incoming=state.weeks?.[week]
+    const i=meatIndex(k)
+    const batch=w=>i>=0 && w?.slots?.[j]===k ? [w.done?.[i]||0,w.prepared?.[j]||0,w.shared?.sauce,w.shared?.mix] : null
+    const next=batch(incoming?.sunday)
+    const changed=j>=0 && incoming?.plan?.[j]===k && JSON.stringify(next)!==JSON.stringify(batch(sunday))
+    const old=el.querySelector('.recipeNotice')
+    if(!changed){old?.remove();return false}
+    const t=(sv,en)=>lang.en?en:sv
+    const text=next?.[0] && !batch(sunday)?.[0]
+      ? t('En familjemedlem har redan förberett ','A family member has already prepared ')+
+        (lang.en?lang.translate(prepTitle(i)):prepTitle(i)).toLowerCase()+'.'
+      : t('Familjens förberedelser för den här middagen har ändrats.','Your family’s preparation for this dinner has changed.')
+    if(old?.dataset.message!==text){
+      old?.remove()
+      const box=document.createElement('aside')
+      box.className='recipeNotice'
+      box.translate=false
+      box.dataset.message=text
+      box.innerHTML='<div role="status"><b>'+t('Förberedelserna har uppdaterats','Preparation updated')+'</b><p>'+text+'</p></div>'+
+        btn('updateRecipe',t('Uppdatera receptet','Update recipe'),'mini')
+      el.append(box)
+    }
+    return true
+  }
+  sync?.setView((state, updateRecipe) => {
+    const recipe=shared && detailDate && page.startsWith('recipe') && state && recipeNotice(state)
+    const updating=recipe && updateRecipe
+
     if (
-      ![
+      !updating && ![
         'home',
         'week',
         'shop',
@@ -8481,8 +8533,10 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     )
       return
     const position = window.scrollY
+    const cooking=updating?{detailDate,prev,awake:!!el.querySelector('[data-awake]')?.checked,
+      steps:[...el.querySelectorAll('.steps li')].map(li=>[li.querySelector('.stepCopy').textContent,li.querySelector('[data-step]').checked])}:null
     const screen = {
-      storageFilter,
+      cooking,storageFilter,
       page,
       week,
       profileFrom,
@@ -8504,6 +8558,17 @@ Koka riset. Stek hackad lök och rivna morötter i oljan. Vänd ner riset och pr
     )
   )
   draw()
+  if(resume?.cooking && page.startsWith('recipe')){
+    const {steps,awake}=resume.cooking
+    for(const li of el.querySelectorAll('.steps li')){
+      const index=steps.findIndex(([text])=>text===li.querySelector('.stepCopy').textContent)
+      if(index<0 || !steps.splice(index,1)[0][1])continue
+      const input=li.querySelector('[data-step]')
+      input.checked=true
+      stepChecks.add(+input.dataset.step)
+    }
+    if(awake)el.querySelector('[data-awake]')?.click()
+  }
 }
 function checkCalendar() {
   for (const el of main.children) el.updateDate?.()

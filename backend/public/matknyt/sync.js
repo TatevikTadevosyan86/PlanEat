@@ -265,7 +265,7 @@ async function createSync(user, request) {
   let status = ''
   let view, pending, retry
   // Don't rebuild an active editor, cooking session or a partially typed list item.
-  function applyPending() {
+  function applyPending(updateRecipe = false) {
     clearTimeout(retry)
     if (!pending || !checkTab()) return
     const snapshot = pending
@@ -275,7 +275,7 @@ async function createSync(user, request) {
       conflict()
       return
     }
-    const redraw = view?.()
+    const redraw = view?.(snapshot.state, updateRecipe)
     if (!redraw) {
       display('Uppdaterar när du är klar…')
       retry = setTimeout(applyPending, 750)
@@ -407,7 +407,11 @@ async function createSync(user, request) {
   async function run(initial = false) {
     if (shared && !navigator.onLine) return
     if (busy || remote || !checkTab()) return
-    if (pending) return applyPending()
+    if (pending) {
+      applyPending()
+      // A newer family change may affect the recipe even when the first one didn't.
+      if (!shared || !pending || dirty || remote) return
+    }
     const started = connection
     busy = true
     display('Synkar…')
@@ -521,6 +525,7 @@ async function createSync(user, request) {
   return {
     paint,
     pendingChanges: () => dirty || !!remote,
+    updateRecipe: () => applyPending(true),
     setView(getView) {
       view = getView
     },
